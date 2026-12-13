@@ -1,6 +1,133 @@
 {
   "components": {
     "schemas": {
+      "AlternativeGroup": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "real",
+              "handoff",
+              "simulated"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "links": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/HandoffLink"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "options": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/LegOut"
+            },
+            "title": "Options",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "AlternativeGroup",
+        "type": "object"
+      },
+      "AlternativesOut": {
+        "properties": {
+          "facets": {
+            "default": [],
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Facets",
+            "type": "array"
+          },
+          "facets_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facets Note"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/AlternativeGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "leg_seq": {
+            "title": "Leg Seq",
+            "type": "integer"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "notes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "leg_seq",
+          "mode",
+          "groups"
+        ],
+        "title": "AlternativesOut",
+        "type": "object"
+      },
+      "ComfortProfile": {
+        "enum": [
+          "budget",
+          "balanced",
+          "comfort"
+        ],
+        "title": "ComfortProfile",
+        "type": "string"
+      },
+      "DepartWindow": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "default": "00:00:00",
+            "format": "time",
+            "title": "From",
+            "type": "string"
+          },
+          "to": {
+            "default": "23:59:00",
+            "format": "time",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "title": "DepartWindow",
+        "type": "object"
+      },
       "ErrorDetail": {
         "properties": {
           "code": {
@@ -46,6 +173,308 @@
           "error"
         ],
         "title": "ErrorResponse",
+        "type": "object"
+      },
+      "FareClassOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "enum": [
+              "LIVE",
+              "CACHED",
+              "STATIC",
+              "ESTIMATED",
+              "SIMULATED",
+              "HANDOFF",
+              "UNAVAILABLE"
+            ],
+            "title": "Provenance",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "provenance"
+        ],
+        "title": "FareClassOut",
+        "type": "object"
+      },
+      "HandoffLink": {
+        "properties": {
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url"
+        ],
+        "title": "HandoffLink",
+        "type": "object"
+      },
+      "HandoffLinksOut": {
+        "properties": {
+          "leg_seq": {
+            "title": "Leg Seq",
+            "type": "integer"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/HandoffLink"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "provenance": {
+            "default": "HANDOFF",
+            "enum": [
+              "LIVE",
+              "CACHED",
+              "STATIC",
+              "ESTIMATED",
+              "SIMULATED",
+              "HANDOFF",
+              "UNAVAILABLE"
+            ],
+            "title": "Provenance",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leg_seq",
+          "links"
+        ],
+        "title": "HandoffLinksOut",
+        "type": "object"
+      },
+      "HotelNeed": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "default": [
+              "hotel"
+            ],
+            "items": {
+              "enum": [
+                "hotel",
+                "hostel",
+                "guest_house",
+                "motel"
+              ],
+              "type": "string"
+            },
+            "title": "Kind",
+            "type": "array"
+          },
+          "needed": {
+            "default": false,
+            "title": "Needed",
+            "type": "boolean"
+          },
+          "nights": {
+            "default": 1,
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Nights",
+            "type": "integer"
+          }
+        },
+        "title": "HotelNeed",
+        "type": "object"
+      },
+      "LegOut": {
+        "properties": {
+          "arrive_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrive At"
+          },
+          "attributes": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attributes"
+          },
+          "booking_mode": {
+            "title": "Booking Mode",
+            "type": "string"
+          },
+          "classes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FareClassOut"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "depart_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depart At"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "duration_min": {
+            "title": "Duration Min",
+            "type": "integer"
+          },
+          "flexible_timing": {
+            "title": "Flexible Timing",
+            "type": "boolean"
+          },
+          "from_city": {
+            "title": "From City",
+            "type": "string"
+          },
+          "from_loc": {
+            "title": "From Loc",
+            "type": "string"
+          },
+          "handoff_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handoff Url"
+          },
+          "is_simulated": {
+            "title": "Is Simulated",
+            "type": "boolean"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "offer_provider_id": {
+            "title": "Offer Provider Id",
+            "type": "string"
+          },
+          "option_ref": {
+            "title": "Option Ref",
+            "type": "string"
+          },
+          "overnight": {
+            "title": "Overnight",
+            "type": "boolean"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceSetOut"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "service_name": {
+            "title": "Service Name",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "to_city": {
+            "title": "To City",
+            "type": "string"
+          },
+          "to_loc": {
+            "title": "To Loc",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seq",
+          "option_ref",
+          "mode",
+          "offer_provider_id",
+          "service_name",
+          "summary",
+          "from_loc",
+          "to_loc",
+          "from_city",
+          "to_city",
+          "depart_at",
+          "arrive_at",
+          "duration_min",
+          "flexible_timing",
+          "price",
+          "provenance",
+          "booking_mode",
+          "is_simulated",
+          "overnight"
+        ],
+        "title": "LegOut",
         "type": "object"
       },
       "LocationDetail": {
@@ -250,6 +679,596 @@
         "title": "LocationSuggestion",
         "type": "object"
       },
+      "Money": {
+        "properties": {
+          "currency": {
+            "const": "INR",
+            "default": "INR",
+            "title": "Currency",
+            "type": "string"
+          },
+          "max_minor": {
+            "title": "Max Minor",
+            "type": "integer"
+          },
+          "min_minor": {
+            "title": "Min Minor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "min_minor",
+          "max_minor"
+        ],
+        "title": "Money",
+        "type": "object"
+      },
+      "OptionOut": {
+        "properties": {
+          "arrive_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrive At"
+          },
+          "arrive_city_centre_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrive City Centre At"
+          },
+          "connections": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/TransferOut"
+            },
+            "title": "Connections",
+            "type": "array"
+          },
+          "contains_simulated": {
+            "title": "Contains Simulated",
+            "type": "boolean"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "depart_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depart At"
+          },
+          "derived_from_option_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derived From Option Id"
+          },
+          "duration_min": {
+            "title": "Duration Min",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/LegOut"
+            },
+            "title": "Legs",
+            "type": "array"
+          },
+          "provenance_summary": {
+            "enum": [
+              "LIVE",
+              "CACHED",
+              "STATIC",
+              "ESTIMATED",
+              "SIMULATED",
+              "HANDOFF",
+              "UNAVAILABLE"
+            ],
+            "title": "Provenance Summary",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "reasons": {
+            "default": [],
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "risk_level": {
+            "title": "Risk Level",
+            "type": "string"
+          },
+          "search_run_id": {
+            "format": "uuid",
+            "title": "Search Run Id",
+            "type": "string"
+          },
+          "transfers": {
+            "title": "Transfers",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "search_run_id",
+          "is_demo",
+          "rank",
+          "label",
+          "cost",
+          "duration_min",
+          "transfers",
+          "risk_level",
+          "depart_at",
+          "arrive_at",
+          "legs",
+          "provenance_summary",
+          "contains_simulated"
+        ],
+        "title": "OptionOut",
+        "type": "object"
+      },
+      "Passengers": {
+        "additionalProperties": false,
+        "properties": {
+          "adults": {
+            "default": 1,
+            "maximum": 9.0,
+            "minimum": 0.0,
+            "title": "Adults",
+            "type": "integer"
+          },
+          "children": {
+            "default": 0,
+            "maximum": 9.0,
+            "minimum": 0.0,
+            "title": "Children",
+            "type": "integer"
+          }
+        },
+        "title": "Passengers",
+        "type": "object"
+      },
+      "ProvenanceSetOut": {
+        "properties": {
+          "availability": {
+            "$ref": "#/components/schemas/ProvenanceTagOut"
+          },
+          "booking": {
+            "$ref": "#/components/schemas/ProvenanceTagOut"
+          },
+          "price": {
+            "$ref": "#/components/schemas/ProvenanceTagOut"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/ProvenanceTagOut"
+          }
+        },
+        "required": [
+          "schedule",
+          "price",
+          "availability",
+          "booking"
+        ],
+        "title": "ProvenanceSetOut",
+        "type": "object"
+      },
+      "ProvenanceTagOut": {
+        "properties": {
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "fetched_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fetched At"
+          },
+          "label": {
+            "enum": [
+              "LIVE",
+              "CACHED",
+              "STATIC",
+              "ESTIMATED",
+              "SIMULATED",
+              "HANDOFF",
+              "UNAVAILABLE"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "ProvenanceTagOut",
+        "type": "object"
+      },
+      "RequirementsState": {
+        "properties": {
+          "conflicts": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Conflicts",
+            "type": "array"
+          },
+          "missing_fields": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Fields",
+            "type": "array"
+          },
+          "requirements": {
+            "$ref": "#/components/schemas/TripRequirements"
+          },
+          "requirements_version": {
+            "title": "Requirements Version",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "collecting",
+              "conflict",
+              "ready"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requirements",
+          "requirements_version",
+          "status"
+        ],
+        "title": "RequirementsState",
+        "type": "object"
+      },
+      "RunOut": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "interrupted": {
+            "default": false,
+            "title": "Interrupted",
+            "type": "boolean"
+          },
+          "options": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/OptionOut"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "progress": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SegmentProgress"
+            },
+            "title": "Progress",
+            "type": "array"
+          },
+          "search_session_id": {
+            "format": "uuid",
+            "title": "Search Session Id",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "stats": {
+            "additionalProperties": true,
+            "default": {},
+            "title": "Stats",
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "done",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "search_session_id",
+          "status"
+        ],
+        "title": "RunOut",
+        "type": "object"
+      },
+      "SearchSessionOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "latest_run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Run Id"
+          },
+          "messages": {
+            "default": [],
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "outbound_journey_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outbound Journey Id"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RequirementsState"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "trip_direction": {
+            "title": "Trip Direction",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "is_demo",
+          "trip_direction",
+          "status",
+          "state"
+        ],
+        "title": "SearchSessionOut",
+        "type": "object"
+      },
+      "SearchStarted": {
+        "properties": {
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "status"
+        ],
+        "title": "SearchStarted",
+        "type": "object"
+      },
+      "SegmentProgress": {
+        "properties": {
+          "count": {
+            "default": 0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "notes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "enum": [
+                  "LIVE",
+                  "CACHED",
+                  "STATIC",
+                  "ESTIMATED",
+                  "SIMULATED",
+                  "HANDOFF",
+                  "UNAVAILABLE"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provenance"
+          },
+          "segment": {
+            "title": "Segment",
+            "type": "string"
+          },
+          "simulated_count": {
+            "default": 0,
+            "title": "Simulated Count",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "done",
+              "empty",
+              "not_searched",
+              "running"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "segment",
+          "mode",
+          "state"
+        ],
+        "title": "SegmentProgress",
+        "type": "object"
+      },
       "SessionCreated": {
         "properties": {
           "auth": {
@@ -358,6 +1377,258 @@
           }
         },
         "title": "SessionPatch",
+        "type": "object"
+      },
+      "Strictness": {
+        "enum": [
+          "hard",
+          "preference"
+        ],
+        "title": "Strictness",
+        "type": "string"
+      },
+      "StrictnessSet": {
+        "additionalProperties": false,
+        "properties": {
+          "arrive_by": {
+            "$ref": "#/components/schemas/Strictness",
+            "default": "hard"
+          },
+          "budget": {
+            "$ref": "#/components/schemas/Strictness",
+            "default": "hard"
+          },
+          "modes": {
+            "$ref": "#/components/schemas/Strictness",
+            "default": "preference"
+          }
+        },
+        "title": "StrictnessSet",
+        "type": "object"
+      },
+      "TransferOut": {
+        "properties": {
+          "gap_min": {
+            "title": "Gap Min",
+            "type": "integer"
+          },
+          "hub": {
+            "title": "Hub",
+            "type": "string"
+          },
+          "margin_min": {
+            "title": "Margin Min",
+            "type": "integer"
+          },
+          "overnight_layover": {
+            "default": false,
+            "title": "Overnight Layover",
+            "type": "boolean"
+          },
+          "required_buffer_min": {
+            "title": "Required Buffer Min",
+            "type": "integer"
+          },
+          "risk": {
+            "title": "Risk",
+            "type": "string"
+          },
+          "transfer_min": {
+            "title": "Transfer Min",
+            "type": "integer"
+          },
+          "transfer_provenance": {
+            "enum": [
+              "LIVE",
+              "CACHED",
+              "STATIC",
+              "ESTIMATED",
+              "SIMULATED",
+              "HANDOFF",
+              "UNAVAILABLE"
+            ],
+            "title": "Transfer Provenance",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hub",
+          "transfer_min",
+          "required_buffer_min",
+          "gap_min",
+          "margin_min",
+          "risk",
+          "transfer_provenance"
+        ],
+        "title": "TransferOut",
+        "type": "object"
+      },
+      "TripRequirements": {
+        "additionalProperties": false,
+        "properties": {
+          "allow_overnight_layover": {
+            "default": false,
+            "title": "Allow Overnight Layover",
+            "type": "boolean"
+          },
+          "arrive_by": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrive By"
+          },
+          "arrive_by_point": {
+            "default": "city_centre",
+            "enum": [
+              "city_centre",
+              "station_or_airport"
+            ],
+            "title": "Arrive By Point",
+            "type": "string"
+          },
+          "budget_max_minor": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Max Minor"
+          },
+          "comfort": {
+            "$ref": "#/components/schemas/ComfortProfile",
+            "default": "balanced"
+          },
+          "depart_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depart Date"
+          },
+          "depart_window": {
+            "$ref": "#/components/schemas/DepartWindow",
+            "default": {
+              "from": "00:00:00",
+              "to": "23:59:00"
+            }
+          },
+          "destination_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Id"
+          },
+          "hotel": {
+            "$ref": "#/components/schemas/HotelNeed",
+            "default": {
+              "kind": [
+                "hotel"
+              ],
+              "needed": false,
+              "nights": 1
+            }
+          },
+          "max_duration_min": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 4320.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Duration Min"
+          },
+          "modes": {
+            "default": [
+              "FLIGHT",
+              "TRAIN",
+              "BUS"
+            ],
+            "items": {
+              "enum": [
+                "FLIGHT",
+                "TRAIN",
+                "BUS"
+              ],
+              "type": "string"
+            },
+            "title": "Modes",
+            "type": "array"
+          },
+          "notes": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Notes",
+            "type": "string"
+          },
+          "origin_id": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Id"
+          },
+          "passengers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Passengers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "return_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Date"
+          },
+          "strictness": {
+            "$ref": "#/components/schemas/StrictnessSet",
+            "default": {
+              "arrive_by": "hard",
+              "budget": "hard",
+              "modes": "preference"
+            }
+          }
+        },
+        "title": "TripRequirements",
         "type": "object"
       }
     }
@@ -679,6 +1950,918 @@
         ]
       }
     },
+    "/api/v1/options/{option_id}": {
+      "get": {
+        "operationId": "get_option_api_v1_options__option_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "option_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Option Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Option",
+        "tags": [
+          "options"
+        ]
+      }
+    },
+    "/api/v1/options/{option_id}/legs/{seq}/alternatives": {
+      "get": {
+        "operationId": "alternatives_api_v1_options__option_id__legs__seq__alternatives_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "option_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Option Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "seq",
+            "required": true,
+            "schema": {
+              "title": "Seq",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "e.g. ac:true;seat_types:sleeper,seater",
+            "in": "query",
+            "name": "filters",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "e.g. ac:true;seat_types:sleeper,seater",
+              "title": "Filters"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "departure",
+              "enum": [
+                "departure",
+                "duration",
+                "price",
+                "seats"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Alternatives",
+        "tags": [
+          "options"
+        ]
+      }
+    },
+    "/api/v1/options/{option_id}/legs/{seq}/handoff-link": {
+      "post": {
+        "operationId": "handoff_link_api_v1_options__option_id__legs__seq__handoff_link_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "option_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Option Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "seq",
+            "required": true,
+            "schema": {
+              "title": "Seq",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoffLinksOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Handoff Link",
+        "tags": [
+          "options"
+        ]
+      }
+    },
+    "/api/v1/planner/sessions": {
+      "post": {
+        "operationId": "create_api_v1_planner_sessions_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchSessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Create",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/sessions/{ss_id}": {
+      "get": {
+        "operationId": "get_api_v1_planner_sessions__ss_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ss_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ss Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchSessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/sessions/{ss_id}/requirements": {
+      "put": {
+        "operationId": "put_requirements_api_v1_planner_sessions__ss_id__requirements_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ss_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ss Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripRequirements"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequirementsState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Put Requirements",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/sessions/{ss_id}/search": {
+      "post": {
+        "operationId": "start_search_api_v1_planner_sessions__ss_id__search_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ss_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ss Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchStarted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Start Search",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
     "/api/v1/readyz": {
       "get": {
         "operationId": "readyz_api_v1_readyz_get",
@@ -695,6 +2878,129 @@
         "summary": "Readyz",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/searches/{run_id}": {
+      "get": {
+        "operationId": "get_run_api_v1_searches__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Run",
+        "tags": [
+          "searches"
         ]
       }
     },

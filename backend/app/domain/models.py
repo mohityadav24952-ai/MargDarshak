@@ -85,23 +85,31 @@ class FeeRule(BaseModel):
 
 class BusAttributes(BaseModel):
     model_config = ConfigDict(frozen=True)
-    operator_id: Attr[str] = Attr.unknown()
-    operator_name: Attr[str] = Attr.unknown()
-    ac: Attr[bool] = Attr.unknown()
-    seat_types: Attr[list[Literal["sleeper", "seater", "semi_sleeper"]]] = Attr.unknown()
-    berth_types: Attr[list[Literal["single", "double"]]] = Attr.unknown()
-    layout: Attr[Literal["1+1", "2+1", "2+2", "1+1+1"]] = Attr.unknown()
+    operator_id: Attr[str] = Attr[str].unknown()
+    operator_name: Attr[str] = Attr[str].unknown()
+    ac: Attr[bool] = Attr[bool].unknown()
+    seat_types: Attr[list[Literal["sleeper", "seater", "semi_sleeper"]]] = Attr[
+        list[Literal["sleeper", "seater", "semi_sleeper"]]
+    ].unknown()
+    berth_types: Attr[list[Literal["single", "double"]]] = Attr[list[Literal["single", "double"]]].unknown()
+    layout: Attr[Literal["1+1", "2+1", "2+2", "1+1+1"]] = Attr[
+        Literal["1+1", "2+1", "2+2", "1+1+1"]
+    ].unknown()
     coach_make: Attr[
         Literal["volvo", "scania", "mercedes_benz", "bharatbenz", "ashok_leyland", "eicher", "tata", "other"]
-    ] = Attr.unknown()
-    multi_axle: Attr[bool] = Attr.unknown()
-    class_tier: Attr[Literal["luxury", "premium", "standard"]] = Attr.unknown()
-    amenities: Attr[list[str]] = Attr.unknown()
-    boarding_points: Attr[list[StopPoint]] = Attr.unknown()
-    dropping_points: Attr[list[StopPoint]] = Attr.unknown()
-    seats_available: Attr[int] = Attr.unknown()
-    seat_map: Attr[SeatMap] = Attr.unknown()
-    cancellation_rules: Attr[list[FeeRule]] = Attr.unknown()
+    ] = Attr[
+        Literal["volvo", "scania", "mercedes_benz", "bharatbenz", "ashok_leyland", "eicher", "tata", "other"]
+    ].unknown()
+    multi_axle: Attr[bool] = Attr[bool].unknown()
+    class_tier: Attr[Literal["luxury", "premium", "standard"]] = Attr[
+        Literal["luxury", "premium", "standard"]
+    ].unknown()
+    amenities: Attr[list[str]] = Attr[list[str]].unknown()
+    boarding_points: Attr[list[StopPoint]] = Attr[list[StopPoint]].unknown()
+    dropping_points: Attr[list[StopPoint]] = Attr[list[StopPoint]].unknown()
+    seats_available: Attr[int] = Attr[int].unknown()
+    seat_map: Attr[SeatMap] = Attr[SeatMap].unknown()
+    cancellation_rules: Attr[list[FeeRule]] = Attr[list[FeeRule]].unknown()
 
 
 class TrainAttributes(BaseModel):
@@ -118,10 +126,10 @@ class FlightAttributes(BaseModel):
     airline: str
     flight_numbers: list[str] = []
     stops: int = 0
-    cabin_bag_kg: Attr[int] = Attr.unknown()
-    checked_bag_kg: Attr[int] = Attr.unknown()
-    fare_family: Attr[str] = Attr.unknown()
-    refundable: Attr[bool] = Attr.unknown()
+    cabin_bag_kg: Attr[int] = Attr[int].unknown()
+    checked_bag_kg: Attr[int] = Attr[int].unknown()
+    fare_family: Attr[str] = Attr[str].unknown()
+    refundable: Attr[bool] = Attr[bool].unknown()
 
 
 class FareClass(BaseModel):
@@ -187,6 +195,7 @@ class LegOption(BaseModel):
     checked_bags: bool = False
     distance_km: float | None = None
     service_id: str = ""  # provider service id (flight no., train no., sim departure id)
+    offer_id: str | None = None  # supplier offer id needed for on-demand handoff links (e.g. ignav_id)
 
     @property
     def is_flexible(self) -> bool:

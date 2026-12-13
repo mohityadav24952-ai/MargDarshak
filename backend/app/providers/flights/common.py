@@ -36,6 +36,7 @@ def flight_option(
     fare_family: str | None = None,
     checked_bags: int | None = None,
     note: str | None = None,
+    offer_id: str | None = None,
 ) -> LegOption:
     sid = "+".join(flight_numbers) or airline
     tag = ProvenanceTag(label=label, source=provider, fetched_at=fetched_at, note=note)
@@ -55,10 +56,10 @@ def flight_option(
         airline=airline,
         flight_numbers=flight_numbers,
         stops=max(len(flight_numbers) - 1, 0),
-        fare_family=Attr(value=fare_family, provenance=label) if fare_family else Attr.unknown(),
-        checked_bag_kg=Attr.unknown(),
-        cabin_bag_kg=Attr.unknown(),
-        refundable=Attr.unknown(),
+        fare_family=Attr[str](value=fare_family, provenance=label) if fare_family else Attr[str].unknown(),
+        checked_bag_kg=Attr[int].unknown(),
+        cabin_bag_kg=Attr[int].unknown(),
+        refundable=Attr[bool].unknown(),
     )
     return LegOption(
         option_ref=LegOption.make_ref(provider, sid, dep, extra_ref),
@@ -81,6 +82,7 @@ def flight_option(
         overnight=red_eye(dep),
         checked_bags=bool(checked_bags),
         service_id=sid,
+        offer_id=offer_id,
     )
 
 
