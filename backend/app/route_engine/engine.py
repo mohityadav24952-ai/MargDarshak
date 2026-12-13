@@ -56,6 +56,34 @@ class RefData:
                 if p.lat is not None and p.lon is not None:
                     self.coords.setdefault(p.id, (p.lat, p.lon))
 
+    @classmethod
+    def from_rows(cls, rows: list[dict], transfer_rows: list[dict] | None = None) -> RefData:
+        """Build from location rows (dicts with id, kind, name, code, city_id, lat, lon, hub_rank, has_*)."""
+        cities = {
+            r["id"]: CityNode(
+                r["id"],
+                r["name"],
+                r["lat"],
+                r["lon"],
+                r.get("hub_rank"),
+                r["has_airport"],
+                r["has_major_station"],
+            )
+            for r in rows
+            if r["kind"] == "city" and r.get("lat") is not None
+        }
+        points: dict[str, list[Point]] = {}
+        for r in rows:
+            if r["kind"] != "city" and r.get("city_id") in cities:
+                points.setdefault(r["city_id"], []).append(
+                    Point(r["id"], r["kind"], r.get("code"), r["city_id"], r.get("lat"), r.get("lon"))
+                )
+        tt = {
+            (t["from_location_id"], t["to_location_id"]): (int(t["minutes"]), Provenance(t["provenance"]))
+            for t in transfer_rows or []
+        }
+        return cls(cities=cities, points=points, transfer_times=tt)
+
     def transfer(self, a: str, b: str) -> tuple[int, Provenance]:
         if a == b:
             return 0, Provenance.STATIC
@@ -141,6 +169,20 @@ class EngineResult:
     templates: list[str]
 
 
+def segment_progress(r: SegmentResult) -> dict:
+    mode, a, b, d = r.key
+    state = {"OK": "done", "EMPTY": "empty", "NOT_SEARCHED": "not_searched"}[r.status]
+    return {
+        "segment": f"{a}>{b}@{d.isoformat()}",
+        "mode": str(mode),
+        "state": state,
+        "provenance": str(r.provenance) if (r.real or r.simulated) else None,
+        "count": len(r.real),
+        "simulated_count": len(r.simulated),
+        "notes": list(dict.fromkeys(r.notes)),
+    }
+
+
 ProgressFn = Callable[[dict], Awaitable[None] | None]
 
 
@@ -218,14 +260,7 @@ async def run_lookups(
         out[k] = res
         done_n += 1
         if progress:
-            r = progress(
-                {
-                    "done": done_n,
-                    "total": len(keys),
-                    "segment": f"{k[0]}:{k[1]}>{k[2]}@{k[3]}",
-                    "status": res.status,
-                }
-            )
+            r = progress(segment_progress(res) | {"done": done_n, "total": len(keys)})
             if asyncio.iscoroutine(r):
                 await r
 

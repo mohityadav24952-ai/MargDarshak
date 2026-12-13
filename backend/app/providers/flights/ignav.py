@@ -70,6 +70,7 @@ def normalize(raw: dict[str, Any], q: LegQuery, label: Provenance, fetched_at: d
                 fetched_at=fetched_at,
                 handoff_url=None,
                 extra_ref=it.get("ignav_id", ""),
+                offer_id=it.get("ignav_id"),
                 checked_bags=bags.get("checked"),
                 note=None
                 if price_minor is not None or not price

@@ -58,6 +58,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/options/{option_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Option */
+        get: operations["get_option_api_v1_options__option_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/options/{option_id}/legs/{seq}/alternatives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Alternatives */
+        get: operations["alternatives_api_v1_options__option_id__legs__seq__alternatives_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/options/{option_id}/legs/{seq}/handoff-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Handoff Link */
+        post: operations["handoff_link_api_v1_options__option_id__legs__seq__handoff_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create */
+        post: operations["create_api_v1_planner_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/sessions/{ss_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["get_api_v1_planner_sessions__ss_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/sessions/{ss_id}/requirements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Requirements */
+        put: operations["put_requirements_api_v1_planner_sessions__ss_id__requirements_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/sessions/{ss_id}/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Search */
+        post: operations["start_search_api_v1_planner_sessions__ss_id__search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/readyz": {
         parameters: {
             query?: never;
@@ -67,6 +186,23 @@ export interface paths {
         };
         /** Readyz */
         get: operations["readyz_api_v1_readyz_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/searches/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Run */
+        get: operations["get_run_api_v1_searches__run_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -114,6 +250,69 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AlternativeGroup */
+        AlternativeGroup: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "real" | "handoff" | "simulated";
+            /** Label */
+            label?: string | null;
+            /**
+             * Links
+             * @default []
+             */
+            links: components["schemas"]["HandoffLink"][];
+            /**
+             * Options
+             * @default []
+             */
+            options: components["schemas"]["LegOut"][];
+        };
+        /** AlternativesOut */
+        AlternativesOut: {
+            /**
+             * Facets
+             * @default []
+             */
+            facets: {
+                [key: string]: unknown;
+            }[];
+            /** Facets Note */
+            facets_note?: string | null;
+            /** Groups */
+            groups: components["schemas"]["AlternativeGroup"][];
+            /** Leg Seq */
+            leg_seq: number;
+            /** Mode */
+            mode: string;
+            /**
+             * Notes
+             * @default []
+             */
+            notes: string[];
+        };
+        /**
+         * ComfortProfile
+         * @enum {string}
+         */
+        ComfortProfile: "budget" | "balanced" | "comfort";
+        /** DepartWindow */
+        DepartWindow: {
+            /**
+             * From
+             * Format: time
+             * @default 00:00:00
+             */
+            from: string;
+            /**
+             * To
+             * Format: time
+             * @default 23:59:00
+             */
+            to: string;
+        };
         /** ErrorDetail */
         ErrorDetail: {
             /** Code */
@@ -133,6 +332,111 @@ export interface components {
         /** ErrorResponse */
         ErrorResponse: {
             error: components["schemas"]["ErrorDetail"];
+        };
+        /** FareClassOut */
+        FareClassOut: {
+            /** Code */
+            code: string;
+            price?: components["schemas"]["Money"] | null;
+            /**
+             * Provenance
+             * @enum {string}
+             */
+            provenance: "LIVE" | "CACHED" | "STATIC" | "ESTIMATED" | "SIMULATED" | "HANDOFF" | "UNAVAILABLE";
+        };
+        /** HandoffLink */
+        HandoffLink: {
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** HandoffLinksOut */
+        HandoffLinksOut: {
+            /** Leg Seq */
+            leg_seq: number;
+            /** Links */
+            links: components["schemas"]["HandoffLink"][];
+            /** Note */
+            note?: string | null;
+            /**
+             * Provenance
+             * @default HANDOFF
+             * @enum {string}
+             */
+            provenance: "LIVE" | "CACHED" | "STATIC" | "ESTIMATED" | "SIMULATED" | "HANDOFF" | "UNAVAILABLE";
+        };
+        /** HotelNeed */
+        HotelNeed: {
+            /**
+             * Kind
+             * @default [
+             *       "hotel"
+             *     ]
+             */
+            kind: ("hotel" | "hostel" | "guest_house" | "motel")[];
+            /**
+             * Needed
+             * @default false
+             */
+            needed: boolean;
+            /**
+             * Nights
+             * @default 1
+             */
+            nights: number;
+        };
+        /** LegOut */
+        LegOut: {
+            /** Arrive At */
+            arrive_at: string | null;
+            /** Attributes */
+            attributes?: {
+                [key: string]: unknown;
+            } | null;
+            /** Booking Mode */
+            booking_mode: string;
+            /**
+             * Classes
+             * @default []
+             */
+            classes: components["schemas"]["FareClassOut"][];
+            /** Depart At */
+            depart_at: string | null;
+            /** Distance Km */
+            distance_km?: number | null;
+            /** Duration Min */
+            duration_min: number;
+            /** Flexible Timing */
+            flexible_timing: boolean;
+            /** From City */
+            from_city: string;
+            /** From Loc */
+            from_loc: string;
+            /** Handoff Url */
+            handoff_url?: string | null;
+            /** Is Simulated */
+            is_simulated: boolean;
+            /** Mode */
+            mode: string;
+            /** Offer Provider Id */
+            offer_provider_id: string;
+            /** Option Ref */
+            option_ref: string;
+            /** Overnight */
+            overnight: boolean;
+            price: components["schemas"]["Money"] | null;
+            provenance: components["schemas"]["ProvenanceSetOut"];
+            /** Seq */
+            seq: number;
+            /** Service Name */
+            service_name: string;
+            /** Summary */
+            summary: string;
+            /** To City */
+            to_city: string;
+            /** To Loc */
+            to_loc: string;
         };
         /** LocationDetail */
         LocationDetail: {
@@ -198,6 +502,244 @@ export interface components {
             /** State */
             state?: string | null;
         };
+        /** Money */
+        Money: {
+            /**
+             * Currency
+             * @default INR
+             * @constant
+             */
+            currency: "INR";
+            /** Max Minor */
+            max_minor: number;
+            /** Min Minor */
+            min_minor: number;
+        };
+        /** OptionOut */
+        OptionOut: {
+            /** Arrive At */
+            arrive_at: string | null;
+            /** Arrive City Centre At */
+            arrive_city_centre_at?: string | null;
+            /**
+             * Connections
+             * @default []
+             */
+            connections: components["schemas"]["TransferOut"][];
+            /** Contains Simulated */
+            contains_simulated: boolean;
+            cost: components["schemas"]["Money"];
+            /** Depart At */
+            depart_at: string | null;
+            /** Derived From Option Id */
+            derived_from_option_id?: string | null;
+            /** Duration Min */
+            duration_min: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Label */
+            label: string | null;
+            /** Legs */
+            legs: components["schemas"]["LegOut"][];
+            /**
+             * Provenance Summary
+             * @enum {string}
+             */
+            provenance_summary: "LIVE" | "CACHED" | "STATIC" | "ESTIMATED" | "SIMULATED" | "HANDOFF" | "UNAVAILABLE";
+            /** Rank */
+            rank: number;
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: {
+                [key: string]: unknown;
+            }[];
+            /** Risk Level */
+            risk_level: string;
+            /**
+             * Search Run Id
+             * Format: uuid
+             */
+            search_run_id: string;
+            /** Transfers */
+            transfers: number;
+        };
+        /** Passengers */
+        Passengers: {
+            /**
+             * Adults
+             * @default 1
+             */
+            adults: number;
+            /**
+             * Children
+             * @default 0
+             */
+            children: number;
+        };
+        /** ProvenanceSetOut */
+        ProvenanceSetOut: {
+            availability: components["schemas"]["ProvenanceTagOut"];
+            booking: components["schemas"]["ProvenanceTagOut"];
+            price: components["schemas"]["ProvenanceTagOut"];
+            schedule: components["schemas"]["ProvenanceTagOut"];
+        };
+        /** ProvenanceTagOut */
+        ProvenanceTagOut: {
+            /** Expires At */
+            expires_at?: string | null;
+            /** Fetched At */
+            fetched_at?: string | null;
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "LIVE" | "CACHED" | "STATIC" | "ESTIMATED" | "SIMULATED" | "HANDOFF" | "UNAVAILABLE";
+            /** Note */
+            note?: string | null;
+            /** Source */
+            source?: string | null;
+        };
+        /** RequirementsState */
+        RequirementsState: {
+            /**
+             * Conflicts
+             * @default []
+             */
+            conflicts: string[];
+            /**
+             * Missing Fields
+             * @default []
+             */
+            missing_fields: string[];
+            requirements: components["schemas"]["TripRequirements"];
+            /** Requirements Version */
+            requirements_version: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "collecting" | "conflict" | "ready";
+        };
+        /** RunOut */
+        RunOut: {
+            /** Error */
+            error?: string | null;
+            /** Explanation */
+            explanation?: string | null;
+            /** Finished At */
+            finished_at?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Interrupted
+             * @default false
+             */
+            interrupted: boolean;
+            /**
+             * Options
+             * @default []
+             */
+            options: components["schemas"]["OptionOut"][];
+            /**
+             * Progress
+             * @default []
+             */
+            progress: components["schemas"]["SegmentProgress"][];
+            /**
+             * Search Session Id
+             * Format: uuid
+             */
+            search_session_id: string;
+            /** Started At */
+            started_at?: string | null;
+            /**
+             * Stats
+             * @default {}
+             */
+            stats: {
+                [key: string]: unknown;
+            };
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done" | "failed";
+        };
+        /** SearchSessionOut */
+        SearchSessionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Latest Run Id */
+            latest_run_id?: string | null;
+            /**
+             * Messages
+             * @default []
+             */
+            messages: {
+                [key: string]: unknown;
+            }[];
+            /** Outbound Journey Id */
+            outbound_journey_id?: string | null;
+            state: components["schemas"]["RequirementsState"];
+            /** Status */
+            status: string;
+            /** Trip Direction */
+            trip_direction: string;
+        };
+        /** SearchStarted */
+        SearchStarted: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Status */
+            status: string;
+        };
+        /** SegmentProgress */
+        SegmentProgress: {
+            /**
+             * Count
+             * @default 0
+             */
+            count: number;
+            /** Mode */
+            mode: string;
+            /**
+             * Notes
+             * @default []
+             */
+            notes: string[];
+            /** Provenance */
+            provenance?: ("LIVE" | "CACHED" | "STATIC" | "ESTIMATED" | "SIMULATED" | "HANDOFF" | "UNAVAILABLE") | null;
+            /** Segment */
+            segment: string;
+            /**
+             * Simulated Count
+             * @default 0
+             */
+            simulated_count: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "done" | "empty" | "not_searched" | "running";
+        };
         /** SessionCreated */
         SessionCreated: {
             /**
@@ -247,6 +789,115 @@ export interface components {
             preferences?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /**
+         * Strictness
+         * @enum {string}
+         */
+        Strictness: "hard" | "preference";
+        /** StrictnessSet */
+        StrictnessSet: {
+            /** @default hard */
+            arrive_by: components["schemas"]["Strictness"];
+            /** @default hard */
+            budget: components["schemas"]["Strictness"];
+            /** @default preference */
+            modes: components["schemas"]["Strictness"];
+        };
+        /** TransferOut */
+        TransferOut: {
+            /** Gap Min */
+            gap_min: number;
+            /** Hub */
+            hub: string;
+            /** Margin Min */
+            margin_min: number;
+            /**
+             * Overnight Layover
+             * @default false
+             */
+            overnight_layover: boolean;
+            /** Required Buffer Min */
+            required_buffer_min: number;
+            /** Risk */
+            risk: string;
+            /** Transfer Min */
+            transfer_min: number;
+            /**
+             * Transfer Provenance
+             * @enum {string}
+             */
+            transfer_provenance: "LIVE" | "CACHED" | "STATIC" | "ESTIMATED" | "SIMULATED" | "HANDOFF" | "UNAVAILABLE";
+        };
+        /** TripRequirements */
+        TripRequirements: {
+            /**
+             * Allow Overnight Layover
+             * @default false
+             */
+            allow_overnight_layover: boolean;
+            /** Arrive By */
+            arrive_by?: string | null;
+            /**
+             * Arrive By Point
+             * @default city_centre
+             * @enum {string}
+             */
+            arrive_by_point: "city_centre" | "station_or_airport";
+            /** Budget Max Minor */
+            budget_max_minor?: number | null;
+            /** @default balanced */
+            comfort: components["schemas"]["ComfortProfile"];
+            /** Depart Date */
+            depart_date?: string | null;
+            /**
+             * @default {
+             *       "from": "00:00:00",
+             *       "to": "23:59:00"
+             *     }
+             */
+            depart_window: components["schemas"]["DepartWindow"];
+            /** Destination Id */
+            destination_id?: string | null;
+            /**
+             * @default {
+             *       "kind": [
+             *         "hotel"
+             *       ],
+             *       "needed": false,
+             *       "nights": 1
+             *     }
+             */
+            hotel: components["schemas"]["HotelNeed"];
+            /** Max Duration Min */
+            max_duration_min?: number | null;
+            /**
+             * Modes
+             * @default [
+             *       "FLIGHT",
+             *       "TRAIN",
+             *       "BUS"
+             *     ]
+             */
+            modes: ("FLIGHT" | "TRAIN" | "BUS")[];
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** Origin Id */
+            origin_id?: string | null;
+            passengers?: components["schemas"]["Passengers"] | null;
+            /** Return Date */
+            return_date?: string | null;
+            /**
+             * @default {
+             *       "arrive_by": "hard",
+             *       "budget": "hard",
+             *       "modes": "preference"
+             *     }
+             */
+            strictness: components["schemas"]["StrictnessSet"];
         };
     };
     responses: never;
@@ -487,6 +1138,735 @@ export interface operations {
             };
         };
     };
+    get_option_api_v1_options__option_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                option_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    alternatives_api_v1_options__option_id__legs__seq__alternatives_get: {
+        parameters: {
+            query?: {
+                /** @description e.g. ac:true;seat_types:sleeper,seater */
+                filters?: string | null;
+                sort?: "departure" | "duration" | "price" | "seats";
+            };
+            header?: never;
+            path: {
+                option_id: string;
+                seq: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativesOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    handoff_link_api_v1_options__option_id__legs__seq__handoff_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                option_id: string;
+                seq: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoffLinksOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_api_v1_planner_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchSessionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_api_v1_planner_sessions__ss_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ss_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchSessionOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_requirements_api_v1_planner_sessions__ss_id__requirements_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ss_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripRequirements"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequirementsState"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    start_search_api_v1_planner_sessions__ss_id__search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ss_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchStarted"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     readyz_api_v1_readyz_get: {
         parameters: {
             query?: never;
@@ -503,6 +1883,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_run_api_v1_searches__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
