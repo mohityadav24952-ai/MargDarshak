@@ -37,7 +37,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "ASYNC"]
-ignore = ["B008", "E501"]  # formatter owns line length
+ignore = ["B008", "E501", "UP046"]  # formatter owns line length
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

@@ -1,0 +1,151 @@
+"""Domain enums (§4.1, §5.5, §6). Imports nothing from the app."""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+
+class Mode(StrEnum):
+    FLIGHT = "FLIGHT"
+    TRAIN = "TRAIN"
+    BUS = "BUS"
+    HOTEL = "HOTEL"
+    CAB = "CAB"  # last-mile suggestions only (D-002)
+
+
+TRANSPORT_MODES = (Mode.FLIGHT, Mode.TRAIN, Mode.BUS)
+
+
+class Provenance(StrEnum):
+    LIVE = "LIVE"
+    CACHED = "CACHED"
+    STATIC = "STATIC"
+    ESTIMATED = "ESTIMATED"
+    SIMULATED = "SIMULATED"
+    HANDOFF = "HANDOFF"
+    UNAVAILABLE = "UNAVAILABLE"
+
+
+class BookingMode(StrEnum):
+    SUPPLIER = "SUPPLIER"
+    SANDBOX = "SANDBOX"
+    SIMULATED = "SIMULATED"
+    HANDOFF = "HANDOFF"
+    NONE = "NONE"
+
+
+class LegStatus(StrEnum):
+    NOT_STARTED = "NOT_STARTED"
+    AWAITING_INFO = "AWAITING_INFO"
+    AWAITING_APPROVAL = "AWAITING_APPROVAL"
+    PROCESSING = "PROCESSING"
+    HANDOFF_REQUIRED = "HANDOFF_REQUIRED"
+    AWAITING_EXTERNAL_CONFIRMATION = "AWAITING_EXTERNAL_CONFIRMATION"
+    CONFIRMED = "CONFIRMED"
+    FAILED = "FAILED"
+    DISRUPTED = "DISRUPTED"
+    CANCELLATION_PENDING_APPROVAL = "CANCELLATION_PENDING_APPROVAL"
+    CANCELLING = "CANCELLING"
+    CANCELLED = "CANCELLED"
+    CANCEL_FAILED = "CANCEL_FAILED"
+    REPLACED = "REPLACED"
+
+
+class BookingStatus(StrEnum):
+    PROCESSING = "PROCESSING"
+    UNKNOWN = "UNKNOWN"
+    AWAITING_EXTERNAL_CONFIRMATION = "AWAITING_EXTERNAL_CONFIRMATION"
+    CONFIRMED = "CONFIRMED"
+    FAILED = "FAILED"
+    CANCELLING = "CANCELLING"
+    CANCELLED = "CANCELLED"
+    CANCEL_FAILED = "CANCEL_FAILED"
+    SUPERSEDED = "SUPERSEDED"
+
+
+class ConfirmationSource(StrEnum):
+    SUPPLIER = "SUPPLIER"
+    SANDBOX = "SANDBOX"
+    SIMULATED = "SIMULATED"
+    USER_REPORTED = "USER_REPORTED"
+
+
+class SagaKind(StrEnum):
+    BOOK = "BOOK"
+    RECOVERY = "RECOVERY"
+    CANCEL = "CANCEL"
+
+
+class SagaStatus(StrEnum):
+    RUNNING = "RUNNING"
+    PAUSED = "PAUSED"
+    RECOVERY_NEEDED = "RECOVERY_NEEDED"
+    COMPLETED = "COMPLETED"
+    COMPENSATED = "COMPENSATED"
+    FAILED = "FAILED"
+    SUPERSEDED = "SUPERSEDED"
+
+
+ACTIVE_SAGA_STATUSES = (SagaStatus.RUNNING, SagaStatus.PAUSED, SagaStatus.RECOVERY_NEEDED)
+
+
+class StepStatus(StrEnum):
+    PENDING = "PENDING"
+    WAITING_APPROVAL = "WAITING_APPROVAL"
+    RUNNING = "RUNNING"
+    UNKNOWN = "UNKNOWN"
+    RECONCILING = "RECONCILING"
+    SUCCEEDED = "SUCCEEDED"
+    FAILED = "FAILED"
+    SKIPPED = "SKIPPED"
+    NEEDS_ATTENTION = "NEEDS_ATTENTION"
+
+
+TERMINAL_STEP_STATUSES = (
+    StepStatus.SUCCEEDED,
+    StepStatus.FAILED,
+    StepStatus.SKIPPED,
+    StepStatus.NEEDS_ATTENTION,
+)
+
+
+class StepAction(StrEnum):
+    BOOK_LEG = "BOOK_LEG"
+    CANCEL_BOOKING = "CANCEL_BOOKING"
+    RECONCILE_STATUS = "RECONCILE_STATUS"
+    REQUOTE_LEG = "REQUOTE_LEG"
+
+
+class RiskLevel(StrEnum):
+    SAFE = "SAFE"
+    TIGHT = "TIGHT"
+    RISKY = "RISKY"
+
+
+class JourneyStatus(StrEnum):
+    PLANNED = "PLANNED"
+    BOOKING_IN_PROGRESS = "BOOKING_IN_PROGRESS"
+    PARTIALLY_BOOKED = "PARTIALLY_BOOKED"
+    FULLY_BOOKED = "FULLY_BOOKED"
+    AT_RISK = "AT_RISK"
+    RECOVERING = "RECOVERING"
+    CANCELLED = "CANCELLED"
+    COMPLETED = "COMPLETED"
+
+
+class Strictness(StrEnum):
+    HARD = "hard"
+    PREFERENCE = "preference"
+
+
+class ComfortProfile(StrEnum):
+    BUDGET = "budget"
+    BALANCED = "balanced"
+    COMFORT = "comfort"
+
+
+class SortProfile(StrEnum):
+    BALANCED = "balanced"
+    CHEAPEST = "cheapest"
+    FASTEST = "fastest"
+    COMFORT = "comfort"
