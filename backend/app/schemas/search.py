@@ -113,7 +113,7 @@ class SegmentProgress(BaseModel):
 class RunOut(BaseModel):
     id: uuid.UUID
     search_session_id: uuid.UUID
-    status: Literal["running", "done", "failed"]
+    status: Literal["queued", "running", "completed", "failed", "stale"]
     error: str | None = None
     interrupted: bool = False
     progress: list[SegmentProgress] = []

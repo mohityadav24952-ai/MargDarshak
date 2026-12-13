@@ -295,7 +295,7 @@ async def put_requirements(db: AsyncSession, ss: SearchSession, req: TripRequire
     ss.requirements_version += 1
     ss.updated_at = clock.now()
     state = await _state(db, ss)
-    ss.status = state.status
+    ss.status = "ready" if state.status == "ready" else "collecting"
     await db.flush()
     return state
 
@@ -366,6 +366,7 @@ async def run_search(run_id: uuid.UUID, req: TripRequirements, is_demo: bool, re
     try:
         async with session_scope() as db:
             ref = await get_ref(db)
+        req = to_city_requirements(req, ref)
         res = await engine.search(req, ref, registry, is_demo, clock.now(), progress=progress.append)
         rows = [option_row(run_id, it, i + 1) for i, it in enumerate(res.itineraries)]
         final_progress = [engine.segment_progress(r) for r in res.segments.values()]
@@ -382,7 +383,7 @@ async def run_search(run_id: uuid.UUID, req: TripRequirements, is_demo: bool, re
                 update(SearchRun)
                 .where(SearchRun.id == run_id)
                 .values(
-                    status="done",
+                    status="completed",
                     progress=final_progress,
                     stats=stats,
                     finished_at=clock.now(),
@@ -403,7 +404,11 @@ async def run_search(run_id: uuid.UUID, req: TripRequirements, is_demo: bool, re
                     update(SearchRun)
                     .where(SearchRun.id == run_id)
                     .values(
-                        status="failed", error=f"search failed ({type(e).__name__})", finished_at=clock.now()
+                        status="failed",
+                        error=str(e)
+                        if isinstance(e, PlaceNotSearchable)
+                        else f"search failed ({type(e).__name__})",
+                        finished_at=clock.now(),
                     )
                 )
         except Exception:  # noqa: BLE001
@@ -412,6 +417,18 @@ async def run_search(run_id: uuid.UUID, req: TripRequirements, is_demo: bool, re
         stop.set()
         if not hb.done():
             hb.cancel()
+
+
+class PlaceNotSearchable(ValueError):
+    pass
+
+
+def to_city_requirements(req: TripRequirements, ref: RefData) -> TripRequirements:
+    """A picked station/airport/bus point searches from its city (§4.2); a place with no city cannot."""
+    o, d = ref.city_of(req.origin_id or ""), ref.city_of(req.destination_id or "")
+    if not o or not d:
+        raise PlaceNotSearchable("place is not linked to a searchable city")
+    return req.model_copy(update={"origin_id": o, "destination_id": d})
 
 
 def is_interrupted(run: SearchRun, now: datetime) -> bool:
@@ -430,7 +447,7 @@ async def get_run(db: AsyncSession, sess: AppSession, run_id: uuid.UUID) -> RunO
         await db.refresh(run)
         interrupted = True
     interrupted = interrupted or run.error == "interrupted"
-    opts = await repo.options_for_run(db, run.id) if run.status == "done" else []
+    opts = await repo.options_for_run(db, run.id) if run.status == "completed" else []
     return RunOut(
         id=run.id,
         search_session_id=ss.id,

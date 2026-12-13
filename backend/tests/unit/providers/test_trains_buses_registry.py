@@ -123,21 +123,21 @@ async def test_ledger_bookings_reduce_seats():
         [
             {
                 "provider_id": "sim_bus",
-                "operation": "BOOK",
+                "operation": "book",
                 "status": "CONFIRMED",
                 "supplier_ref": "S1",
                 "payload": {"service_id": sid, "passengers": 2},
             },
             {
                 "provider_id": "sim_bus",
-                "operation": "BOOK",
+                "operation": "book",
                 "status": "CONFIRMED",
                 "supplier_ref": "S2",
                 "payload": {"service_id": sid, "passengers": 1},
             },
             {
                 "provider_id": "sim_bus",
-                "operation": "CANCEL",
+                "operation": "cancel",
                 "status": "CANCELLED",
                 "supplier_ref": "S2",
                 "payload": {},
