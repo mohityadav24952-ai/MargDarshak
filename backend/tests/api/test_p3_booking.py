@@ -1,0 +1,225 @@
+"""P3/P4 booking, Saga, approvals and recovery through the API (needs TEST_DATABASE_URL).
+
+Inventory: fixture-backed registry (fake cached flights DEL→BLR, memory timetable, simulated buses) with an
+in-memory sim ledger and armed MemoryFaults, so every fault path of §11.4 is deterministic.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from datetime import timedelta
+
+import pytest
+
+from app import clock
+from app.booking import runner
+from app.providers import registry as registry_mod
+from app.providers.simulated.faults import MemoryFaults
+from app.route_engine.engine import RefData
+from app.services import search_service
+from tests.api.test_p2_search import REQ, _run, ik
+from tests.conftest import requires_db
+from tests.helpers import reference_rows
+from tests.unit.route_engine.test_engine import registry
+
+pytestmark = requires_db
+FAULTS = MemoryFaults()
+
+
+@pytest.fixture(autouse=True)
+def _inventory(seeded):
+    FAULTS.armed.clear()
+    reg = registry()
+    reg.faults = FAULTS
+    registry_mod.set_registry(reg)
+    search_service.set_ref(RefData.from_rows(reference_rows()))
+    clock.freeze(clock.now().replace(year=2027, month=1, day=10))
+    yield reg
+    registry_mod.set_registry(None)
+    search_service.set_ref(None)
+
+
+async def _journey(client, h, demo=True, sim_first=True) -> dict:
+    run = await _run(client, h, demo=demo)
+    opts = run["options"]
+    if demo and sim_first:
+        opt = next(o for o in opts if o["legs"][0]["is_simulated"] and o["legs"][0]["mode"] == "BUS")
+    else:
+        opt = opts[0]
+    r = await client.post("/api/v1/journeys", json={"option_id": opt["id"]}, headers={**h, **ik()})
+    assert r.status_code == 201, r.text
+    j = r.json()
+    t = await client.put(
+        f"/api/v1/journeys/{j['id']}/travellers",
+        json={"travellers": [{"full_name": "Test Person"}]},
+        headers={**h, **ik()},
+    )
+    assert t.status_code == 200, t.text
+    return t.json()
+
+
+async def _settle(client, h, jid) -> dict:
+    for _ in range(80):
+        await runner.run(max_steps=50)
+        j = (await client.get(f"/api/v1/journeys/{jid}", headers=h)).json()
+        if not j["active_saga"] or j["active_saga"]["status"] != "RUNNING":
+            return j
+        await asyncio.sleep(0.05)
+    return j
+
+
+async def test_live_journey_is_all_handoff_never_simulated(client, session_headers):
+    j = await _journey(client, session_headers, demo=False)
+    assert j["is_demo"] is False
+    assert all(leg["booking_mode"] == "HANDOFF" and not leg["is_simulated"] for leg in j["legs"])
+
+
+async def test_book_leg_confirms_through_simulator_with_label(client, session_headers):
+    h = session_headers
+    j = await _journey(client, h)
+    leg = j["legs"][0]
+    r = await client.post(f"/api/v1/journeys/{j['id']}/legs/{leg['id']}/book", headers={**h, **ik()})
+    assert r.status_code == 202, r.text
+    j = await _settle(client, h, j["id"])
+    leg = next(x for x in j["legs"] if x["seq"] == 1)
+    assert leg["status"] == "CONFIRMED"
+    b = leg["active_booking"]
+    assert (
+        b["confirmation_source"] == "SIMULATED"
+        and b["is_demo_booking"]
+        and b["supplier_ref"].startswith("SIM")
+    )
+    evs = (await client.get(f"/api/v1/journeys/{j['id']}/events", headers=h)).json()["events"]
+    types = [e["type"] for e in evs]
+    assert "BOOK_REQUESTED" in types and "SUPPLIER_CONFIRMED" in types
+    assert all("Test Person" not in str(e["payload"]) for e in evs)  # no PII in the audit trail
+
+
+async def test_book_requires_travellers(client, session_headers):
+    h = session_headers
+    run = await _run(client, h)
+    j = (
+        await client.post(
+            "/api/v1/journeys", json={"option_id": run["options"][0]["id"]}, headers={**h, **ik()}
+        )
+    ).json()
+    r = await client.post(f"/api/v1/journeys/{j['id']}/legs/{j['legs'][0]['id']}/book", headers={**h, **ik()})
+    assert r.status_code == 409 and r.json()["error"]["details"]["reason"] == "TRAVELLERS_REQUIRED"
+
+
+async def test_sold_out_opens_recovery_and_rebooks(client, session_headers):
+    h = session_headers
+    j = await _journey(client, h)
+    FAULTS.arm(j["id"], 1, "book", "REJECT", {"reason": "SOLD_OUT"})
+    await client.post(f"/api/v1/journeys/{j['id']}/legs/{j['legs'][0]['id']}/book", headers={**h, **ik()})
+    j = await _settle(client, h, j["id"])
+    assert next(x for x in j["legs"] if x["seq"] == 1)["status"] == "FAILED"
+    assert j["status"] == "AT_RISK" and j["open_recovery_case_id"]
+    case = (await client.get(f"/api/v1/recovery/{j['open_recovery_case_id']}", headers=h)).json()
+    assert case["status"] == "OPTIONS_READY" and case["options"] and case["explanation"]
+    rebook = next(o for o in case["options"] if o["kind"] == "REBOOK_LEG" and not o["requires_approval"])
+    r = await client.post(
+        f"/api/v1/recovery/{case['id']}/choose", json={"option_id": rebook["id"]}, headers={**h, **ik()}
+    )
+    assert r.status_code == 200 and r.json()["saga_id"], r.text
+    j = await _settle(client, h, j["id"])
+    active = [x for x in j["legs"] if x["is_active"]]
+    old = next(x for x in j["legs"] if not x["is_active"])
+    assert old["status"] == "REPLACED" and old["replaced_by_leg_id"]
+    assert next(x for x in active if x["seq"] == 1)["status"] in ("CONFIRMED", "HANDOFF_REQUIRED")
+
+
+async def test_timeout_after_commit_reconciles_to_exactly_one_booking(client, session_headers, _inventory):
+    h = session_headers
+    j = await _journey(client, h)
+    FAULTS.arm(j["id"], 1, "book", "TIMEOUT_THEN_CONFIRM")
+    await client.post(f"/api/v1/journeys/{j['id']}/legs/{j['legs'][0]['id']}/book", headers={**h, **ik()})
+    clock.freeze(clock.now() + timedelta(seconds=20))  # past the reconcile backoff
+    j = await _settle(client, h, j["id"])
+    leg = next(x for x in j["legs"] if x["seq"] == 1)
+    assert leg["status"] == "CONFIRMED"
+    ledger = _inventory.ledger
+    assert len([r for r in ledger.rows if r["operation"] == "book"]) == 1
+
+
+async def test_cancel_needs_hash_matching_unexpired_approval(client, session_headers):
+    h = session_headers
+    j = await _journey(client, h)
+    await client.post(f"/api/v1/journeys/{j['id']}/legs/{j['legs'][0]['id']}/book", headers={**h, **ik()})
+    j = await _settle(client, h, j["id"])
+    leg = next(x for x in j["legs"] if x["seq"] == 1)
+    a = (
+        await client.post(f"/api/v1/journeys/{j['id']}/legs/{leg['id']}/cancel", headers={**h, **ik()})
+    ).json()
+    assert a["kind"] == "CANCEL_CONFIRMED" and a["status"] == "PENDING"
+    bad = await client.post(
+        f"/api/v1/approvals/{a['id']}/decision",
+        json={"decision": "approve", "payload_hash": "0" * 64},
+        headers={**h, **ik()},
+    )
+    assert bad.status_code == 409 and bad.json()["error"]["code"] == "APPROVAL_INVALID"
+    clock.freeze(clock.now() + timedelta(minutes=31))
+    late = await client.post(
+        f"/api/v1/approvals/{a['id']}/decision",
+        json={"decision": "approve", "payload_hash": a["payload_hash"]},
+        headers={**h, **ik()},
+    )
+    assert late.status_code == 409
+    j = (await client.get(f"/api/v1/journeys/{j['id']}", headers=h)).json()
+    assert next(x for x in j["legs"] if x["seq"] == 1)["status"] == "CONFIRMED"  # back to its prior status
+    a2 = (
+        await client.post(f"/api/v1/journeys/{j['id']}/legs/{leg['id']}/cancel", headers={**h, **ik()})
+    ).json()
+    ok = await client.post(
+        f"/api/v1/approvals/{a2['id']}/decision",
+        json={"decision": "approve", "payload_hash": a2["payload_hash"]},
+        headers={**h, **ik()},
+    )
+    assert ok.status_code == 200, ok.text
+    j = await _settle(client, h, j["id"])
+    assert next(x for x in j["legs"] if x["seq"] == 1)["status"] == "CANCELLED"
+
+
+async def test_one_active_saga_per_journey(client, session_headers):
+    h = session_headers
+    j = await _journey(client, h)
+    r1 = await client.post(f"/api/v1/journeys/{j['id']}/book-all", headers={**h, **ik()})
+    r2 = await client.post(f"/api/v1/journeys/{j['id']}/book-all", headers={**h, **ik()})
+    assert r1.status_code == 202
+    assert r2.status_code == 409 and r2.json()["error"]["code"] in ("SAGA_ACTIVE", "LEG_NOT_BOOKABLE")
+
+
+async def test_restart_recovery_reconciles_instead_of_rebooking(client, session_headers, db, _inventory):
+    from sqlalchemy import update
+
+    from app.db_models import SagaStep
+
+    h = session_headers
+    j = await _journey(client, h)
+    await client.post(f"/api/v1/journeys/{j['id']}/legs/{j['legs'][0]['id']}/book", headers={**h, **ik()})
+    # simulate a crash mid-step: RUNNING with an expired lease
+    await db.execute(
+        update(SagaStep).values(status="RUNNING", lease_until=clock.now() - timedelta(seconds=1))
+    )
+    await db.commit()
+    await runner.recover()
+    j = await _settle(client, h, j["id"])
+    assert len([r for r in _inventory.ledger.rows if r["operation"] == "book"]) <= 1
+
+
+async def test_demo_endpoints_refuse_live_sessions(client, session_headers):
+    h = session_headers
+    await client.patch("/api/v1/sessions/me", json={"demo_mode": False}, headers={**h, **ik()})
+    r = await client.get("/api/v1/demo/scenarios", headers=h)
+    assert r.status_code == 403 and r.json()["error"]["code"] == "DEMO_ONLY"
+
+
+async def test_itinerary_ics(client, session_headers):
+    h = session_headers
+    j = await _journey(client, h)
+    r = await client.get(f"/api/v1/journeys/{j['id']}/itinerary?format=ics", headers=h)
+    assert r.status_code == 200 and r.text.startswith("BEGIN:VCALENDAR")
+    assert "Test Person" not in r.text
+
+
+_ = REQ
