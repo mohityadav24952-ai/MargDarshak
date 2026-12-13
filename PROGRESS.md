@@ -1,29 +1,42 @@
-# PROGRESS.md — resume checkpoint
+# PROGRESS.md — resume checkpoint (2026-12-13, end of session 1)
 
 Resume rule: read this file, then `CLAUDE.md` and `docs/DECISIONS.md`. Re-read only the blueprint section (`docs/ARCHITECTURE.md`) of the phase you're working on. Do not re-read the PDFs.
 
-Tooling on this machine: `uv` is at `%APPDATA%\Python\Python314\Scripts` (in bash: `export PATH="$APPDATA/Python/Python314/Scripts:$PATH"`); pnpm 9 is global; uv manages Python 3.12; Node 24. Datasets are in `backend/data/raw/` (gitignored; re-download commands are in D-006 and DATA_SOURCES.md).
+Tooling on this machine: `uv` is at `%APPDATA%\Python\Python314\Scripts` (in bash: `export PATH="$APPDATA/Python/Python314/Scripts:$PATH"`); pnpm 9 is global; uv manages Python 3.12; Node 24. Datasets are in `backend/data/raw/` (gitignored; source URLs are in docs/DATA_SOURCES.md and D-006).
 
-## Status by phase
+## Overall completion: ~22 %
+(Weighted by blueprint hours: P0 3 h + P1 5.5 h done ≈ 8.5 h; P2 ≈ 55 % of 10 h; total plan 66 h. The DB-backed tests have not run yet, so real verification is lower.)
+
 | Phase | Status |
 |---|---|
-| P0 setup/verification | DONE except credential-dependent Day-0 checks (D-005 list) |
-| P1 foundation | CODE DONE; DB/API tests written but skipped (no Supabase yet); not deployed (needs user accounts) |
-| P2 discovery | NEXT |
+| P0 setup/verification | DONE except credential-dependent Day-0 checks (D-005) |
+| P1 foundation | CODE DONE. DB/API tests written but skipped (no Supabase); not deployed |
+| P2 discovery | IN PROGRESS (~55 %): domain + route engine + flight providers done |
 | P3–P9 | not started |
 
-## P0/P1 completed
-- Docs: `CLAUDE.md` (Supabase-amended), `docs/ARCHITECTURE.md` (blueprint export), `docs/DESIGN-proposal.md` (approved), `docs/CHANGELOG-ARCHITECTURE.md`, `docs/DECISIONS.md` (D-001…D-007), `docs/DATA_SOURCES.md`.
-- Backend: config, db (Supabase session pooler), logging (PII redaction), errors (§9.4), clock, security (sessions + Supabase JWT, rate limits, idempotency), the 30-table ORM, migration 0001 (raw §7.2 DDL + D-001 RLS lockdown), routes health/sessions/locations, location ranking/resolution, loaders (`load_locations`, `load_trains`, `build_transfer_times`, `fetch_osm_hotels`), `export_openapi`.
-- Frontend: Next 15 + Tailwind 4 tokens (neutral), TanStack Query, Zustand store, openapi-fetch client (auth/idempotency/error mapping), Supabase anonymous auth (optional), WakeGate, DemoBanner, ModeSwitchDialog, LocationCombobox, ModeTag, Error/Empty/Skeleton, landing and about pages.
-- Ops: `render.yaml`, `.github/workflows/ci.yml` and `migrate.yml`, `.env.example` files.
+## Completed this session
+**P0/P1:** docs (`CLAUDE.md` Supabase-amended, ARCHITECTURE, DESIGN-proposal (approved), CHANGELOG, DECISIONS D-001…D-008, DATA_SOURCES); backend core (config, db via Supabase session pooler, logging with PII redaction, errors §9.4, clock); security (token sessions + Supabase JWT/JWKS verification, rate limits, API idempotency); the 30-table ORM + migration 0001 (raw §7.2 DDL + RLS lockdown); routes health/sessions/locations; location ranking; loaders (locations, trains with the pass-through-stop filter, transfer times, OSM hotels); OpenAPI export; frontend shell (Next 15, Tailwind 4 neutral tokens, TanStack Query, Zustand, typed openapi-fetch client, Supabase anonymous auth, WakeGate, DemoBanner, ModeSwitchDialog, LocationCombobox, ModeTag, Error/Empty/Skeleton, landing and about pages); render.yaml; CI and migrate workflows.
 
-## Test results (last run)
-- backend `uv run pytest -q`: 12 passed, 11 skipped (DB/API tests skip without TEST_DATABASE_URL). Ruff check and format are clean.
-- frontend: `pnpm typecheck`, `pnpm lint` and `pnpm build` are clean.
+**P2 so far:**
+- `app/domain/`: enums, money, models (LegQuery/LegOption/Attr/Bus-/Train-/FlightAttributes/Itinerary/TripRequirements/RequirementsPatch), provenance (weakest-label, confidence, cache age).
+- `app/route_engine/`: geo, buffers (incl. D-008 pairs), timetable (running days at origin, D-1/D-2), hubs, templates (T0/T1/T2; Haridwar→Delhi verified on real seed data), fares (ESTIMATED ranges), feasibility, combine (beam join; flexible legs backwards/forwards/merged; budget/deadline hard vs preference; overnight layover), scoring, ranking (post-filters, dedup + 60-min variants, Pareto, labels, snapshot-train-into-flight never Recommended, diversity, reason codes), facets.
+- `app/providers/`: base (Capability, typed errors, request/result models), http, stores (Memory cache/quota for tests), cache (DbCache), quota (DbQuota; Ignav lifetime+daily, SerpApi monthly+hourly), flights/common, flights/ignav (per the public docs: POST /api/fares/one-way, X-Api-Key, market IN, booking-links), flights/serpapi (google_flights), flights/search (cache-first, ≤7 days, quota fallbacks and notes).
 
-## Blockers / pending user actions
-See "MY ACTION ITEMS" in the last session summary. In short: Supabase prod and test projects, API keys, Render/Vercel deploy, GitHub remote.
+## Test results (last run, this checkpoint)
+- backend: `uv run pytest -q` → **49 passed, 11 skipped** (skipped = DB/API tests that need TEST_DATABASE_URL). `ruff check` and `ruff format --check` are clean.
+- frontend (P1 state): `pnpm typecheck`, `pnpm lint` and `pnpm build` are clean.
+- No unit tests exist yet for the flight adapters/flight search (next task).
 
 ## Exact next task
-P2 (§14.4): `domain/enums.py`, `models.py`, `provenance.py`, `money.py` → `route_engine/buffers.py` + tests → hubs/templates/timetable + tests → providers (base, registry, cache, quota, ignav, serpapi, datameet, road_estimate, bus handoff, sim bus_inventory, ledger read) with fixtures → combine (flexible legs) + feasibility → scoring/ranking/facets → engine → search_service (persisted run + heartbeat) → schemas and routes planner/searches/options → frontend results/detail UI.
+P2, continuing:
+1. Unit tests for `providers/flights/*`: doc-shaped fixtures in `tests/fixtures/` (name them `*_docshape.json`, not "recorded"); respx; cache-first; Ignav cap → cache-only + SerpApi; both exhausted → UNAVAILABLE; timeout → UNAVAILABLE facet; cache >24 h amber, >7 days not served; booking-link fetch counts quota.
+2. `providers/trains/datameet.py` (SQL over train_stops → `timetable.trips_on`; fare from `fares.cheapest_train_fare` with distance = haversine × 1.25 rail factor, to be recorded as D-009; IRCTC handoff), `buses/road_estimate.py`, `buses/handoff.py` (aggregator home pages until URL patterns are verified), `simulated/bus_inventory.py` (deterministic, corridors from demo_corridors.yaml, operators from sim_operators.yaml), `simulated/ledger.py` (read side), `registry.py` (for_search/for_booking, demo isolation, `sync_providers_mirror`).
+3. `route_engine/engine.py` (segments → registry, max 6 in flight, 40 lookups / 20 s budget, progress callback; build LegQuery with origin/destination points + codes).
+4. `services/requirements_service.py`, `search_service.py` (persisted run, heartbeat every 2 s, interrupted detection, max 3 concurrent → 429 SEARCH_BUSY); schemas requirements/search/options; routes planner/searches/options (incl. alternatives + facets, handoff-link); `scripts/warm_flight_cache.py`, `seed_demo.py` (providers mirror).
+5. Frontend: SearchForm, SearchProgress, InterruptedRun, ResultsToolbar, RouteCard, LegChain, RiskChip, ProvenanceBadge + lib/provenance.ts, plan and option pages, LegTimeline, TransferGap, Flight/Train tables, BusOptionsList, FacetFilters, SimulatedGroup.
+6. P2 tests: provenance (search part), demo isolation (registry/adapters), provider failures/quotas, API test ≥3 options DDN→BLR in Demo and zero simulated in Live (needs a DB).
+
+## Blockers
+- No database: every DB/API/integration test is skipped (needs Supabase test project; see DECISIONS "Pending user actions").
+- No provider/LLM keys: Day-0 checks pending (D-005).
+- Not deployed: Render/Vercel need the user's accounts.

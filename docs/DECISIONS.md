@@ -61,3 +61,28 @@ Until verified, model IDs come from `LLM_MODELS_JSON` defaults in config and are
 - City coordinates in `cities.csv` are approximate city-centre points (seed); station and airport coordinates come only from the datasets.
 - Overpass hotel import (`fetch_osm_hotels.py`) covers the demo cities only, sequentially, with a 10 s pause between requests. It needs a DB, so it runs in the deployment sequence.
 - Ruff: E501 is disabled because `ruff format` owns line length (110).
+
+## D-008 · 2026-12-13 · Buffer pairs not covered by the §4.7 table
+- Flight → flight: deplane 45 (60 with checked bags) + transfer + 120 (airport rule for the departing flight). The legs are separate tickets.
+- Train → bus: 30 + transfer. Bus → bus (incl. road estimates): 60 + transfer (road variance).
+- Any other uncovered pair: 60 + transfer.
+- Domain models are Pydantic (frozen) rather than dataclasses, for lossless JSON snapshots into `journey_options.legs` / `journey_legs.offer_snapshot`; `Itinerary` stays a dataclass.
+
+## D-009 · 2026-12-13 · Pending / provisional choices (to confirm or revisit)
+- Train fare distance: the dataset has no per-stop distance, so the plan is great-circle × 1.25 rail factor for the ESTIMATED class fare (to be implemented in P2 datameet adapter).
+- Bus handoff URLs: aggregator home pages until official search-URL patterns are verified (Day-0 item).
+- Ignav prices are used only when the response currency is INR (`market: "IN"`); any other currency → price UNAVAILABLE (no FX conversion invented).
+- Ruff ignores UP046 (Pydantic generic models need `Generic[T]`).
+- Test fixtures for providers are built from the public documentation's response shapes and are named `*_docshape.json`. They are not recordings of live calls; replace with real recordings after Day-0 verification.
+
+## Pending user actions (kept current)
+| # | Action | Why | Needed by |
+|---|---|---|---|
+| U1 | Create Supabase **prod** project; enable `vector` + `pg_trgm`; enable Anonymous sign-ins; put the session-pooler URL in `backend/.env` as `DATABASE_URL` and `DATABASE_URL_DIRECT`, plus `SUPABASE_URL`, `SUPABASE_JWT_SECRET` (or rely on JWKS) | migrations, loaders, real runs | now (blocks every DB test and deploy) |
+| U2 | Create a second free Supabase project for tests and set `TEST_DATABASE_URL` (local `.env` + GitHub secret) | 11+ DB/API tests are skipped; P3 Saga/concurrency tests depend on it | before P3 |
+| U3 | (Optional) allow PGlite (WASM Postgres via npm, test-only, nothing installed system-wide) as a stopgap test DB until U2 exists | lets DB tests run now | answer anytime |
+| U4 | API keys: Ignav, SerpApi, Groq (enable Zero Data Retention), Cloudflare (account id + token), Gemini, OpenRouter → `backend/.env` | Day-0 verification (D-005), live flights, P5 LLM features | Ignav/SerpApi by end of P2; LLM keys by P5 |
+| U5 | Create a GitHub repo and push (`git remote add origin …`); add secrets `TEST_DATABASE_URL`, `DATABASE_URL_DIRECT` | CI and migrate workflows | before deploy |
+| U6 | Render web service from `render.yaml` and Vercel project (root `frontend/`, `NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`); then send me the URLs for CORS | phase DoD "deployed" | after U1 |
+| U7 | Confirm or adjust: the 5 demo corridors (D-003) and the fictional operator names (`data/seeds/sim_operators.yaml`) | demo content | before P3 demo scenarios |
+| U8 | Decide the keep-awake ping (D-003 #4); note that Supabase free pauses after 7 days of DB inactivity | interview readiness | P8 |
