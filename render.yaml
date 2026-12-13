@@ -7,7 +7,7 @@ services:
     rootDir: backend
     buildCommand: pip install uv && uv sync --frozen --no-dev
     startCommand: uv run uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
-    healthCheckPath: /healthz
+    healthCheckPath: /api/v1/healthz
     autoDeploy: true
     envVars:
       - {key: APP_ENV, value: production}
@@ -33,3 +33,6 @@ services:
       - {key: LLM_MODELS_JSON, sync: false}
       - {key: LLM_DAILY_BUDGETS_JSON, sync: false}
       - {key: EMBEDDING_MODEL, sync: false}
+      - {key: SUPABASE_SERVICE_ROLE_KEY, sync: false}
+      - {key: LLM_DISABLED, value: "false"}
+      - {key: MAX_CONCURRENT_SEARCHES, value: "3"}

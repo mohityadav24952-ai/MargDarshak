@@ -34,3 +34,18 @@ jobs:
       - name: Key-leak grep
         run: |
           ! grep -rEn "(sk_live|service_role|SUPABASE_SERVICE_ROLE|gsk_|AIza[0-9A-Za-z_-]{20}|sk-or-)" .next/static || (echo "secret-like string in bundle" && exit 1)
+  e2e:
+    runs-on: ubuntu-latest
+    needs: frontend
+    defaults: {run: {working-directory: frontend}}
+    env: {PW_CHANNEL: "", CI: "1"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: {version: 9}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: pnpm, cache-dependency-path: frontend/pnpm-lock.yaml}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build
+      - run: pnpm exec playwright test e2e/smoke.spec.ts --reporter=line
