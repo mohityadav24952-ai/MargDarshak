@@ -11,7 +11,7 @@ export function ModeSwitchDialog() {
   const target = !demo;
   return (
     <DialogTrigger>
-      <Button className="rounded-[var(--radius-sm)] border border-ink px-3 py-1 text-sm">
+      <Button className="btn btn-primary px-3 py-1 text-sm">
         {demo ? "Switch to Live Mode" : "Switch to Demo Mode"}
       </Button>
       <ModalOverlay className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">

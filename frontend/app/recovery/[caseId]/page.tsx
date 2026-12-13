@@ -1,5 +1,7 @@
 "use client";
 /** Recovery board: what happened, deterministic options, recommendation, approval when bookings change. */
+import { Rahii } from "@/components/rahii/Rahii";
+import { useRahiiState } from "@/components/rahii/useRahiiState";
 import { use, useState } from "react";
 import Link from "next/link";
 import { useChooseRecovery, useRecovery } from "@/lib/api/hooks/journeys";
@@ -24,6 +26,7 @@ export default function RecoveryPage({ params }: { params: Promise<{ caseId: str
   const q = useRecovery(caseId);
   const choose = useChooseRecovery(caseId);
   const [approvalId, setApprovalId] = useState<string | null>(null);
+  const rahii = useRahiiState({ loading: q.isLoading, error: q.isError, recoveryStatus: q.data?.status });
   if (q.isLoading) return <Skeleton className="h-64" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
   const c = q.data!;
@@ -32,6 +35,7 @@ export default function RecoveryPage({ params }: { params: Promise<{ caseId: str
     <section aria-labelledby="h1" className="grid gap-4">
       <Link href={`/journeys/${c.journey_id}`} className="text-sm underline">Back to journey</Link>
       <header className="flex flex-wrap items-center gap-3">
+        <Rahii state={rahii} size={40} />
         <h1 id="h1" className="text-xl font-semibold">Recovery</h1>
         <ModeTag isDemo={c.is_demo} />
         <span aria-live="polite" className="text-sm">{STATUS[c.status] ?? c.status}</span>

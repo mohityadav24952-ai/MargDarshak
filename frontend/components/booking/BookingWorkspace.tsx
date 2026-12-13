@@ -88,7 +88,7 @@ export function BookingWorkspace({ j }: { j: JourneyOut }) {
             onHandoffConfirm={(outcome, reference) => confirm.mutate({ legId: leg.id, outcome, reference })}
             demoControls={
               j.is_demo && leg.status === "CONFIRMED" ? (
-                <Button className="rounded-[var(--radius-sm)] border border-sim px-3 py-1.5 text-sim" onPress={() => disrupt.mutate(leg.id)}>
+                <Button className="btn sim-hatch border-sim text-sim" onPress={() => disrupt.mutate(leg.id)}>
                   Disrupt this leg now (demo)
                 </Button>
               ) : null
