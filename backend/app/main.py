@@ -90,6 +90,10 @@ def create_app() -> FastAPI:
             if not request.url.path.endswith("/healthz"):
                 check_bucket("ip:any", ip_key(request), s.rl_ip_per_minute)
             response = await call_next(request)
+            if get_engine() is not None and not request.url.path.endswith(("/healthz", "/readyz")):
+                from app.services import retention
+
+                retention.maybe_run()
         except Exception as exc:
             from fastapi.responses import JSONResponse
 
