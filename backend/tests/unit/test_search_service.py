@@ -162,3 +162,10 @@ def test_explanation_deterministic(ref):
 
 def test_provenance_labels_listed():
     assert Provenance.SIMULATED.value == "SIMULATED"
+
+
+def test_station_searches_from_its_city(ref):
+    r = svc.to_city_requirements(req(origin_id="stn:DDN", destination_id="apt:BLR"), ref)
+    assert (r.origin_id, r.destination_id) == ("city:dehradun", "city:bengaluru")
+    with pytest.raises(svc.PlaceNotSearchable):
+        svc.to_city_requirements(req(origin_id="stn:NOWHERE"), ref)

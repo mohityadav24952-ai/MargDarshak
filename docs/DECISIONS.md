@@ -85,6 +85,17 @@ Until verified, model IDs come from `LLM_MODELS_JSON` defaults in config and are
 - Ignav booking-link fetches go through `FlightSearch.booking_links`: cache 6 h, then one quota unit; quota exhausted → `QuotaExhausted` (the API shows the aggregator/Google Flights handoff instead).
 - The registry exposes flights as one `FlightSearch` searcher (id `flights`) wrapping Ignav and SerpApi; the providers mirror lists the underlying adapters.
 
+## D-011 · 2026-12-14 · P2 search service and API details
+- Search runs use the DDL statuses (`running` → `completed` | `failed`); a stale heartbeat (> 60 s) is reported as `failed` with `error="interrupted"` and `interrupted=true` in `GET /searches/{id}`.
+- Search-session status stays within the DDL set: `collecting` (missing fields or conflicts), `ready`, `searching`, `results`, `failed`. Conflicts are reported in `RequirementsState.status="conflict"` only (API field, not stored).
+- Per-leg alternatives are recomputed on demand through the registry (cache-first flights, local timetable, deterministic sim buses) instead of storing every segment's options in the run, which would be several MB of seat maps per run.
+- `JourneyOption.legs` stores `[{seq, leg (LegOption JSON), transfer_after, egress_min}]`; `arrive_city_centre_at` is derived from the last leg's `egress_min`.
+- A picked station/airport/bus point searches from its city (`city_id`); a place without a city fails the run with a clear error rather than guessing.
+- When Ignav booking links are unavailable (quota or error), the handoff falls back to a Google Flights search URL for the same route and date, with a note.
+- `LegOption.offer_id` (domain field, not a DB column) carries the Ignav `ignav_id` for on-demand booking links.
+- The search explanation is a deterministic sentence until the LLM wording lands (P5).
+- Frontend: `TripRequirementsInput = Partial<TripRequirements>` for request bodies (server defaults fill omitted fields).
+
 ## Pending user actions (kept current)
 | # | Action | Why | Needed by |
 |---|---|---|---|

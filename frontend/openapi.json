@@ -1101,9 +1101,11 @@
           },
           "status": {
             "enum": [
+              "queued",
               "running",
-              "done",
-              "failed"
+              "completed",
+              "failed",
+              "stale"
             ],
             "title": "Status",
             "type": "string"

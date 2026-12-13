@@ -1,7 +1,7 @@
 """sim_ledger access (§6.4, §11.3): the simulators' "supplier side", separate from bookings.
 
 P2 holds the read side used for seat counts; the write side (own transaction) arrives with supplier.py.
-A BOOK row counts while it is CONFIRMED and no CANCELLED row exists for the same supplier_ref.
+A book row counts while it is CONFIRMED and no CANCELLED row exists for the same supplier_ref.
 Seats per booking come from payload["passengers"]; the departure from payload["service_id"].
 """
 
@@ -18,14 +18,14 @@ def count_booked(rows: list[dict[str, Any]], provider_id: str, service_ids: set[
     cancelled = {
         r["supplier_ref"]
         for r in rows
-        if r["provider_id"] == provider_id and r["operation"] == "CANCEL" and r["status"] == "CANCELLED"
+        if r["provider_id"] == provider_id and r["operation"] == "cancel" and r["status"] == "CANCELLED"
     }
     out: dict[str, int] = {}
     for r in rows:
         sid = (r.get("payload") or {}).get("service_id")
         if (
             r["provider_id"] == provider_id
-            and r["operation"] == "BOOK"
+            and r["operation"] == "book"
             and r["status"] == "CONFIRMED"
             and sid in service_ids
             and r["supplier_ref"] not in cancelled
@@ -47,10 +47,10 @@ class DbLedger:
         SELECT b.payload->>'service_id' AS sid,
                COALESCE(SUM(COALESCE((b.payload->>'passengers')::int, 1)), 0) AS seats
         FROM sim_ledger b
-        WHERE b.provider_id = :p AND b.operation = 'BOOK' AND b.status = 'CONFIRMED'
+        WHERE b.provider_id = :p AND b.operation = 'book' AND b.status = 'CONFIRMED'
           AND b.payload->>'service_id' = ANY(:sids)
           AND NOT EXISTS (SELECT 1 FROM sim_ledger c WHERE c.provider_id = b.provider_id
-                          AND c.operation = 'CANCEL' AND c.status = 'CANCELLED'
+                          AND c.operation = 'cancel' AND c.status = 'CANCELLED'
                           AND c.supplier_ref = b.supplier_ref)
         GROUP BY 1
     """

@@ -673,7 +673,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "running" | "done" | "failed";
+            status: "queued" | "running" | "completed" | "failed" | "stale";
         };
         /** SearchSessionOut */
         SearchSessionOut: {

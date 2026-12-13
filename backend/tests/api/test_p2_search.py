@@ -63,14 +63,14 @@ async def _run(client, headers, demo=True) -> dict:
 
 async def test_demo_ddn_blr_three_options(client, session_headers):
     run = await _run(client, session_headers)
-    assert run["status"] == "done" and len(run["options"]) >= 3
+    assert run["status"] == "completed" and len(run["options"]) >= 3
     assert any(o["contains_simulated"] for o in run["options"])
     assert run["progress"] and run["explanation"]
 
 
 async def test_live_zero_simulated(client, session_headers):
     run = await _run(client, session_headers, demo=False)
-    assert run["status"] == "done"
+    assert run["status"] == "completed"
     for o in run["options"]:
         assert not o["contains_simulated"]
         assert all(not leg["is_simulated"] for leg in o["legs"])
