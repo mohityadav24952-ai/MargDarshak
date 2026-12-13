@@ -20,7 +20,7 @@ async def get_option(
     option_id: uuid.UUID, db: AsyncSession = Depends(get_db), session: AppSession = Depends(require_session)
 ):
     row, _run, ss = await search_service.get_option(db, session, option_id)
-    return search_service.option_out(row, ss.is_demo)
+    return await search_service.option_detail(db, row, ss.is_demo)
 
 
 @router.get("/{option_id}/legs/{seq}/alternatives", response_model=AlternativesOut)

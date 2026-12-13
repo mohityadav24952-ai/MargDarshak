@@ -700,3 +700,27 @@ async def swap_leg(
     await db.commit()
     out["option"] = option_out(new_row, ss.is_demo)
     return out
+
+
+async def option_detail(db: AsyncSession, row: JourneyOption, is_demo: bool) -> OptionOut:
+    """Option + last-mile cab suggestions (§4.11), computed from reference coordinates at read time."""
+    from app.route_engine import lastmile
+    from app.schemas.search import CabSuggestionOut
+
+    out = option_out(row, is_demo)
+    ref = await get_ref(db)
+    out.last_mile = [
+        CabSuggestionOut(
+            where=s.where,
+            after_leg_seq=s.after_leg_seq,
+            from_loc=s.from_loc,
+            to_loc=s.to_loc,
+            road_km=s.road_km,
+            duration_min=s.duration_min,
+            fare=Money(min_minor=s.fare.min_minor, max_minor=s.fare.max_minor),
+            provenance=str(s.provenance),
+            map_url=s.map_url,
+        )
+        for s in lastmile.suggest(load_legs(row.legs), ref.coords)
+    ]
+    return out

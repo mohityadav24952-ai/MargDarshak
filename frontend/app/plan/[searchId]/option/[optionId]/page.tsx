@@ -9,6 +9,7 @@ import { useCreateJourney } from "@/lib/api/hooks/journeys";
 import { HotelSection } from "@/components/hotels/HotelSection";
 import type { HotelChoice } from "@/lib/api/types";
 import { LegTimeline } from "@/components/option/LegTimeline";
+import { LastMileList } from "@/components/option/LastMileList";
 import { AlternativesPanel } from "@/components/option/AlternativesPanel";
 import { ProvenanceBadge } from "@/components/provenance/ProvenanceBadge";
 import { RiskChip } from "@/components/results/RiskChip";
@@ -62,6 +63,7 @@ export default function OptionPage({ params }: { params: Promise<{ searchId: str
         onAlternatives={setAltSeq}
         onHandoff={(seq) => handoff.mutate(seq)}
       />
+      <LastMileList items={o.last_mile} />
       {handoff.isPending && <p aria-live="polite" className="text-sm">Getting supplier link…</p>}
       {handoff.isError && <ErrorState error={handoff.error} />}
       {handoff.data && (
