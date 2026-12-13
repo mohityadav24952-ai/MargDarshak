@@ -1,0 +1,34 @@
+{
+  "itineraries": [
+    {
+      "ignav_id": "ig-001",
+      "price": {"amount": 4870.0, "currency": "INR"},
+      "bags": {"checked": 1},
+      "outbound": {
+        "carrier": "IndiGo",
+        "duration_minutes": 165,
+        "segments": [
+          {"marketing_carrier_code": "6E", "flight_number": "6153", "departure_airport": "DED",
+           "arrival_airport": "BLR", "departure_time_utc": "2027-01-15T03:30:00Z",
+           "arrival_time_utc": "2027-01-15T06:15:00Z"}
+        ]
+      }
+    },
+    {
+      "ignav_id": "ig-002",
+      "price": {"amount": 61.5, "currency": "USD"},
+      "outbound": {
+        "duration_minutes": 300,
+        "segments": [
+          {"marketing_carrier_code": "AI", "flight_number": "2754", "operating_carrier_name": "Air India",
+           "departure_airport": "DED", "arrival_airport": "DEL", "departure_time_utc": "2027-01-15T18:00:00Z",
+           "arrival_time_utc": "2027-01-15T19:00:00Z"},
+          {"marketing_carrier_code": "AI", "flight_number": "503", "departure_airport": "DEL",
+           "arrival_airport": "BLR", "departure_time_utc": "2027-01-15T20:10:00Z",
+           "arrival_time_utc": "2027-01-15T23:00:00Z"}
+        ]
+      }
+    },
+    {"ignav_id": "ig-empty", "outbound": {"segments": []}}
+  ]
+}

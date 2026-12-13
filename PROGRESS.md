@@ -1,4 +1,4 @@
-# PROGRESS.md — resume checkpoint (2026-12-13, end of session 1)
+# PROGRESS.md — resume checkpoint (2026-12-14, end of session 2)
 
 Resume rule: read this file, then `CLAUDE.md` and `docs/DECISIONS.md`. Re-read only the blueprint section (`docs/ARCHITECTURE.md`) of the phase you're working on. Do not re-read the PDFs.
 
@@ -33,19 +33,24 @@ Tooling on this machine: `uv` is at `%APPDATA%\Python\Python314\Scripts` (in bas
 - `app/route_engine/`: geo, buffers (incl. D-008 pairs), timetable (running days at origin, D-1/D-2), hubs, templates (T0/T1/T2; Haridwar→Delhi verified on real seed data), fares (ESTIMATED ranges), feasibility, combine (beam join; flexible legs backwards/forwards/merged; budget/deadline hard vs preference; overnight layover), scoring, ranking (post-filters, dedup + 60-min variants, Pareto, labels, snapshot-train-into-flight never Recommended, diversity, reason codes), facets.
 - `app/providers/`: base (Capability, typed errors, request/result models), http, stores (Memory cache/quota for tests), cache (DbCache), quota (DbQuota; Ignav lifetime+daily, SerpApi monthly+hourly), flights/common, flights/ignav (per the public docs: POST /api/fares/one-way, X-Api-Key, market IN, booking-links), flights/serpapi (google_flights), flights/search (cache-first, ≤7 days, quota fallbacks and notes).
 
+**Session 2 (P2 continued):**
+- Flight tests: `tests/fixtures/*_docshape.json`, `tests/unit/providers/test_flights.py` (13 tests: cache-first, Ignav cap → SerpApi, both exhausted → UNAVAILABLE, timeouts, 5xx, >24 h amber, >7 d not served, booking links count quota + 6 h cache). Added `FlightSearch.booking_links`.
+- `providers/trains/datameet.py` (Memory/DbTimetable, labels per D-010), `buses/road_estimate.py`, `buses/handoff.py`, `simulated/ledger.py` (read side), `simulated/bus_inventory.py` (deterministic sim_bus, Demo guard), `providers/registry.py` (for_search with lazy sim construction, mirror rows, `sync_providers_mirror`, registered as a startup hook).
+- `tests/unit/providers/test_trains_buses_registry.py` (9 tests incl. test_sim_adapter_refuses_live, test_registry_excludes_sim_when_live).
+- `route_engine/engine.py` WRITTEN BUT UNTESTED: RefData (cities, points, transfer_times, coords; egress), plan_lookups (later legs D and D+1), run_lookups (6 in flight, 40 lookups, 20 s budget, progress callback), beam join per template, metrics, ranking.
+- DECISIONS D-010 records the P2 provider choices.
+
 ## Test results (last run, this checkpoint)
-- backend: `uv run pytest -q` → **49 passed, 11 skipped** (skipped = DB/API tests that need TEST_DATABASE_URL). `ruff check` and `ruff format --check` are clean.
-- frontend (P1 state): `pnpm typecheck`, `pnpm lint` and `pnpm build` are clean.
-- No unit tests exist yet for the flight adapters/flight search (next task).
+- backend: `uv run pytest -q` → **71 passed, 11 skipped** (skipped = DB/API tests). ruff check + format clean.
+- frontend unchanged since P1 (typecheck/lint/build clean then).
 
 ## Exact next task
 P2, continuing:
-1. Unit tests for `providers/flights/*`: doc-shaped fixtures in `tests/fixtures/` (name them `*_docshape.json`, not "recorded"); respx; cache-first; Ignav cap → cache-only + SerpApi; both exhausted → UNAVAILABLE; timeout → UNAVAILABLE facet; cache >24 h amber, >7 days not served; booking-link fetch counts quota.
-2. `providers/trains/datameet.py` (SQL over train_stops → `timetable.trips_on`; fare from `fares.cheapest_train_fare` with distance = haversine × 1.25 rail factor, to be recorded as D-009; IRCTC handoff), `buses/road_estimate.py`, `buses/handoff.py` (aggregator home pages until URL patterns are verified), `simulated/bus_inventory.py` (deterministic, corridors from demo_corridors.yaml, operators from sim_operators.yaml), `simulated/ledger.py` (read side), `registry.py` (for_search/for_booking, demo isolation, `sync_providers_mirror`).
-3. `route_engine/engine.py` (segments → registry, max 6 in flight, 40 lookups / 20 s budget, progress callback; build LegQuery with origin/destination points + codes).
-4. `services/requirements_service.py`, `search_service.py` (persisted run, heartbeat every 2 s, interrupted detection, max 3 concurrent → 429 SEARCH_BUSY); schemas requirements/search/options; routes planner/searches/options (incl. alternatives + facets, handoff-link); `scripts/warm_flight_cache.py`, `seed_demo.py` (providers mirror).
-5. Frontend: SearchForm, SearchProgress, InterruptedRun, ResultsToolbar, RouteCard, LegChain, RiskChip, ProvenanceBadge + lib/provenance.ts, plan and option pages, LegTimeline, TransferGap, Flight/Train tables, BusOptionsList, FacetFilters, SimulatedGroup.
-6. P2 tests: provenance (search part), demo isolation (registry/adapters), provider failures/quotas, API test ≥3 options DDN→BLR in Demo and zero simulated in Live (needs a DB).
+1. Unit tests for `route_engine/engine.py`: RefData built from `tests.helpers.reference_rows()` + a fake registry; DDN→BLR in Demo gives ≥3 ranked itineraries incl. sim bus; Live gives zero simulated; budget overflow → NOT_SEARCHED; failing provider → note, search continues. Fix whatever they expose.
+2. `repositories` loader for RefData (cities, members, transfer_times); `services/requirements_service.py`, `search_service.py` (persisted run, heartbeat 2 s, interrupted detection, max 3 concurrent → 429 SEARCH_BUSY); schemas requirements/search/options; routes planner/searches/options (alternatives + facets, handoff-link incl. Ignav booking links); `scripts/warm_flight_cache.py`, `seed_demo.py` (providers mirror).
+3. Frontend: SearchForm, SearchProgress, InterruptedRun, ResultsToolbar, RouteCard, LegChain, RiskChip, ProvenanceBadge + lib/provenance.ts, plan and option pages, LegTimeline, TransferGap, Flight/Train tables, BusOptionsList, FacetFilters, SimulatedGroup.
+4. P2 API test (needs DB): ≥3 options DDN→BLR in Demo, zero simulated in Live.
+5. P3 later: sim_bus QUOTE/BOOK/STATUS/CANCEL + ledger write side + `registry.for_booking` (D-010).
 
 ## Blockers
 - No database: every DB/API/integration test is skipped (needs Supabase test project; see DECISIONS "Pending user actions").

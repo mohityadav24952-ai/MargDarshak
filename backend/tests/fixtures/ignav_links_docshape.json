@@ -1,0 +1,3 @@
+{"booking_options": [{"links": [{"provider_name": "IndiGo", "url": "www.goindigo.in/booking?x=1"},
+                                 {"provider_name": "MakeMyTrip", "url": "https://www.makemytrip.com/f?id=2"},
+                                 {"provider_name": "broken"}]}]}
