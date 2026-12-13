@@ -4,7 +4,8 @@ Seed = corridor + date, so the same query gives the same base output. 6–12 dep
 fictional operators in sim_operators.yaml (D-003 #1), with plausible attribute combinations only:
 Volvo/Scania/Mercedes-Benz coaches are multi-axle and AC; non-AC coaches use standard makes.
 Seats available = generated capacity − confirmed sim_ledger bookings. Every value is SIMULATED.
-Booking methods (QUOTE/BOOK/STATUS/CANCEL) are added in P3 with the supplier side of the ledger.
+Booking (QUOTE/BOOK/STATUS/CANCEL) runs through SimCore against sim_ledger; a departure is sold out when
+its generated free seats minus confirmed ledger bookings are fewer than the passengers.
 """
 
 from __future__ import annotations
@@ -25,14 +26,17 @@ from app.domain.models import (
     FeeRule,
     LegOption,
     LegQuery,
+    LocationRef,
     ProvenanceSet,
     Seat,
     SeatMap,
     StopPoint,
 )
 from app.domain.money import PriceRange, rupees
-from app.providers.base import Capability, DemoIsolationError, ProviderAdapter, SearchResult
-from app.providers.simulated.ledger import LedgerReader
+from app.providers.base import BookRequest, Capability, DemoIsolationError, ProviderAdapter, SearchResult
+from app.providers.simulated.faults import FaultStore
+from app.providers.simulated.ledger import Ledger, LedgerReader
+from app.providers.simulated.supplier import BOOKING_CAPS, SimCore
 from app.route_engine.geo import haversine_km, road_km
 from app.route_engine.timetable import IST
 
@@ -216,16 +220,64 @@ def generate(q: LegQuery, booked: dict[str, int] | None = None) -> list[LegOptio
     return out
 
 
+def base_free_seats(service_id: str) -> int | None:
+    """Free seats in the generated base inventory of one departure (before ledger bookings).
+
+    Seat maps depend only on the seeded RNG sequence (corridor + date), not on coordinates, so the corridor
+    is regenerated with placeholder coordinates just to replay that sequence.
+    """
+    try:
+        _prefix, rest = service_id.split(":", 1)
+        pair, d, _idx = rest.rsplit(":", 2)
+        a, b = pair.split(">")
+    except ValueError:
+        return None
+    from datetime import date as _date
+
+    q = LegQuery(
+        mode=Mode.BUS,
+        origin=LocationRef(id=a, kind="city", name=a, lat=0.0, lon=0.0),
+        destination=LocationRef(id=b, kind="city", name=b, lat=1.0, lon=1.0),
+        date=_date.fromisoformat(d),
+        is_demo=True,
+    )
+    for o in generate(q):
+        if o.service_id == service_id:
+            return o.attributes.seats_available.value
+    return None
+
+
 class SimBusAdapter(ProviderAdapter):
     id = PROVIDER_ID
     mode = Mode.BUS
     display_name = "Simulated buses (demo)"
-    capabilities = Capability.SEARCH
+    capabilities = Capability.SEARCH | BOOKING_CAPS
     is_simulated = True
     default_provenance = Provenance.SIMULATED
 
-    def __init__(self, ledger: LedgerReader):
+    def __init__(self, ledger: LedgerReader | Ledger, faults: FaultStore | None = None):
         self.ledger = ledger
+        self.core = SimCore(PROVIDER_ID, ledger, faults, capacity=self._free)  # type: ignore[arg-type]
+
+    async def _free(self, req: BookRequest) -> int | None:
+        sid = req.offer.get("service_id") or ""
+        base = base_free_seats(sid)
+        if base is None:
+            return 0  # unknown departure: never invent seats
+        booked = (await self.ledger.booked_seats(PROVIDER_ID, [sid])).get(sid, 0)
+        return base - booked
+
+    async def book(self, req):
+        return await self.core.book(req)
+
+    async def get_status(self, idempotency_key, supplier_ref):
+        return await self.core.get_status(idempotency_key, supplier_ref)
+
+    async def cancel(self, req):
+        return await self.core.cancel(req)
+
+    async def requote(self, req):
+        return await self.core.requote(req)
 
     @staticmethod
     def _guard(is_demo: bool) -> None:

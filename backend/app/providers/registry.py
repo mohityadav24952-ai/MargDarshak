@@ -1,8 +1,8 @@
 """Provider registration, Demo isolation and the providers-table mirror (§5.3).
 
 for_search(mode, is_demo) returns real searchers always and constructs simulated adapters only when
-is_demo=True, so in Live Mode no simulated adapter exists for the request. Booking routing
-(for_booking) arrives in P3 together with sim_supplier.
+is_demo=True, so in Live Mode no simulated adapter exists for the request. for_booking(...) returns the
+executor of a leg: a simulated adapter only for demo legs (DemoIsolationError otherwise), None for handoff.
 """
 
 from __future__ import annotations
@@ -11,14 +11,18 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from app.domain.enums import Mode
-from app.providers.base import ProviderAdapter, SearchResult
+from app.providers.base import CapabilityNotSupported, DemoIsolationError, ProviderAdapter, SearchResult
 from app.providers.buses.handoff import BusHandoffAdapter
 from app.providers.buses.road_estimate import RoadEstimateAdapter
 from app.providers.flights.ignav import IgnavAdapter
 from app.providers.flights.search import FlightSearch
 from app.providers.flights.serpapi import SerpApiFlightsAdapter
+from app.providers.hotels.osm import HotelStore, MemoryHotels, OsmHotelsAdapter
 from app.providers.simulated.bus_inventory import SimBusAdapter
-from app.providers.simulated.ledger import LedgerReader
+from app.providers.simulated.faults import FaultStore, NoFaults
+from app.providers.simulated.hotel_rooms import SimRoomsAdapter
+from app.providers.simulated.ledger import Ledger
+from app.providers.simulated.supplier import SimulatedSupplier
 from app.providers.stores import CacheStore, QuotaStore
 from app.providers.trains.datameet import DatameetTrainsAdapter, TimetableStore
 
@@ -36,7 +40,9 @@ class Registry:
     cache: CacheStore
     quota: QuotaStore
     timetable: TimetableStore
-    ledger: LedgerReader
+    ledger: Ledger
+    faults: FaultStore = field(default_factory=NoFaults)
+    hotels: HotelStore = field(default_factory=lambda: MemoryHotels([]))
     real: dict[str, ProviderAdapter] = field(default_factory=dict)
     sim_factories: dict[str, Callable[[], ProviderAdapter]] = field(default_factory=dict)
 
@@ -47,13 +53,16 @@ class Registry:
             DatameetTrainsAdapter(self.timetable),
             RoadEstimateAdapter(),
             BusHandoffAdapter(),
+            OsmHotelsAdapter(self.hotels),
         ):
             self.real[a.id] = a
         self.flight_search = FlightSearch(
             self.real["ignav"], self.real["serpapi_flights"], self.cache, self.quota
         )
         self.flight_search.id = "flights"
-        self.sim_factories["sim_bus"] = lambda: SimBusAdapter(self.ledger)
+        self.sim_factories["sim_bus"] = lambda: SimBusAdapter(self.ledger, self.faults)
+        self.sim_factories["sim_rooms"] = lambda: SimRoomsAdapter(self.ledger, self.faults)
+        self.sim_factories["sim_supplier"] = lambda: SimulatedSupplier(self.ledger, self.faults)
 
     def for_search(self, mode: Mode, is_demo: bool) -> list:
         if mode == Mode.FLIGHT:
@@ -67,9 +76,27 @@ class Registry:
             return out
         return []
 
+    def sim(self, provider_id: str, is_demo: bool) -> ProviderAdapter:
+        """Construct a simulated adapter; refuses outside Demo Mode (§5.3)."""
+        if not is_demo:
+            raise DemoIsolationError(f"{provider_id} is not available in Live Mode")
+        return self.sim_factories[provider_id]()
+
+    def for_booking(
+        self, *, booking_mode: str, offer_provider_id: str, is_demo: bool
+    ) -> ProviderAdapter | None:
+        """Executor for a leg (§5.3): simulated only for demo legs; None = handoff (user books on the site)."""
+        if booking_mode == "SIMULATED":
+            if offer_provider_id in ("sim_bus", "sim_rooms"):
+                return self.sim(offer_provider_id, is_demo)
+            return self.sim("sim_supplier", is_demo)
+        if booking_mode in ("HANDOFF", "NONE"):
+            return None
+        raise CapabilityNotSupported(f"booking mode {booking_mode} has no executor configured")
+
     def mirror_rows(self) -> list[dict]:
         """Rows for the providers table: every adapter class, real and simulated (none constructed)."""
-        classes = [type(a) for a in self.real.values()] + [SimBusAdapter]
+        classes = [type(a) for a in self.real.values()] + [SimBusAdapter, SimRoomsAdapter, SimulatedSupplier]
         return [
             {
                 "id": c.id,
@@ -100,11 +127,20 @@ def set_registry(r: Registry | None) -> None:
 
 def default_registry() -> Registry:
     from app.providers.cache import DbCache
+    from app.providers.hotels.osm import DbHotels
     from app.providers.quota import DbQuota
+    from app.providers.simulated.faults import DbFaults
     from app.providers.simulated.ledger import DbLedger
     from app.providers.trains.datameet import DbTimetable
 
-    return Registry(cache=DbCache(), quota=DbQuota(), timetable=DbTimetable(), ledger=DbLedger())
+    return Registry(
+        cache=DbCache(),
+        quota=DbQuota(),
+        timetable=DbTimetable(),
+        ledger=DbLedger(),
+        faults=DbFaults(),
+        hotels=DbHotels(),
+    )
 
 
 async def sync_providers_mirror(registry: Registry | None = None) -> None:
