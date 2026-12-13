@@ -266,9 +266,11 @@ async def generate(
             break
     for o in options:
         o["recommended"] = rec is not None and o["id"] == rec["id"]
+    text = explanation(broken[0] if broken else None, options, rec)
+    options, text = await _advisor_wording(options, text)
     case.options = options
     case.options_generated_at = now
-    case.recommendation_text = explanation(broken[0] if broken else None, options, rec)
+    case.recommendation_text = text
     case.status = "OPTIONS_READY"
     case.updated_at = now
     await db.commit()
@@ -382,6 +384,24 @@ async def _shifted_stay(leg: JourneyLeg, journey: Journey, arrive: datetime) -> 
         return await hotel_service.stay_snapshot(prop["id"], room_ref, ci, co, journey.is_demo)
     except Exception:  # noqa: BLE001
         return None
+
+
+async def _advisor_wording(options: list[dict], text: str) -> tuple[list[dict], str]:
+    """Recovery Advisor (LLM over option facts only); any failure keeps the deterministic text and order."""
+    from app.agents.llm.router import get_router
+    from app.agents.recovery_graph import reword
+
+    router = get_router()
+    if not options or not router.available():
+        return options, text
+    try:
+        new_opts, new_text, used = await reword(router, options, text)
+    except Exception:  # noqa: BLE001 — wording is optional
+        log.warning("recovery_wording_failed")
+        return options, text
+    if not used or not new_text:
+        return options, text
+    return new_opts, new_text
 
 
 def explanation(leg: JourneyLeg | None, options: list[dict], rec: dict | None) -> str:

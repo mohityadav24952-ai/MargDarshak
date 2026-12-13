@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import Idem, get_db, require_session
 from app.db_models import AppSession
 from app.schemas.common import ERROR_RESPONSES
-from app.schemas.search import AlternativesOut, HandoffLinksOut, OptionOut
+from app.schemas.search import AlternativesOut, HandoffLinksOut, OptionOut, SwapLegIn, SwapLegOut
 from app.services import search_service
 
 router = APIRouter(prefix="/options", tags=["options"], responses=ERROR_RESPONSES)
@@ -47,5 +47,20 @@ async def handoff_link(
     async def work():
         row, _run, _ss = await search_service.get_option(db, session, option_id)
         return await search_service.handoff_links(row, seq)
+
+    return await idem(work)
+
+
+@router.post("/{option_id}/swap-leg", response_model=SwapLegOut)
+async def swap_leg(
+    option_id: uuid.UUID,
+    body: SwapLegIn,
+    idem: Idem = Depends(),
+    db: AsyncSession = Depends(get_db),
+    session: AppSession = Depends(require_session),
+):
+    async def work():
+        row, run, ss = await search_service.get_option(db, session, option_id)
+        return await search_service.swap_leg(db, row, ss, run, body.seq, body.option_ref)
 
     return await idem(work)

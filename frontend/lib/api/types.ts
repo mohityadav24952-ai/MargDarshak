@@ -29,3 +29,6 @@ export type NotificationOut = S["NotificationOut"];
 export type ScenarioOut = S["ScenarioOut"];
 export type FaultIn = S["FaultIn"];
 export type HotelChoice = S["HotelChoice"];
+export type ChatTurnOut = S["ChatTurnOut"];
+export type Citation = S["Citation"];
+export type PolicyAnswer = S["PolicyAnswer"];

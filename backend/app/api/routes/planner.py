@@ -9,8 +9,8 @@ from app.api.deps import Idem, get_db, rate_limit, require_session
 from app.db_models import AppSession
 from app.domain.models import TripRequirements
 from app.schemas.common import ERROR_RESPONSES
-from app.schemas.search import RequirementsState, SearchSessionOut, SearchStarted
-from app.services import search_service
+from app.schemas.search import ChatTurnOut, MessageIn, RequirementsState, SearchSessionOut, SearchStarted
+from app.services import planner_service, search_service
 
 router = APIRouter(prefix="/planner/sessions", tags=["planner"], responses=ERROR_RESPONSES)
 
@@ -70,3 +70,22 @@ async def start_search(
         return await search_service.start_search(db, ss)
 
     return await idem(work, 202)
+
+
+@router.post(
+    "/{ss_id}/messages",
+    response_model=ChatTurnOut,
+    dependencies=[Depends(rate_limit("chat", "rl_chat_per_10min", 600))],
+)
+async def message(
+    ss_id: uuid.UUID,
+    body: MessageIn,
+    idem: Idem = Depends(),
+    db: AsyncSession = Depends(get_db),
+    session: AppSession = Depends(require_session),
+):
+    async def work():
+        ss = await search_service.owned(db, session, ss_id)
+        return await planner_service.turn(db, ss, body.text, body.intent)
+
+    return await idem(work)
