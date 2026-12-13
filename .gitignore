@@ -1,0 +1,33 @@
+# secrets
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# source PDFs (exported to docs/)
+initials/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+backend/data/raw/
+backend/data/policies_raw/
+
+# node
+node_modules/
+.next/
+out/
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+
+# misc
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,35 @@
+# Render blueprint (§12.6 step 3). Secrets are set in the Render dashboard (sync: false).
+services:
+  - type: web
+    name: margdarshak-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install uv && uv sync --frozen --no-dev
+    startCommand: uv run uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - {key: APP_ENV, value: production}
+      - {key: PYTHON_VERSION, value: "3.12.8"}
+      - {key: DEMO_DEFAULT, value: "true"}
+      - {key: EMBEDDING_PROVIDER, value: cloudflare}
+      - {key: EMBEDDING_DIM, value: "768"}
+      - {key: SUPABASE_JWT_AUDIENCE, value: authenticated}
+      - {key: DATABASE_URL, sync: false}
+      - {key: CORS_ORIGINS, sync: false}
+      - {key: CORS_ORIGIN_REGEX, sync: false}
+      - {key: SESSION_TOKEN_PEPPER, generateValue: true}
+      - {key: IP_HASH_SALT, generateValue: true}
+      - {key: SUPABASE_URL, sync: false}
+      - {key: SUPABASE_JWT_SECRET, sync: false}
+      - {key: IGNAV_API_KEY, sync: false}
+      - {key: SERPAPI_API_KEY, sync: false}
+      - {key: GROQ_API_KEY, sync: false}
+      - {key: CLOUDFLARE_ACCOUNT_ID, sync: false}
+      - {key: CLOUDFLARE_API_TOKEN, sync: false}
+      - {key: GEMINI_API_KEY, sync: false}
+      - {key: OPENROUTER_API_KEY, sync: false}
+      - {key: LLM_MODELS_JSON, sync: false}
+      - {key: LLM_DAILY_BUDGETS_JSON, sync: false}
+      - {key: EMBEDDING_MODEL, sync: false}

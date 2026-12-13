@@ -1,0 +1,32 @@
+# DECISIONS D-003 #2. Flight dates warmed by scripts/warm_flight_cache.py: +7, +14, +21 days, weekly.
+corridors:
+  - id: ddn-blr
+    title: Dehradun → Bengaluru via Delhi
+    origin: city:dehradun
+    destination: city:bengaluru
+    flight_segments: [[city:delhi, city:bengaluru]]
+    sim_bus_segments: [[city:dehradun, city:delhi], [city:dehradun, city:haridwar], [city:haridwar, city:delhi]]
+  - id: del-bom
+    title: Delhi → Mumbai
+    origin: city:delhi
+    destination: city:mumbai
+    flight_segments: [[city:delhi, city:mumbai]]
+    sim_bus_segments: []
+  - id: blr-goa
+    title: Bengaluru → Goa
+    origin: city:bengaluru
+    destination: city:goa
+    flight_segments: [[city:bengaluru, city:goa]]
+    sim_bus_segments: [[city:bengaluru, city:goa]]
+  - id: del-jai
+    title: Delhi → Jaipur
+    origin: city:delhi
+    destination: city:jaipur
+    flight_segments: [[city:delhi, city:jaipur]]
+    sim_bus_segments: [[city:delhi, city:jaipur]]
+  - id: bom-pnq
+    title: Mumbai → Pune
+    origin: city:mumbai
+    destination: city:pune
+    flight_segments: []
+    sim_bus_segments: [[city:mumbai, city:pune]]

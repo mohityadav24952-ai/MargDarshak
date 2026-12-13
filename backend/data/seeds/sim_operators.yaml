@@ -1,0 +1,9 @@
+# Fictional operators only (DECISIONS D-003 #1). Every display name carries "(demo)".
+operators:
+  - {id: op_himgiri, name: Himgiri Travels (demo), tier: premium, makes: [volvo, scania], ac_only: true}
+  - {id: op_doonline, name: Doon Line Coaches (demo), tier: standard, makes: [ashok_leyland, tata, eicher], ac_only: false}
+  - {id: op_saffronway, name: Saffron Way (demo), tier: luxury, makes: [volvo, mercedes_benz, scania], ac_only: true}
+  - {id: op_milestone, name: Milestone Express (demo), tier: standard, makes: [bharatbenz, ashok_leyland], ac_only: false}
+  - {id: op_konkanbreeze, name: Konkan Breeze (demo), tier: premium, makes: [volvo, bharatbenz], ac_only: true}
+  - {id: op_deccanstar, name: Deccan Star Travels (demo), tier: standard, makes: [tata, eicher, ashok_leyland], ac_only: false}
+  - {id: op_rajpath, name: Rajpath Coaches (demo), tier: premium, makes: [scania, volvo], ac_only: true}

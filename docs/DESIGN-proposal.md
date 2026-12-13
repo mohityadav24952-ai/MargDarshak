@@ -1,0 +1,235 @@
+<!-- DESIGN proposal (APPROVED as written by the user, 13 Dec 2026): text export of initials/DESIGN.md proposal.pdf (authoritative). Amendments: see docs/DECISIONS.md (D-001 Supabase replaces Neon). -->
+
+DESIGN.md proposal (for approval)
+MargDarshak should look like a calm, confident Indian travel product with an editorial feel: 
+warm paper backgrounds, deep teal actions, saffron highlights, a soft serif for headlines 
+and a precise sans for data, and a mascot built from the most familiar object on Indian 
+roads, the milestone. Approve or edit this tab; at Phase 6 Claude Code reconciles it with 
+the installed design skills and commits it as docs/DESIGN.md .
+1. Design principles
+1. Journeys, not search results. Every screen shows the whole trip as one connected 
+line; legs are segments of that line, never isolated cards.
+2. Truth is visible. Provenance badges are first-class design elements with a fixed visual 
+language. Simulation is unmistakable without being alarming.
+3. Calm density. Show the decision-relevant numbers (total, duration, arrival, transfers, 
+risk) large; put everything else one click away (progressive disclosure).
+4. Time is spatial. Durations and waiting times are drawn to scale wherever a journey 
+appears, so a 6-hour layover looks long.
+5. Warm, not loud. One accent colour per screen region, flat surfaces, hairline borders, 
+no decorative gradients.
+6. Rahii reacts, never interrupts. The mascot lives in one fixed slot per screen and 
+mirrors real state.
+2. Visual identity: “Milestone”
+The identity borrows from Indian highway milestones (white stone, coloured cap, a place 
+code and a distance) and from railway timetables (dense, aligned, monospaced numbers). 
+It should feel like a well-made printed ticket and timetable, brought to a modern screen.
+3. Colour tokens
+Token Light Dark Use
+--paper #FAF7F2 #101716 Page background
+--surface #FFFFFF #17201F Cards, panels
+1 / 7
+Token Light Dark Use
+--surface-2 #F2EEE6 #1E2928 Insets, table stripes, input fills
+--line #E3DDD2 #2C3A38 Hairline borders, dividers
+--ink #14201F #ECF1EF Primary text
+--ink-muted #5E6B69 #9FAFAC Secondary text, quiet badges
+--marg-teal #0E6B63 #3FB3A6 Primary actions, links, selected states
+--marg-teal-
+strong
+#0B5751 #62C7BB Hover/pressed
+--saffron #E8912D #F0A64F Recommended label, Rahii cap, key 
+highlights (sparingly)
+--success #2E7D4F #5CB884 Confirmed, SAFE
+--warning #B7791F #E0A84A TIGHT, stale cache, CACHED amber
+--danger #C0392B #E8766A Failed, RISKY, disruption
+--info #2F6FA3 #6FA7D6 Live data, neutral notices
+--sim #4B4FA6 #8E92E6 Simulation badge and banner (always with 
+hatch pattern + text)
+--sim-tint #ECECF8 #23244A Simulation banner background
+Rules: no gradients on surfaces; saffron never used for large areas; status colours always 
+paired with an icon and text; contrast ≥ 4.5:1 for text.
+4. Typography
+Role Font (Google Fonts) Size / line height Notes
+Display (page 
+titles, hero)
+Fraunces, opsz auto, 
+weight 560
+40/44 desktop, 
+30/34 mobile
+Used once per page at most
+Heading IBM Plex Sans, 600 22/28, 18/24 Section and card titles
+Body IBM Plex Sans, 400 15/22 All prose and labels
+Small IBM Plex Sans, 500 13/18 Badges, meta
+2 / 7
+Role Font (Google Fonts) Size / line height Notes
+Data IBM Plex Mono, 500, 
+tabular figures
+15/20, 13/18 Times, prices, codes (DEL, 
+12018, SIM-8KQ2), durations
+IBM Plex has a Devanagari family, so Hindi UI can be added later without changing the 
+system.
+5. Layout, spacing, shape and motion
+Grid: 12 columns, max content width 1200 px, 24 px gutters desktop, 16 px mobile side 
+gutters.
+Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64.
+Radii: 6 (inputs, badges), 10 (cards), 16 (sheets and dialogs); tickets use a notched 
+edge on booking cards only.
+Elevation: borders first; one soft shadow level for floating elements (dropdowns, 
+dialogs).
+Motion: 120 ms (hover, press), 200 ms (expand, tab), 320 ms (sheet, route reveal); 
+ease-out for enter, ease-in for exit; route cards stagger by 40 ms on first reveal only; 
+everything respects prefers-reduced-motion .
+Icons: Phosphor icons, regular weight, 20 px default; custom mode glyphs (bus, train, 
+flight, hotel, cab) drawn in the same stroke style. No emoji anywhere in the UI.
+6. Screen layouts
+Screen Layout Signature element
+Landing / search Paper background, Fraunces 
+headline left, a ticket-shaped 
+search panel (From ⇄ To, date, 
+travellers, budget, preferences) 
+spanning the width; “Tell Rahii 
+instead” switches the panel to chat 
+in place
+Ticket panel with perforated 
+divider between From/To and the 
+rest
+3 / 7
+Screen Layout Signature element
+Planning 
+workspace
+Desktop: 360 px left rail 
+(conversation or requirement 
+summary, filters), main column of 
+route cards; mobile: requirements 
+collapse to a summary chip bar
+Search progress as a list of 
+sources with live provenance 
+chips
+Route card One row: departure → arrival times 
+in mono, a time-scaled journey 
+strip (mode segments sized by 
+duration, transfer gaps hatched, 
+overnight shaded), total price 
+range, transfers, risk chip, labels; 
+expands in place to legs
+Journey strip
+Route detail Vertical timeline of legs with 
+transfer blocks showing buffer and 
+margin; per-leg alternatives in a 
+side sheet with facet filters; hotels 
+below the arrival
+Buffer gauge in each transfer 
+block
+Bus alternatives Grouped list: Real, Book on partner 
+sites, Demo inventory (hatched 
+header); facet chips for AC, seat 
+type, berth, coach make, operator
+Seat-type icons and layout (2+1) 
+inline
+Booking 
+workspace
+Left: legs as boarding-pass cards 
+(status stamp, booking mode, 
+reference in mono, actions); right: 
+journey summary and event 
+timeline
+Status “stamps” (Confirmed by 
+supplier / Demo booking / You 
+reported)
+Recovery board Top: what happened (incident strip 
+on the journey line); middle: 
+dependency chain showing which 
+legs are at risk; bottom: options as 
+side-by-side columns with cost 
+delta, fees, arrival change, risk, 
+approval needed
+Journey line with the broken 
+segment highlighted
+Itinerary Day-grouped timeline, references, 
+check-in reminders, return trip 
+attached below
+Printable layout
+4 / 7
+Screen Layout Signature element
+Demo control 
+centre
+Scenario cards with “Start”, fault 
+injector per leg, disrupt-now 
+buttons
+Hatched Simulation styling 
+throughout
+7. Provenance and Demo visuals
+Badges are small pill shapes with an icon and text: Live (info dot), Cached · age 
+(clock), Timetable snapshot (year) (book), Estimate (tilde), Book on site (arrow-out), 
+Not available (dash).
+Simulation uses --sim  with a 45° hatch fill and the word “Simulation”; it is never 
+colour alone and never smaller than other badges.
+Demo banner: full-width, 40 px, --sim-tint  background with hatch at the left edge, 
+text “Demo Mode: some buses, hotel rooms and all bookings here are simulated. No 
+real tickets are issued.”, plus the mode switch. Sticky under the top bar; not 
+dismissable.
+Journey pages carry a Demo/Live tag next to the title regardless of current session 
+mode.
+8. Components to specify in DESIGN.md
+Button (primary, secondary, quiet, danger), IconButton, Input, LocationCombobox 
+(results grouped by city with stations/airports indented, kind icon, code in mono, state), 
+DateField, Stepper, Chips (filter, choice), ProvenanceBadge, StatusStamp, RiskChip, 
+JourneyStrip, LegRow, TransferBlock, RouteCard, BoardingPassCard, ApprovalDialog 
+(lists exact actions, amounts, fees, expiry countdown), EventTimeline, Toast, EmptyState, 
+ErrorState (with request ID), Skeletons sized to final content, DemoBanner, ModeTag.
+9. Rahii: original mascot specification
+Concept: Rahii is a small, living Indian highway milestone: a rounded white stone body 
+with a saffron cap, two large expressive eyes on the face plate, short legs, and a tiny 
+satchel strap. The face plate shows a three-letter place code and a number (for example 
+“BLR 214”) that can reflect the current destination. The silhouette (rounded tombstone 
+shape with a cap) is recognisable at 32 px and unlike generic robot mascots.
+5 / 7
+SVG structure: one viewBox="0 0 120 140"  with named groups: body , cap , plate 
+(text), eyes  (pupils as separate shapes), brows , mouth , satchel , legs , shadow . Poses 
+are transforms and shape swaps on these groups, animated with Motion; no raster 
+images.
+Core pose Look Motion Cap colour
+idle Neutral smile, eyes 
+forward
+Blink every 4–6 s, 2 px float 
+on a 3 s loop
+Saffron
+thinking Eyes up-left, one brow 
+raised, mouth small
+Pupils drift, a dotted path 
+draws itself above the cap
+Saffron
+celebrating Eyes closed in a happy 
+arc, open smile
+One hop with squash-and-
+stretch, cap pops up and 
+settles, small ticket confetti 
+(once)
+Teal
+concerned Brows angled, mouth 
+flat, small sweat drop
+Slight lean back, sweat drop 
+slides once
+Amber (--
+warning )
+Other states (waking , listening , confused , found , explaining , working , relieved , 
+resting ) reuse these poses with brow, eye and cap-colour variants until extra poses are 
+drawn in Phase 9. Simulated confirmations use celebrating  with demo copy.
+Budgets: under 60 KB gzipped for all poses; transforms and opacity only; paused when 
+off-screen or tab hidden; static poses under reduced motion; sizes 40 px (inline), 72 px 
+(panels), 120 px (empty states and WakeGate).
+10. Explicitly avoided
+Purple/blue gradient backgrounds, glassmorphism, glowing borders, generic grids of 
+identical cards, oversized headings over empty space, emoji as icons, stock travel photos, 
+decorative blobs, dark-mode-only design, and any visual that makes simulated data look 
+like real inventory.
+11. Approval checklist
+Overall direction (“Milestone”: warm paper, teal actions, saffron highlights)
+Colour tokens, including the Simulation colour and hatch
+6 / 7
+Typography (Fraunces + IBM Plex Sans + IBM Plex Mono)
+Screen layouts and signature elements (journey strip, boarding-pass cards, recovery 
+journey line)
+Rahii concept (living milestone) and the four core poses
+Avoid list
+7 / 7
