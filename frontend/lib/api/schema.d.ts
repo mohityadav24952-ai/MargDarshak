@@ -828,6 +828,35 @@ export interface components {
             /** Supplier Ref */
             supplier_ref: string | null;
         };
+        /**
+         * CabSuggestionOut
+         * @description Suggestion only (§4.11): not bookable, ESTIMATED duration and fare range, map directions link.
+         */
+        CabSuggestionOut: {
+            /** After Leg Seq */
+            after_leg_seq: number;
+            /** Duration Min */
+            duration_min: number;
+            fare: components["schemas"]["Money"];
+            /** From Loc */
+            from_loc: string;
+            /** Map Url */
+            map_url: string;
+            /**
+             * Provenance
+             * @enum {string}
+             */
+            provenance: "LIVE" | "CACHED" | "STATIC" | "ESTIMATED" | "SIMULATED" | "HANDOFF" | "UNAVAILABLE";
+            /** Road Km */
+            road_km: number;
+            /** To Loc */
+            to_loc: string;
+            /**
+             * Where
+             * @enum {string}
+             */
+            where: "start" | "transfer" | "end";
+        };
         /** ChatTurnOut */
         ChatTurnOut: {
             /** Citations */
@@ -1463,6 +1492,11 @@ export interface components {
             is_demo: boolean;
             /** Label */
             label: string | null;
+            /**
+             * Last Mile
+             * @default []
+             */
+            last_mile: components["schemas"]["CabSuggestionOut"][];
             /** Legs */
             legs: components["schemas"]["LegOut"][];
             /**

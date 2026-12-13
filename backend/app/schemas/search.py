@@ -79,6 +79,20 @@ class TransferOut(BaseModel):
     overnight_layover: bool = False
 
 
+class CabSuggestionOut(BaseModel):
+    """Suggestion only (§4.11): not bookable, ESTIMATED duration and fare range, map directions link."""
+
+    where: Literal["start", "transfer", "end"]
+    after_leg_seq: int
+    from_loc: str
+    to_loc: str
+    road_km: float
+    duration_min: int
+    fare: Money
+    provenance: ProvenanceLabel
+    map_url: str
+
+
 class OptionOut(BaseModel):
     id: uuid.UUID
     search_run_id: uuid.UUID
@@ -98,6 +112,7 @@ class OptionOut(BaseModel):
     contains_simulated: bool
     reasons: list[dict[str, Any]] = []
     derived_from_option_id: uuid.UUID | None = None
+    last_mile: list[CabSuggestionOut] = []
 
 
 class SegmentProgress(BaseModel):
