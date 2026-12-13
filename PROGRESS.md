@@ -4,8 +4,19 @@ Resume rule: read this file, then `CLAUDE.md` and `docs/DECISIONS.md`. Re-read o
 
 Tooling on this machine: `uv` is at `%APPDATA%\Python\Python314\Scripts` (in bash: `export PATH="$APPDATA/Python/Python314/Scripts:$PATH"`); pnpm 9 is global; uv manages Python 3.12; Node 24. Datasets are in `backend/data/raw/` (gitignored; source URLs are in docs/DATA_SOURCES.md and D-006).
 
-## Overall completion: ~22 %
-(Weighted by blueprint hours: P0 3 h + P1 5.5 h done ≈ 8.5 h; P2 ≈ 55 % of 10 h; total plan 66 h. The DB-backed tests have not run yet, so real verification is lower.)
+## Realistic progress assessment (scope-weighted by §14 phase hours; 58 h planned, contingency excluded)
+| Phase (planned h) | Done | Basis |
+|---|---|---|
+| P0 Setup (3) | ~70 % | Docs, datasets, seeds done; every credential-dependent Day-0 check is open |
+| P1 Foundation (5.5) | ~80 % | Code complete; DB/API tests never run (no DB); not deployed |
+| P2 Discovery (10) | ~40 % | Domain + route engine + flight adapters done; train/bus/sim providers, registry, engine orchestration, search service, APIs and the entire results/detail UI missing |
+| P3–P8 (40) | 0 % | Not started |
+
+- **Whole project: ~18 %** (≈ 10.5 of 58 h). This corrects the earlier ~22 %, which overstated P2.
+- **Coding only: ~20 %** (backend ~25 %, since the route-engine core is dense and well tested; frontend ~8 %, shell only).
+- **Verified: lower.** No line of DB-touching code has run against Postgres yet.
+- **Working functionality:** sessions + Demo/Live switch + location autocomplete (code-complete, unverified on a DB); the route engine works end-to-end in unit tests but is not reachable through any API. A user cannot yet search, book or recover anything.
+- **Major modules missing:** remaining P2 providers (Datameet trains, road estimate, bus handoff, simulated buses), provider registry and Demo isolation, engine orchestration, search service and APIs; P3 journeys, state machine, Saga runner, orchestrator, simulated supplier/ledger, faults, approvals, hotels; P4 recovery (anchored search, replacement, compensation); P5 LLM router, planner and recovery graphs, RAG, PII scrubber; P6 design system, all styled screens, Rahii; P7 return trips, leg swap, itinerary/.ics, notifications UI, retention, MCP server; P8 E2E, hardening, deployment, docs.
 
 | Phase | Status |
 |---|---|
