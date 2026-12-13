@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { DemoBanner } from "./DemoBanner";
 import { WakeGate } from "./WakeGate";
+import { NotificationBell } from "./NotificationBell";
 import { useAppStore } from "@/lib/store";
 import { useSessionMe } from "@/lib/api/hooks/session";
 
@@ -21,6 +22,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link href="/demo">Demo centre</Link>
           <Link href="/about">About</Link>
         </nav>
+        <NotificationBell />
       </header>
       <DemoBanner />
       <SessionSync />

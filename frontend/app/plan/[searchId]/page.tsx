@@ -9,6 +9,7 @@ import { RouteCard } from "@/components/results/RouteCard";
 import { ResultsToolbar, type SortKey } from "@/components/results/ResultsToolbar";
 import { SearchProgress } from "@/components/results/SearchProgress";
 import { InterruptedRun } from "@/components/results/InterruptedRun";
+import { ReturnDateForm } from "@/components/search/ReturnDateForm";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -59,7 +60,10 @@ export default function PlanPage({ params }: { params: Promise<{ searchId: strin
         <Link href="/" className="ml-auto text-sm underline">New search</Link>
       </header>
 
-      {!runId && <EmptyState title="No search yet">Complete the trip details on the home page to search.</EmptyState>}
+      {!runId && s.trip_direction === "return" && (
+        <ReturnDateForm searchId={searchId} req={req} onStarted={(id) => { setRunId(id); router.replace(`/plan/${searchId}?run=${id}`); }} />
+      )}
+      {!runId && s.trip_direction !== "return" && <EmptyState title="No search yet">Complete the trip details on the home page to search.</EmptyState>}
       {run.isError && <ErrorState error={run.error} onRetry={() => run.refetch()} />}
       {run.data && <SearchProgress progress={run.data.progress} running={running} />}
       {running && !run.data?.progress.length && <Skeleton className="h-32" />}

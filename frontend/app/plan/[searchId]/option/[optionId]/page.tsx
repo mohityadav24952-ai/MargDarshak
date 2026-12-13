@@ -2,7 +2,12 @@
 /** Route detail: leg timeline, connections, per-leg alternatives with filters, handoff links (§8.2). */
 import { use, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Button } from "react-aria-components";
 import { useHandoffLink, useOption } from "@/lib/api/hooks/search";
+import { useCreateJourney } from "@/lib/api/hooks/journeys";
+import { HotelSection } from "@/components/hotels/HotelSection";
+import type { HotelChoice } from "@/lib/api/types";
 import { LegTimeline } from "@/components/option/LegTimeline";
 import { AlternativesPanel } from "@/components/option/AlternativesPanel";
 import { ProvenanceBadge } from "@/components/provenance/ProvenanceBadge";
@@ -18,6 +23,9 @@ export default function OptionPage({ params }: { params: Promise<{ searchId: str
   const q = useOption(optionId);
   const handoff = useHandoffLink(optionId);
   const [altSeq, setAltSeq] = useState<number | null>(null);
+  const [hotel, setHotel] = useState<HotelChoice | null>(null);
+  const create = useCreateJourney();
+  const router = useRouter();
   if (q.isLoading) return <Skeleton className="h-64" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
   const o = q.data!;
@@ -67,6 +75,26 @@ export default function OptionPage({ params }: { params: Promise<{ searchId: str
           </ul>
         </div>
       )}
+      {last.arrive_at && (
+        <HotelSection
+          cityId={last.to_city}
+          arriveDate={new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(last.arrive_at))}
+          onChange={setHotel}
+        />
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          isDisabled={create.isPending}
+          onPress={() => create.mutate({ option_id: optionId, hotel }, { onSuccess: (j) => router.push(`/journeys/${j.id}`) })}
+          className="rounded-[var(--radius-sm)] bg-teal px-4 py-2 text-surface disabled:opacity-50"
+        >
+          {create.isPending ? "Creating journey…" : "Book this route"}
+        </Button>
+        <p className="text-sm text-ink-muted">
+          {o.is_demo ? "Demo journey: bookings go through simulated suppliers and issue no ticket." : "You will book each leg on the supplier's site and enter the reference."}
+        </p>
+      </div>
+      {create.isError && <ErrorState error={create.error} />}
       {altSeq !== null && <AlternativesPanel optionId={optionId} seq={altSeq} mode={o.legs[altSeq - 1]?.mode ?? ""} />}
     </section>
   );
