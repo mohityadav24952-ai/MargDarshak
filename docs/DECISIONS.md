@@ -75,6 +75,16 @@ Until verified, model IDs come from `LLM_MODELS_JSON` defaults in config and are
 - Ruff ignores UP046 (Pydantic generic models need `Generic[T]`).
 - Test fixtures for providers are built from the public documentation's response shapes and are named `*_docshape.json`. They are not recordings of live calls; replace with real recordings after Day-0 verification.
 
+## D-010 · 2026-12-14 · P2 provider details
+- Train distance (resolves D-009 #1): use per-stop `distance_km` difference when both stops have it, else great-circle × 1.25 rail factor. Unknown distance → price UNAVAILABLE (no guess).
+- Train option labels: schedule STATIC with note "Timetable snapshot (<year>)", price ESTIMATED (source `fares`), availability UNAVAILABLE ("check availability on IRCTC"), booking HANDOFF to `https://www.irctc.co.in/nget/train-search`.
+- Bus handoff: redBus and AbhiBus home pages (real brands only as handoff destinations, D-003 #1) until search-URL patterns are verified.
+- Road estimate option: `depart_at=None`, every BusAttributes field UNAVAILABLE, service name says "estimate, timing flexible"; uses the city's first `busp:` point when known.
+- sim_bus corridors are used in both directions (so "Plan return" also has demo buses). The generator also pre-sells 10–60 % of seats in the base inventory; confirmed, uncancelled sim_ledger BOOK rows (payload `service_id`, `passengers`) then take free seats in order.
+- sim_bus declares only SEARCH in P2; QUOTE/AVAILABILITY/BOOK/STATUS/CANCEL/REFUND_INFO are added with `simulated/supplier.py` in P3, so the providers mirror never advertises an unimplemented capability. `registry.for_booking` likewise lands in P3.
+- Ignav booking-link fetches go through `FlightSearch.booking_links`: cache 6 h, then one quota unit; quota exhausted → `QuotaExhausted` (the API shows the aggregator/Google Flights handoff instead).
+- The registry exposes flights as one `FlightSearch` searcher (id `flights`) wrapping Ignav and SerpApi; the providers mirror lists the underlying adapters.
+
 ## Pending user actions (kept current)
 | # | Action | Why | Needed by |
 |---|---|---|---|

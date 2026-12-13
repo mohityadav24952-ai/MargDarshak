@@ -9,8 +9,8 @@ from app.domain.enums import Provenance
 from app.domain.models import LegOption, LegQuery
 from app.domain.provenance import cache_age_state
 from app.providers import quota as quota_mod
-from app.providers.base import ProviderError, SearchResult
-from app.providers.cache import FLIGHT_TTL, cache_key
+from app.providers.base import ProviderError, QuotaExhausted, SearchResult
+from app.providers.cache import FLIGHT_TTL, IGNAV_LINK_TTL, cache_key
 from app.providers.flights import ignav, serpapi
 from app.providers.flights.common import spread_pick
 from app.providers.stores import CacheStore, QuotaStore
@@ -92,3 +92,18 @@ class FlightSearch:
             note = "cached prices; may have changed"
         label = Provenance.LIVE if labels == {Provenance.LIVE} else Provenance.CACHED
         return SearchResult(real_options=spread_pick(options), provenance=label, fetched_at=oldest, note=note)
+
+    async def booking_links(self, ignav_id: str) -> list[dict]:
+        """Ignav booking links: billable, so cache-first (6 h) and counted against the Ignav quota."""
+        key = cache_key("ignav_links", ignav_id=ignav_id)
+        hit = await self.cache.get(key)
+        if hit and clock.now() - hit[1] <= IGNAV_LINK_TTL:
+            return hit[0]["links"]
+        if not await quota_mod.consume(self.quota, "ignav"):
+            raise QuotaExhausted("ignav booking-link quota reached")
+        links = await self.ignav.booking_links(ignav_id)
+        now = clock.now()
+        await self.cache.put(
+            key, "ignav", {"ignav_id": ignav_id}, {"links": links}, now, now + IGNAV_LINK_TTL
+        )
+        return links

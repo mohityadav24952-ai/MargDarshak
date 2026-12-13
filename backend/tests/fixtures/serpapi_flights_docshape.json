@@ -1,0 +1,15 @@
+{
+  "search_metadata": {"google_flights_url": "https://www.google.com/travel/flights?q=DED-BLR"},
+  "best_flights": [
+    {"price": 5210, "total_duration": 170,
+     "flights": [{"airline": "IndiGo", "flight_number": "6E 6153", "travel_class": "Economy",
+                  "departure_airport": {"id": "DED", "time": "2027-01-15 09:00"},
+                  "arrival_airport": {"id": "BLR", "time": "2027-01-15 11:50"}}]}
+  ],
+  "other_flights": [
+    {"total_duration": 150,
+     "flights": [{"airline": "Akasa Air", "flight_number": "QP 1321",
+                  "departure_airport": {"id": "DED", "time": "2027-01-15 23:30"},
+                  "arrival_airport": {"id": "BLR", "time": "2027-01-16 02:00"}}]}
+  ]
+}
