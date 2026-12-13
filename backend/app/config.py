@@ -1,0 +1,130 @@
+"""Settings (env vars §12.2, amended by DECISIONS D-001), feature flags, caps and budgets."""
+
+from __future__ import annotations
+
+import json
+from functools import lru_cache
+
+from pydantic import Field, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEFAULT_LLM_MODELS = {
+    # Unverified defaults until Day-0 verification (DECISIONS D-005).
+    "groq": {"default": "llama-3.3-70b-versatile", "small": "llama-3.1-8b-instant"},
+    "cloudflare": {"default": "@cf/meta/llama-3.1-8b-instruct"},
+    "gemini": {"default": "gemini-2.0-flash"},
+    "openrouter": {"default": "meta-llama/llama-3.3-70b-instruct:free"},
+}
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    app_env: str = "development"
+    app_version: str = "0.1.0"
+
+    database_url: str | None = None
+    database_url_direct: str | None = None
+    test_database_url: str | None = None
+
+    cors_origins: str = "http://localhost:3000"
+    cors_origin_regex: str | None = None
+
+    session_token_pepper: str = "dev-pepper-change-me"
+    ip_hash_salt: str = "dev-salt-change-me"
+
+    # Supabase (D-001)
+    supabase_url: str | None = None
+    supabase_jwt_secret: str | None = None
+    supabase_jwt_audience: str = "authenticated"
+    supabase_service_role_key: str | None = None
+
+    # Flight providers
+    ignav_api_key: str | None = None
+    serpapi_api_key: str | None = None
+    ignav_lifetime_cap: int = 900
+    ignav_daily_cap: int = 30
+    ignav_dev_cap: int = 50
+    serpapi_monthly_cap: int = 200
+    serpapi_hourly_cap: int = 40
+
+    # LLMs
+    groq_api_key: str | None = None
+    cloudflare_account_id: str | None = None
+    cloudflare_api_token: str | None = None
+    gemini_api_key: str | None = None
+    openrouter_api_key: str | None = None
+    llm_models_json: str | None = None
+    llm_daily_budgets_json: str | None = None
+    dev_llm_daily_cap: int = 100
+
+    embedding_provider: str = "cloudflare"
+    embedding_model: str = "@cf/baai/bge-base-en-v1.5"
+    embedding_dim: int = 768
+
+    demo_default: bool = True
+    duffel_test_token: str | None = None
+
+    # Limits (§13.1)
+    rl_ip_per_minute: int = 120
+    rl_locations_per_minute: int = 60
+    rl_chat_per_10min: int = 20
+    rl_chat_per_day: int = 80
+    rl_search_per_10min: int = 10
+    rl_search_ip_per_day: int = 40
+    max_concurrent_searches: int = 3
+    rl_booking_per_hour: int = 60
+    rl_policy_per_hour: int = 20
+
+    search_budget_seconds: float = 20.0
+    search_budget_segments: int = 40
+
+    feature_flags: dict[str, bool] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _prod_requirements(self) -> Settings:
+        if self.app_env == "production":
+            missing = [
+                n
+                for n, v in [
+                    ("DATABASE_URL", self.database_url),
+                    ("SESSION_TOKEN_PEPPER", self.session_token_pepper != "dev-pepper-change-me"),
+                    ("IP_HASH_SALT", self.ip_hash_salt != "dev-salt-change-me"),
+                ]
+                if not v
+            ]
+            if missing:
+                raise ValueError(f"missing required production settings: {', '.join(missing)}")
+        return self
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env == "production"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def llm_models(self) -> dict:
+        return json.loads(self.llm_models_json) if self.llm_models_json else DEFAULT_LLM_MODELS
+
+    @property
+    def llm_daily_budgets(self) -> dict[str, int]:
+        if self.llm_daily_budgets_json:
+            return json.loads(self.llm_daily_budgets_json)
+        cap = self.dev_llm_daily_cap
+        return {"groq": cap, "cloudflare": cap, "gemini": cap, "openrouter": cap}
+
+    @property
+    def ignav_effective_lifetime_cap(self) -> int:
+        return (
+            self.ignav_lifetime_cap
+            if self.is_production
+            else min(self.ignav_lifetime_cap, self.ignav_dev_cap)
+        )
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

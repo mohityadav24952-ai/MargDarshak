@@ -1,0 +1,64 @@
+id,name,state,lat,lon,alt_names,popularity,hub_rank,stations,airports,bus_point
+city:delhi,Delhi,Delhi,28.6139,77.2090,New Delhi|Dilli,100,1,NDLS|DLI|NZM|ANVT|DEE|DEC,DEL,Kashmere Gate ISBT
+city:mumbai,Mumbai,Maharashtra,19.0760,72.8777,Bombay,98,1,CSTM|BCT|LTT|BDTS|DR,BOM,Dadar Bus Stand
+city:bengaluru,Bengaluru,Karnataka,12.9716,77.5946,Bangalore|Bengalooru,95,1,SBC|YPR|BNC|KJM,BLR,Majestic (Kempegowda) Bus Station
+city:chennai,Chennai,Tamil Nadu,13.0827,80.2707,Madras,90,2,MAS|MS,MAA,CMBT Koyambedu
+city:kolkata,Kolkata,West Bengal,22.5726,88.3639,Calcutta,90,2,HWH|SDAH|KOAA,CCU,Esplanade Bus Terminus
+city:hyderabad,Hyderabad,Telangana,17.3850,78.4867,Secunderabad,88,2,HYB|SC|KCG,HYD,MGBS
+city:pune,Pune,Maharashtra,18.5204,73.8567,Poona,80,3,PUNE,PNQ,Swargate Bus Stand
+city:ahmedabad,Ahmedabad,Gujarat,23.0225,72.5714,Amdavad,78,3,ADI,AMD,Geeta Mandir Bus Station
+city:jaipur,Jaipur,Rajasthan,26.9124,75.7873,Pink City,78,3,JP,JAI,Sindhi Camp Bus Stand
+city:lucknow,Lucknow,Uttar Pradesh,26.8467,80.9462,,72,3,LKO|LJN,LKO,Alambagh Bus Terminal
+city:kanpur,Kanpur,Uttar Pradesh,26.4499,80.3319,Cawnpore,55,4,CNB,KNU,Jhakarkati Bus Stand
+city:patna,Patna,Bihar,25.5941,85.1376,,65,4,PNBE,PAT,Mithapur Bus Stand
+city:bhopal,Bhopal,Madhya Pradesh,23.2599,77.4126,,62,4,BPL,BHO,ISBT Bhopal
+city:nagpur,Nagpur,Maharashtra,21.1458,79.0882,,62,3,NGP,NAG,Ganeshpeth Bus Stand
+city:indore,Indore,Madhya Pradesh,22.7196,75.8577,,62,4,INDB,IDR,Sarwate Bus Stand
+city:chandigarh,Chandigarh,Chandigarh,30.7333,76.7794,,64,4,CDG,IXC,ISBT Sector 43
+city:dehradun,Dehradun,Uttarakhand,30.3165,78.0322,Dehra Dun|Doon,60,,DDN,DED,Dehradun ISBT
+city:haridwar,Haridwar,Uttarakhand,29.9457,78.1642,Hardwar,45,,HW,,Haridwar Bus Stand
+city:rishikesh,Rishikesh,Uttarakhand,30.0869,78.2676,,40,,RKSH,,Rishikesh ISBT
+city:roorkee,Roorkee,Uttarakhand,29.8543,77.8880,,25,,RK,,Roorkee Bus Stand
+city:saharanpur,Saharanpur,Uttar Pradesh,29.9680,77.5552,,25,,SRE,,Saharanpur Bus Stand
+city:meerut,Meerut,Uttar Pradesh,28.9845,77.7064,,35,,MTC,,Meerut Bhainsali Bus Stand
+city:moradabad,Moradabad,Uttar Pradesh,28.8386,78.7733,,30,,MB,,Moradabad Bus Stand
+city:goa,Goa,Goa,15.2993,74.1240,Panaji|Panjim|Madgaon|Margao,70,4,MAO|VSG|KRMI|THVM,GOI|GOX,Panaji Kadamba Bus Stand
+city:varanasi,Varanasi,Uttar Pradesh,25.3176,82.9739,Banaras|Benares|Kashi,60,4,BSB|MUV,VNS,Varanasi Cantt Bus Stand
+city:agra,Agra,Uttar Pradesh,27.1767,78.0081,,58,,AGC|AF,AGR,Idgah Bus Stand
+city:amritsar,Amritsar,Punjab,31.6340,74.8723,,55,,ASR,ATQ,Amritsar ISBT
+city:guwahati,Guwahati,Assam,26.1445,91.7362,Gauhati,60,4,GHY,GAU,ISBT Guwahati
+city:bhubaneswar,Bhubaneswar,Odisha,20.2961,85.8245,,58,4,BBS,BBI,Baramunda Bus Stand
+city:visakhapatnam,Visakhapatnam,Andhra Pradesh,17.6868,83.2185,Vizag,58,4,VSKP,VTZ,Dwaraka Bus Station
+city:kochi,Kochi,Kerala,9.9312,76.2673,Cochin|Ernakulam,62,4,ERS|ERN,COK,Vyttila Mobility Hub
+city:thiruvananthapuram,Thiruvananthapuram,Kerala,8.5241,76.9366,Trivandrum,55,,TVC,TRV,Thampanoor Bus Stand
+city:coimbatore,Coimbatore,Tamil Nadu,11.0168,76.9558,Kovai,55,,CBE,CJB,Gandhipuram Bus Stand
+city:madurai,Madurai,Tamil Nadu,9.9252,78.1198,,50,,MDU,IXM,Mattuthavani Bus Stand
+city:mangaluru,Mangaluru,Karnataka,12.9141,74.8560,Mangalore,48,,MAQ|MAJN,IXE,Mangaluru KSRTC Bus Stand
+city:mysuru,Mysuru,Karnataka,12.2958,76.6394,Mysore,48,,MYS,MYQ,Mysuru Suburban Bus Stand
+city:jammu,Jammu,Jammu and Kashmir,32.7266,74.8570,,50,,JAT,IXJ,Jammu General Bus Stand
+city:udaipur,Udaipur,Rajasthan,24.5854,73.7125,,50,,UDZ,UDR,Udaipur Bus Stand
+city:jodhpur,Jodhpur,Rajasthan,26.2389,73.0243,,48,,JU,JDH,Raika Bagh Bus Stand
+city:surat,Surat,Gujarat,21.1702,72.8311,,55,,ST,STV,Surat Central Bus Station
+city:vadodara,Vadodara,Gujarat,22.3072,73.1812,Baroda,52,,BRC,BDQ,Vadodara Central Bus Station
+city:raipur,Raipur,Chhattisgarh,21.2514,81.6296,,50,,R,RPR,Raipur ISBT
+city:ranchi,Ranchi,Jharkhand,23.3441,85.3096,,50,,RNC,IXR,Khadgarha Bus Stand
+city:prayagraj,Prayagraj,Uttar Pradesh,25.4358,81.8463,Allahabad,52,,ALD|PRYJ,IXD,Civil Lines Bus Stand
+city:gwalior,Gwalior,Madhya Pradesh,26.2183,78.1828,,45,,GWL,GWL,Gwalior Bus Stand
+city:jhansi,Jhansi,Uttar Pradesh,25.4484,78.5685,,40,,JHS|VGLJ,,Jhansi Bus Stand
+city:gorakhpur,Gorakhpur,Uttar Pradesh,26.7606,83.3732,,42,,GKP,GOP,Gorakhpur Bus Stand
+city:siliguri,Siliguri,West Bengal,26.7271,88.3953,New Jalpaiguri,45,,NJP|SGUJ,IXB,Tenzing Norgay Bus Terminus
+city:aurangabad-mh,Aurangabad,Maharashtra,19.8762,75.3433,Chhatrapati Sambhajinagar,42,,AWB,IXU,Aurangabad Central Bus Stand
+city:aurangabad-br,Aurangabad,Bihar,24.7514,84.3742,,15,,AUBR,,Aurangabad Bus Stand
+city:bilaspur-cg,Bilaspur,Chhattisgarh,22.0797,82.1391,,30,,BSP,PAB,Bilaspur Bus Stand
+city:bilaspur-hp,Bilaspur,Himachal Pradesh,31.3390,76.7568,,12,,,,Bilaspur HRTC Bus Stand
+city:deoghar,Deoghar,Jharkhand,24.4823,86.6966,Baidyanath Dham,30,,DGHR|JSME,DGH,Deoghar Bus Stand
+city:nashik,Nashik,Maharashtra,19.9975,73.7898,Nasik,45,,NK,ISK,Nashik CBS
+city:shimla,Shimla,Himachal Pradesh,31.1048,77.1734,Simla,45,,SML,SLV,Shimla ISBT
+city:kota,Kota,Rajasthan,25.2138,75.8648,,40,,KOTA,,Kota Bus Stand
+city:ajmer,Ajmer,Rajasthan,26.4499,74.6399,,40,,AII,,Ajmer Bus Stand
+city:hubballi,Hubballi,Karnataka,15.3647,75.1240,Hubli,40,,UBL,HBX,Hubballi CBT
+city:belagavi,Belagavi,Karnataka,15.8497,74.4977,Belgaum,38,,BGM,IXG,Belagavi CBT
+city:tirupati,Tirupati,Andhra Pradesh,13.6288,79.4192,,45,,TPTY,TIR,Tirupati Bus Stand
+city:vijayawada,Vijayawada,Andhra Pradesh,16.5062,80.6480,Bezawada,48,,BZA,VGA,Pandit Nehru Bus Station
+city:lonavala,Lonavala,Maharashtra,18.7546,73.4062,,25,,LNL,,Lonavala Bus Stand
+city:mathura,Mathura,Uttar Pradesh,27.4924,77.6737,,35,,MTJ,,Mathura Bus Stand

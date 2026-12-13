@@ -1,0 +1,13 @@
+name: migrate
+on: workflow_dispatch
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: backend}}
+    env:
+      DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: uv run alembic upgrade head

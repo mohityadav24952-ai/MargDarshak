@@ -1,0 +1,31 @@
+/* Phases 1–5: neutral placeholder values under the DESIGN.md token names (CLAUDE.md frontend rules).
+   Phase 6 replaces the values from docs/DESIGN.md; components use only these tokens. */
+:root {
+  --paper: #f7f7f7;
+  --surface: #ffffff;
+  --surface-2: #efefef;
+  --line: #d9d9d9;
+  --ink: #1a1a1a;
+  --ink-muted: #5c5c5c;
+  --marg-teal: #2b2b2b;
+  --marg-teal-strong: #000000;
+  --saffron: #6b6b6b;
+  --success: #2e6b3f;
+  --warning: #7a5a12;
+  --danger: #9a2b20;
+  --info: #2f4f73;
+  --sim: #3f3f6b;
+  --sim-tint: #ececf2;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --focus: 2px solid var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #141414; --surface: #1c1c1c; --surface-2: #242424; --line: #333333;
+    --ink: #ededed; --ink-muted: #a3a3a3; --marg-teal: #dddddd; --marg-teal-strong: #ffffff;
+    --saffron: #b0b0b0; --success: #7cc28f; --warning: #d6b25c; --danger: #e48b80; --info: #8fb2d6;
+    --sim: #b3b3e6; --sim-tint: #23233a;
+  }
+}
