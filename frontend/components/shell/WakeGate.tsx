@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { API_BASE_URL, WAKE_MAX_MS, WAKE_RETRY_MS, WAKE_TIMEOUT_MS } from "@/lib/constants";
 import { useAppStore } from "@/lib/store";
+import { Rahii } from "@/components/rahii/Rahii";
 import { bootstrapSession } from "@/lib/api/hooks/session";
 
 async function ping(): Promise<boolean> {
@@ -59,11 +60,12 @@ export function WakeGate({ children }: { children: React.ReactNode }) {
   if (awake && hasSession) return <>{children}</>;
   return (
     <div role="status" aria-live="polite" className="mx-auto mt-24 max-w-md rounded-[var(--radius-md)] border border-line bg-surface p-6 text-center">
+      <Rahii state={failed || sessionError ? "confused" : "waking"} size={120} className="mx-auto mb-3" />
       {failed ? (
         <>
           <p className="font-semibold">The server did not wake up in 90 seconds.</p>
           <p className="text-ink-muted mt-1">It may be redeploying. Retry, or try again in a minute.</p>
-          <button className="mt-4 rounded-[var(--radius-sm)] border border-ink px-4 py-2" onClick={() => void run()}>
+          <button className="mt-4 btn btn-primary px-4 py-2" onClick={() => void run()}>
             Retry
           </button>
         </>
@@ -71,7 +73,7 @@ export function WakeGate({ children }: { children: React.ReactNode }) {
         <>
           <p className="font-semibold">Could not start a session.</p>
           <p className="text-ink-muted mt-1">{sessionError}</p>
-          <button className="mt-4 rounded-[var(--radius-sm)] border border-ink px-4 py-2" onClick={() => { setSessionError(null); void bootstrapSession().catch(() => setSessionError("Session failed")); }}>
+          <button className="mt-4 btn btn-primary px-4 py-2" onClick={() => { setSessionError(null); void bootstrapSession().catch(() => setSessionError("Session failed")); }}>
             Retry
           </button>
         </>

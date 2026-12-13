@@ -19,7 +19,7 @@ export function InterruptedRun({ searchId, interrupted, error, onStarted }: {
           : `${error ?? "Something went wrong"}. Run the search again; if it keeps failing, try fewer modes.`}
       </p>
       <button
-        className="mt-2 rounded-[var(--radius-sm)] border border-ink px-3 py-1"
+        className="mt-2 btn btn-primary px-3 py-1"
         disabled={retry.isPending}
         onClick={() => retry.mutate(undefined, { onSuccess: (r) => onStarted(r.run_id) })}
       >

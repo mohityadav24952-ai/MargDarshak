@@ -16,8 +16,11 @@ function SessionSync() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <header className="flex items-center gap-4 border-b border-line bg-surface px-4 py-2">
-        <Link href="/" className="font-semibold">MargDarshak</Link>
+      <header className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 md:px-6">
+        <Link href="/" className="flex items-center gap-2 font-semibold text-ink no-underline hover:text-ink">
+          <span aria-hidden className="inline-block h-5 w-4 rounded-t-full border-2 border-ink bg-surface" style={{ borderTopColor: "var(--saffron)" }} />
+          <span style={{ fontFamily: "var(--font-display)" }} className="text-lg">MargDarshak</span>
+        </Link>
         <nav aria-label="Main" className="flex gap-3 text-sm">
           <Link href="/journeys">My journeys</Link>
           <Link href="/demo">Demo centre</Link>

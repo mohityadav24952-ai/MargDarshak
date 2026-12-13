@@ -38,7 +38,7 @@ export function ResultsToolbar({
           <ToggleButton
             key={id}
             id={id}
-            className="rounded-[var(--radius-sm)] border border-line px-2 py-1 text-sm data-[selected]:border-ink data-[selected]:font-semibold"
+            className="rounded-[var(--radius-sm)] border border-line px-2 py-1 text-sm data-[selected]:border-teal data-[selected]:text-teal data-[selected]:font-semibold"
           >
             {label}
           </ToggleButton>
@@ -46,7 +46,7 @@ export function ResultsToolbar({
       </ToggleButtonGroup>
       {showSimToggle && (
         <Switch isSelected={hideSimulated} onChange={onHideSimulated} className="flex items-center gap-2 text-sm">
-          <span aria-hidden className="inline-block h-4 w-7 rounded-full border border-ink data-[selected]:bg-ink" />
+          <span aria-hidden className="inline-block h-4 w-7 rounded-full border border-teal data-[selected]:bg-teal" />
           Hide simulated
         </Switch>
       )}

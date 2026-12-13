@@ -138,7 +138,7 @@ export function SearchForm() {
         </ul>
       )}
       {start.isError && <ErrorState error={start.error} />}
-      <button type="submit" disabled={start.isPending} className="justify-self-start rounded-[var(--radius-sm)] bg-ink px-4 py-2 font-medium text-paper disabled:opacity-60">
+      <button type="submit" disabled={start.isPending} className="justify-self-start btn btn-primary px-4 py-2">
         {start.isPending ? "Starting search…" : "Search routes"}
       </button>
     </form>

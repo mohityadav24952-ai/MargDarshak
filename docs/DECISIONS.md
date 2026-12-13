@@ -128,3 +128,10 @@ Until verified, model IDs come from `LLM_MODELS_JSON` defaults in config and are
 - **LLM kill switch** `LLM_DISABLED=true` (config) forces every fallback (used by tests and for demos without keys).
 - **Policy corpus committed**: own summaries of the Railway refund rules (2015) and travel classes, plus MargDarshak's booking FAQ. Airline/hotel/bus policy summaries are not written: doing so without the sources would risk fabricated policy. Listed in USER_ACTION_CHECKLIST.
 - **Results explanation**: `explain_results` (LLM over labels/metrics/reason codes only) runs inside the background search task; the deterministic explanation is kept on any failure.
+
+## D-014 — Phase 6 design system (2026-12-14)
+- **Skills check (CLAUDE.md frontend rule):** the installed skills were listed at the start of P6; none is a UI/UX, frontend-design, accessibility or design-system skill (the closest, `dataviz`, covers charts, which MargDarshak does not draw). No conflicts to record; `docs/DESIGN.md` (the approved proposal + an implementation map) is the only design authority.
+- **Fonts via `next/font/google`** (self-hosted at build, no runtime Google request, no CSP change). Alternative (CSS @import) rejected: render-blocking and a third-party request per visit.
+- **Saffron never carries text** (contrast ≈2.4:1); it marks Recommended via border and a bar next to the text label.
+- **Rahii is drawn in code** (`Rahii.tsx`, ~4 KB): pose table maps the 12 states onto the 4 core poses with brow/eye/cap variants, exactly as §9 allows until extra poses are drawn. Rahii is aria-hidden; each screen's existing aria-live text announces state.
+- **JourneyStrip is aria-hidden**: the same times/durations are in the card's text, so screen readers don't get a second, lossy version.

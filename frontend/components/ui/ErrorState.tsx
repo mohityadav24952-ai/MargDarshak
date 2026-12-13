@@ -10,7 +10,7 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
       <p className="text-ink-muted">{f.action}</p>
       {f.requestId && <p className="mono mt-1 text-xs text-ink-muted">Request ID: {f.requestId}</p>}
       {onRetry && (
-        <button className="mt-2 rounded-[var(--radius-sm)] border border-ink px-3 py-1" onClick={onRetry}>
+        <button className="mt-2 btn btn-primary px-3 py-1" onClick={onRetry}>
           Retry
         </button>
       )}

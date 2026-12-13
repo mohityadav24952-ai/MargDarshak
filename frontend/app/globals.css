@@ -17,15 +17,48 @@
   --color-info: var(--info);
   --color-sim: var(--sim);
   --color-sim-tint: var(--sim-tint);
+  --color-on-accent: var(--on-accent);
+  --font-display: var(--font-display);
 }
 
 html, body { background: var(--paper); color: var(--ink); }
-body { font-family: system-ui, sans-serif; font-size: 15px; line-height: 22px; }
+body { font-family: var(--font-sans); font-size: 15px; line-height: 22px; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4 { font-weight: 600; }
+.display { font-family: var(--font-display); font-weight: 560; font-size: 30px; line-height: 34px; letter-spacing: -0.01em; }
+@media (min-width: 768px) { .display { font-size: 40px; line-height: 44px; } }
+a { color: var(--marg-teal); text-underline-offset: 3px; }
+a:hover { color: var(--marg-teal-strong); }
+::selection { background: color-mix(in srgb, var(--saffron) 35%, transparent); }
+/* Buttons (DESIGN.md §8): primary / secondary / quiet / danger */
+.btn { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-sm); padding: 6px 14px; font-weight: 500;
+  border: 1px solid transparent; transition: background-color var(--dur-fast) ease-out, border-color var(--dur-fast) ease-out; }
+.btn[disabled], .btn[data-disabled] { opacity: 0.55; cursor: not-allowed; }
+.btn-primary { background: var(--marg-teal); color: var(--on-accent); }
+.btn-primary:hover:not([disabled]) { background: var(--marg-teal-strong); color: var(--on-accent); }
+.btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.btn-secondary:hover:not([disabled]) { border-color: var(--marg-teal); }
+.btn-quiet { color: var(--marg-teal); padding-inline: 6px; }
+.btn-quiet:hover:not([disabled]) { background: var(--surface-2); }
+.btn-danger { background: var(--surface); color: var(--danger); border-color: var(--danger); }
+.btn-danger:hover:not([disabled]) { background: color-mix(in srgb, var(--danger) 8%, var(--surface)); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.field { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 10px; }
+.field:focus-visible, .field[data-focused] { border-color: var(--marg-teal); }
+/* Ticket edge: notched sides, used on booking (boarding-pass) cards only (DESIGN.md §5) */
+.ticket { position: relative; }
+.ticket::before, .ticket::after { content: ""; position: absolute; top: 50%; width: 14px; height: 14px; margin-top: -7px;
+  border-radius: 999px; background: var(--paper); border: 1px solid var(--line); }
+.ticket::before { left: -8px; clip-path: inset(0 0 0 50%); }
+.ticket::after { right: -8px; clip-path: inset(0 50% 0 0); }
+.perforation { border-top: 1px dashed var(--line); }
 :focus-visible { outline: var(--focus); outline-offset: 2px; }
-.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
 .sim-hatch {
   background-image: repeating-linear-gradient(45deg, transparent 0 6px, color-mix(in srgb, var(--sim) 22%, transparent) 6px 8px);
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+.gap-hatch {
+  background-image: repeating-linear-gradient(45deg, transparent 0 4px, color-mix(in srgb, var(--ink-muted) 35%, transparent) 4px 5px);
 }

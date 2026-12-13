@@ -1,5 +1,7 @@
 "use client";
 /** Planning workspace: requirements summary, run progress, ranked options, simulated group (§8.2). */
+import { Rahii } from "@/components/rahii/Rahii";
+import { useRahiiState } from "@/components/rahii/useRahiiState";
 import { use, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -41,6 +43,8 @@ export default function PlanPage({ params }: { params: Promise<{ searchId: strin
     return { real: opts.filter((o) => !o.contains_simulated), sim: opts.filter((o) => o.contains_simulated) };
   }, [run.data?.options, sort]);
 
+  // Rahii mirrors the run (hooks must run before early returns).
+  const rahii = useRahiiState({ loading: ss.isLoading, error: ss.isError || run.isError, searchStatus: run.data?.status, resultCount: run.data?.options.length });
   if (ss.isLoading) return <Skeleton className="h-40" />;
   if (ss.isError) return <ErrorState error={ss.error} onRetry={() => ss.refetch()} />;
   const s = ss.data!;
@@ -50,6 +54,7 @@ export default function PlanPage({ params }: { params: Promise<{ searchId: strin
   return (
     <section aria-labelledby="h1" className="grid gap-4">
       <header className="flex flex-wrap items-center gap-3">
+        <Rahii state={rahii} size={40} plate={{ code: req.destination_id ? placeName(req.destination_id) : "MRG" }} />
         <h1 id="h1" className="text-xl font-semibold">
           {req.origin_id ? placeName(req.origin_id) : "?"} → {req.destination_id ? placeName(req.destination_id) : "?"}
         </h1>

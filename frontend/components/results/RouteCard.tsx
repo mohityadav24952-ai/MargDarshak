@@ -3,6 +3,7 @@ import type { OptionOut } from "@/lib/api/types";
 import { dayDate, duration, money, time } from "@/lib/format";
 import { ProvenanceBadge } from "@/components/provenance/ProvenanceBadge";
 import { LegChain } from "./LegChain";
+import { JourneyStrip } from "./JourneyStrip";
 import { RiskChip } from "./RiskChip";
 
 const LABEL: Record<string, string> = {
@@ -40,15 +41,17 @@ export function RouteCard({ option, searchId }: { option: OptionOut; searchId: s
   return (
     <article
       aria-labelledby={`opt-${option.id}`}
-      className={`rounded-[var(--radius-md)] border bg-surface p-4 ${option.label === "recommended" ? "border-ink" : "border-line"}`}
+      className={`rounded-[var(--radius-md)] border bg-surface p-4 ${option.label === "recommended" ? "border-teal" : "border-line"}`}
     >
       <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 id={`opt-${option.id}`} className="font-semibold">
+        <h3 id={`opt-${option.id}`} className="flex items-center gap-2 font-semibold">
+          {option.label === "recommended" && <span aria-hidden className="inline-block h-3 w-1.5 rounded-full bg-saffron" />}
           {option.label ? LABEL[option.label] ?? "Alternative" : "Alternative"}
           <span className="sr-only">, option {option.rank}</span>
         </h3>
         <p className="mono text-lg font-semibold">{money(option.cost)}</p>
       </header>
+      <div className="mt-3"><JourneyStrip legs={option.legs} /></div>
       <div className="mt-2"><LegChain legs={option.legs} /></div>
       <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-muted">
         <div><dt className="inline">Leaves </dt><dd className="mono inline">{dayDate(option.depart_at)} {time(option.depart_at)}</dd></div>

@@ -53,7 +53,7 @@ export default function DemoPage() {
         </ul>
       )}
       <div>
-        <Button onPress={() => reset.mutate(undefined)} isDisabled={reset.isPending} className="rounded-[var(--radius-sm)] border border-danger px-3 py-1.5 text-danger">
+        <Button onPress={() => reset.mutate(undefined)} isDisabled={reset.isPending} className="btn btn-danger">
           {reset.isPending ? "Resetting…" : "Delete my demo journeys"}
         </Button>
         {reset.data != null && <p role="status" className="text-sm">Deleted {String((reset.data as { deleted_journeys?: number }).deleted_journeys ?? 0)} demo journey(s).</p>}

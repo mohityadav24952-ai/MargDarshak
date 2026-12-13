@@ -44,7 +44,7 @@ export function LegBookingCard({
   return (
     <article
       aria-labelledby={`leg-${leg.id}`}
-      className={`grid gap-2 rounded-[var(--radius-md)] border bg-surface p-3 ${leg.is_simulated ? "border-sim" : "border-line"} ${leg.is_active ? "" : "opacity-60"}`}
+      className={`ticket grid gap-2 rounded-[var(--radius-md)] border bg-surface p-3 px-5 ${leg.is_simulated ? "border-sim" : "border-line"} ${leg.is_active ? "" : "opacity-60"}`}
     >
       <header className="flex flex-wrap items-center gap-2">
         <span className="mono text-xs text-ink-muted">Leg {leg.seq}</span>
@@ -90,13 +90,13 @@ export function LegBookingCard({
                 </TextField>
               )}
               {cancelling ? (
-                <Button className="rounded-[var(--radius-sm)] border border-ink px-2 py-1" onPress={() => onHandoffConfirm("cancelled")}>I cancelled it</Button>
+                <Button className="btn btn-primary px-2 py-1" onPress={() => onHandoffConfirm("cancelled")}>I cancelled it</Button>
               ) : (
                 <>
-                  <Button isDisabled={!ref.trim() || busy} className="rounded-[var(--radius-sm)] bg-teal px-2 py-1 text-surface disabled:opacity-50" onPress={() => onHandoffConfirm("booked", ref.trim())}>
+                  <Button isDisabled={!ref.trim() || busy} className="btn btn-primary px-2 py-1" onPress={() => onHandoffConfirm("booked", ref.trim())}>
                     I booked it
                   </Button>
-                  <Button className="rounded-[var(--radius-sm)] border border-line px-2 py-1" onPress={() => onHandoffConfirm("not_booked")}>Couldn’t book</Button>
+                  <Button className="btn btn-secondary px-2 py-1" onPress={() => onHandoffConfirm("not_booked")}>Couldn’t book</Button>
                 </>
               )}
             </div>
@@ -110,7 +110,7 @@ export function LegBookingCard({
           </Button>
         )}
         {can("cancel") && (
-          <Button isDisabled={busy} onPress={onCancel} className="rounded-[var(--radius-sm)] border border-danger px-3 py-1.5 text-danger disabled:opacity-50">
+          <Button isDisabled={busy} onPress={onCancel} className="btn btn-danger">
             {leg.status === "CANCEL_FAILED" ? "Retry cancellation" : "Cancel…"}
           </Button>
         )}
