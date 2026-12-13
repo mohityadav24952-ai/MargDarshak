@@ -181,7 +181,24 @@ def test_registry_mirror_rows():
         "datameet_trains",
         "road_estimate",
         "bus_handoff",
+        "osm_hotels",
         "sim_bus",
+        "sim_rooms",
+        "sim_supplier",
     }
     assert rows["sim_bus"]["is_simulated"] and not rows["ignav"]["is_simulated"]
     assert rows["ignav"]["capabilities"] == ["SEARCH", "HANDOFF"]
+
+
+def test_for_booking_routes_and_isolation():
+    reg = _registry()
+    assert (
+        reg.for_booking(booking_mode="SIMULATED", offer_provider_id="ignav", is_demo=True).id
+        == "sim_supplier"
+    )
+    assert (
+        reg.for_booking(booking_mode="SIMULATED", offer_provider_id="sim_bus", is_demo=True).id == "sim_bus"
+    )
+    assert reg.for_booking(booking_mode="HANDOFF", offer_provider_id="ignav", is_demo=False) is None
+    with pytest.raises(DemoIsolationError):
+        reg.for_booking(booking_mode="SIMULATED", offer_provider_id="sim_bus", is_demo=False)
