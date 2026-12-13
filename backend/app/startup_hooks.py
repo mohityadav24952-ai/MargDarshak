@@ -20,3 +20,12 @@ async def _sync_providers() -> None:
 
 
 register(_sync_providers)
+
+
+async def _recover_runner() -> None:
+    from app.booking import runner
+
+    await runner.recover()
+
+
+register(_recover_runner)
