@@ -57,6 +57,7 @@ class Settings(BaseSettings):
     llm_models_json: str | None = None
     llm_daily_budgets_json: str | None = None
     dev_llm_daily_cap: int = 100
+    llm_disabled: bool = False  # kill switch: every LLM task uses its deterministic fallback
 
     embedding_provider: str = "cloudflare"
     embedding_model: str = "@cf/baai/bge-base-en-v1.5"

@@ -1,0 +1,45 @@
+"use client";
+/** Policy Q&A grounded in curated documents with citations (§3.7). Never answers fares or availability. */
+import { useState } from "react";
+import { Button, Dialog, DialogTrigger, Heading, Modal, ModalOverlay } from "react-aria-components";
+import { usePolicyQuestion } from "@/lib/api/hooks/chat";
+import { ChatComposer } from "./ChatComposer";
+import { Citation } from "./Citation";
+import { ErrorState } from "@/components/ui/ErrorState";
+
+export function PolicyAssistantDrawer() {
+  const q = usePolicyQuestion();
+  const [question, setQuestion] = useState("");
+  return (
+    <DialogTrigger>
+      <Button className="text-sm underline">Policy help</Button>
+      <ModalOverlay isDismissable className="fixed inset-0 z-50 flex justify-end bg-black/30">
+        <Modal className="h-full w-full max-w-md overflow-auto bg-surface p-4 shadow-lg">
+          <Dialog className="grid gap-3 outline-none">
+            {({ close }) => (
+              <>
+                <div className="flex items-center justify-between">
+                  <Heading slot="title" className="text-lg font-semibold">Refunds, cancellations and rules</Heading>
+                  <Button onPress={close} aria-label="Close" className="px-2">×</Button>
+                </div>
+                <p className="text-sm text-ink-muted">Answers come only from the policy documents listed under each answer. Always verify with the operator.</p>
+                <ChatComposer busy={q.isPending} placeholder="e.g. 3AC ticket 10 ghante pehle cancel karu to kitna refund?"
+                  onSend={(t) => { setQuestion(t); q.mutate(t); }} />
+                {q.isPending && <p role="status" className="text-sm">Looking it up…</p>}
+                {q.isError && <ErrorState error={q.error} />}
+                {q.data && (
+                  <div aria-live="polite" className="grid gap-2">
+                    <p className="text-sm text-ink-muted">Q: {question}</p>
+                    <p>{q.data.answer}</p>
+                    {q.data.mode === "passages_only" && <p className="text-xs text-ink-muted">AI summary unavailable; showing the passages directly.</p>}
+                    <ul className="grid gap-1">{q.data.citations.map((c, i) => <Citation key={c.id} c={c} n={i + 1} />)}</ul>
+                  </div>
+                )}
+              </>
+            )}
+          </Dialog>
+        </Modal>
+      </ModalOverlay>
+    </DialogTrigger>
+  );
+}

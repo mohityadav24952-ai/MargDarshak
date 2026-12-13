@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.domain.models import TripRequirements
 from app.schemas.common import Money, ProvenanceLabel, ProvenanceSetOut
@@ -150,3 +150,58 @@ class HandoffLinksOut(BaseModel):
     links: list[HandoffLink]
     provenance: ProvenanceLabel = "HANDOFF"
     note: str | None = None
+
+
+class MessageIn(BaseModel):
+    text: str = Field(min_length=1, max_length=1000)
+    intent: Literal["requirements", "policy", "select", "smalltalk"] | None = None
+
+
+class Citation(BaseModel):
+    id: str
+    title: str
+    publisher: str
+    source_url: str
+    fetched_at: str
+    heading: str
+    snippet: str
+    note: str
+
+
+class ChatTurnOut(BaseModel):
+    reply: str
+    intent: str | None
+    citations: list[Citation]
+    run_id: uuid.UUID | None
+    state: RequirementsState
+    llm_available: bool
+    used_llm: bool
+    pii_removed: list[str]
+    messages: list[dict[str, Any]]
+
+
+class PolicyQuestion(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+
+
+class PolicyAnswer(BaseModel):
+    answer: str
+    citations: list[Citation]
+    mode: str
+
+
+class SwapLegIn(BaseModel):
+    seq: int = Field(ge=1, le=6)
+    option_ref: str = Field(min_length=1, max_length=200)
+
+
+class ViolationOut(BaseModel):
+    code: str
+    hard: bool
+    message: str
+    params: dict[str, Any]
+
+
+class SwapLegOut(BaseModel):
+    option: OptionOut | None
+    violations: list[ViolationOut]

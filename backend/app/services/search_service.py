@@ -372,7 +372,7 @@ async def run_search(run_id: uuid.UUID, req: TripRequirements, is_demo: bool, re
         final_progress = [engine.segment_progress(r) for r in res.segments.values()]
         stats = {k: v for k, v in res.stats.items()} | {
             "templates": res.templates,
-            "explanation": explanation(res.itineraries),
+            "explanation": await explain_llm(res.itineraries, explanation(res.itineraries)),
         }
         stop.set()
         await hb
@@ -417,6 +417,47 @@ async def run_search(run_id: uuid.UUID, req: TripRequirements, is_demo: bool, re
         stop.set()
         if not hb.done():
             hb.cancel()
+
+
+async def explain_llm(its: list[Itinerary], fallback: str) -> str:
+    """Planner explain_results node: LLM over system facts only (labels, metrics, reason codes); template else."""
+    from app.agents.llm.router import AllProvidersFailed, get_router
+    from app.agents.planner_graph import prompt
+
+    router = get_router()
+    if not its or not router.available():
+        return fallback
+    facts = [
+        {
+            "label": it.label,
+            "duration_min": it.metrics.duration_min,
+            "transfers": it.metrics.transfers,
+            "price_min_rupees": it.metrics.cost.min_minor // 100,
+            "risk": str(it.metrics.risk_level),
+            "modes": [str(x.mode) for x in it.legs],
+            "simulated": it.contains_simulated,
+            "reasons": [r.get("code") for r in it.reasons][:4],
+        }
+        for it in its[:4]
+        if it.metrics is not None
+    ]
+    import json as _json
+
+    try:
+        res = await router.complete(
+            "explain_results",
+            [
+                {
+                    "role": "system",
+                    "content": prompt("explain_results", facts=_json.dumps(facts, default=str)),
+                },
+                {"role": "user", "content": "Explain the top routes."},
+            ],
+        )
+    except AllProvidersFailed:
+        return fallback
+    text = res.text.strip()
+    return text[:700] if text else fallback
 
 
 class PlaceNotSearchable(ValueError):
@@ -586,3 +627,76 @@ async def handoff_links(row: JourneyOption, seq: int, registry=None) -> HandoffL
     return HandoffLinksOut(
         leg_seq=seq, links=[], provenance=str(Provenance.UNAVAILABLE), note="No supplier link."
     )
+
+
+# ---------------------------------------------------------------- leg swap (§9.2, P7)
+
+
+async def swap_leg(
+    db: AsyncSession,
+    row: JourneyOption,
+    ss: SearchSession,
+    run: SearchRun,
+    seq: int,
+    option_ref: str,
+    registry=None,
+) -> dict[str, Any]:
+    """Replace leg `seq` with one of its alternatives and re-evaluate the whole itinerary deterministically.
+    Feasible → a new option derived from this one; otherwise the violations, and nothing is stored."""
+    from app.route_engine import feasibility, ranking, scoring
+    from app.route_engine.buffers import required_buffer
+    from app.route_engine.combine import JoinContext, build_transfers, schedule
+
+    registry = registry or get_registry()
+    legs = load_legs(row.legs)
+    old = _leg_at(row, seq)
+    req = TripRequirements.model_validate(run.requirements_snapshot)
+    ref = await get_ref(db)
+    key = (old.mode, old.from_city, old.to_city, _leg_date(old, req.depart_date))
+    pax = req.passengers.total if req.passengers else 1
+    sr = (await engine.run_lookups([key], ref, registry, ss.is_demo, pax))[key]
+    pool = sr.real + (sr.simulated if ss.is_demo else [])
+    new = next((o for o in pool if o.option_ref == option_ref), None)
+    if new is None:
+        raise NotFound("That alternative is no longer offered; reload the alternatives.")
+    if new.is_flexible:
+        if seq > 1:
+            prev = legs[seq - 2]
+            tr, _ = ref.transfer(prev.to_loc, new.from_loc)
+            new = schedule(
+                new,
+                prev.arrive_at
+                + timedelta(minutes=required_buffer(prev, new, tr, prev.to_loc == new.from_loc)),
+            )
+        elif seq < len(legs) and legs[seq].depart_at:
+            nxt = legs[seq]
+            tr, _ = ref.transfer(new.to_loc, nxt.from_loc)
+            arrive = nxt.depart_at - timedelta(
+                minutes=required_buffer(new, nxt, tr, new.to_loc == nxt.from_loc)
+            )
+            new = schedule(new, arrive - timedelta(minutes=new.duration_min))
+        else:
+            new = schedule(new, datetime.combine(req.depart_date, req.depart_window.from_, tzinfo=IST))
+    legs[seq - 1] = new
+    ctx = JoinContext(req=req, depart_date=req.depart_date, transfer=ref.transfer, egress=ref.egress)
+    it = Itinerary(legs=tuple(legs), template=f"swap:{row.signature[:12]}")
+    it.transfers = build_transfers(it.legs, ctx)
+    it.metrics = scoring.compute(it, pax, clock.now(), ref.egress)
+    violations = feasibility.check(it, req, it.metrics.arrive_city_centre_at)
+    hard = feasibility.hard_violations(violations)
+    out = {
+        "option": None,
+        "violations": [
+            {"code": v.code, "hard": v.hard, "message": v.message, "params": v.params} for v in violations
+        ],
+    }
+    if hard:
+        return out
+    it.reasons = ranking.reasons_for(it, None, req)
+    it.label, it.score = "alternative", float(row.score)
+    new_row = option_row(run.id, it, row.rank)
+    new_row.derived_from_option_id = row.id
+    db.add(new_row)
+    await db.commit()
+    out["option"] = option_out(new_row, ss.is_demo)
+    return out
