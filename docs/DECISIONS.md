@@ -96,7 +96,7 @@ Until verified, model IDs come from `LLM_MODELS_JSON` defaults in config and are
 - The search explanation is a deterministic sentence until the LLM wording lands (P5).
 - Frontend: `TripRequirementsInput = Partial<TripRequirements>` for request bodies (server defaults fill omitted fields).
 
-## Pending user actions (kept current)
+## Pending user actions (superseded by USER_ACTION_CHECKLIST.md, 2026-12-14)
 | # | Action | Why | Needed by |
 |---|---|---|---|
 | U1 | Create Supabase **prod** project; enable `vector` + `pg_trgm`; enable Anonymous sign-ins; put the session-pooler URL in `backend/.env` as `DATABASE_URL` and `DATABASE_URL_DIRECT`, plus `SUPABASE_URL`, `SUPABASE_JWT_SECRET` (or rely on JWKS) | migrations, loaders, real runs | now (blocks every DB test and deploy) |
