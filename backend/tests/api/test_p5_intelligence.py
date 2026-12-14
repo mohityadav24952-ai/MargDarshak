@@ -46,7 +46,14 @@ async def test_chat_turn_contract_llm_down(client, session_headers):
     r2 = await client.post(
         f"/api/v1/planner/sessions/{ss['id']}/messages", json={"text": "15/01/2027"}, headers={**h, **ik()}
     )
-    assert r2.json()["run_id"], r2.text
+    # passengers is a required field (requirements_service.REQUIRED), so the planner asks before searching
+    assert r2.json()["reply"] == "How many people are travelling?", r2.text
+    assert r2.json()["run_id"] is None
+    r3 = await client.post(
+        f"/api/v1/planner/sessions/{ss['id']}/messages", json={"text": "2 log"}, headers={**h, **ik()}
+    )
+    assert r3.json()["state"]["requirements"]["passengers"]["adults"] == 2
+    assert r3.json()["run_id"], r3.text
 
 
 async def test_policy_assistant_cites_passages(client, session_headers, db):

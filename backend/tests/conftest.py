@@ -12,10 +12,27 @@ import sys
 import uuid
 from pathlib import Path
 
-import pytest
-import pytest_asyncio
+# Tests never call real providers or spend free quota (CLAUDE.md rule 10, D-022). The developer's backend/.env
+# holds real keys, so every provider credential is blanked here, before app settings are first loaded;
+# environment variables take precedence over the .env file. Tests that need a provider build their own with
+# respx-mocked URLs. TEST_DATABASE_URL is deliberately left alone.
+PROVIDER_SECRETS = (
+    "GROQ_API_KEY",
+    "CLOUDFLARE_ACCOUNT_ID",
+    "CLOUDFLARE_API_TOKEN",
+    "GEMINI_API_KEY",
+    "OPENROUTER_API_KEY",
+    "IGNAV_API_KEY",
+    "SERPAPI_API_KEY",
+    "DUFFEL_TEST_TOKEN",
+)
+for _name in PROVIDER_SECRETS:
+    os.environ[_name] = ""
 
-from app import clock
+import pytest  # noqa: E402
+import pytest_asyncio  # noqa: E402
+
+from app import clock  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 # Every raw-SQL migration in order (0001_initial.sql, 0002_heritage_sites.sql, ...); the schema is stamped
@@ -68,7 +85,7 @@ async def db_engine():
     url = _test_db_url()
     if url is None:
         pytest.skip("TEST_DATABASE_URL not set")
-    from sqlalchemy import text
+    from sqlalchemy import event, text
 
     from app.db import dispose_engine, make_engine, set_engine
 
@@ -87,7 +104,19 @@ async def db_engine():
             f"CREATE TABLE {schema}.alembic_version (version_num varchar(32) PRIMARY KEY)"
         )
         await conn.exec_driver_sql(f"INSERT INTO {schema}.alembic_version VALUES ('{HEAD}')")
-    engine = make_engine(url, connect_args={"options": f"-csearch_path={schema},public,extensions"})
+    engine = make_engine(url)
+
+    # Supabase's pooler (Supavisor) ignores the startup "options" parameter, so the search_path is set on
+    # every new connection instead (session pooler: it persists for the connection's life; D-022).
+    @event.listens_for(engine.sync_engine, "connect", insert=True)
+    def _search_path(dbapi_conn, _record):
+        autocommit = dbapi_conn.autocommit
+        dbapi_conn.autocommit = True
+        cur = dbapi_conn.cursor()
+        cur.execute(f"SET SESSION search_path TO {schema}, public, extensions")
+        cur.close()
+        dbapi_conn.autocommit = autocommit
+
     set_engine(engine)
     yield engine
     await dispose_engine()
