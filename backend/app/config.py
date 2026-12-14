@@ -8,13 +8,16 @@ from functools import lru_cache
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-DEFAULT_LLM_MODELS = {
-    # Defaults checked against provider model pages on 2026-12-14 (D-018); a key test still needs
-    # scripts/verify_llm_providers.py. Override all four with LLM_MODELS_JSON.
+DEFAULT_LLM_MODELS: dict[str, dict[str, str]] = {
+    # Checked against provider model pages on 2026-12-14/15 (D-018, D-021); a key test still needs
+    # scripts/verify_llm_providers.py. LLM_MODELS_JSON overrides per provider (listed providers only).
     "groq": {"default": "openai/gpt-oss-120b", "small": "openai/gpt-oss-20b"},
-    "cloudflare": {"default": "@cf/meta/llama-3.1-8b-instruct"},
+    # gpt-oss-120b: function calling, 128K context; llama-3.1-8b was too weak for extraction (D-021).
+    "cloudflare": {"default": "@cf/openai/gpt-oss-120b"},
     "gemini": {"default": "gemini-3.6-flash"},
-    "openrouter": {"default": "meta-llama/llama-3.3-70b-instruct:free"},
+    # No default (D-021): the previous :free model left OpenRouter's free list, and free models change without
+    # notice. OpenRouter stays off until a model you have checked is set in LLM_MODELS_JSON.
+    "openrouter": {},
 }
 
 
@@ -108,8 +111,12 @@ class Settings(BaseSettings):
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
     @property
-    def llm_models(self) -> dict:
-        return json.loads(self.llm_models_json) if self.llm_models_json else DEFAULT_LLM_MODELS
+    def llm_models(self) -> dict[str, dict[str, str]]:
+        """Defaults, with each provider listed in LLM_MODELS_JSON replaced as a whole."""
+        models = {k: dict(v) for k, v in DEFAULT_LLM_MODELS.items()}
+        if self.llm_models_json:
+            models.update(json.loads(self.llm_models_json))
+        return models
 
     @property
     def llm_daily_budgets(self) -> dict[str, int]:

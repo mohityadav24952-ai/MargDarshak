@@ -1,8 +1,12 @@
 """OpenAI-compatible chat providers (§3.6) over httpx (respx-testable). No SDK wrappers.
 
 Groq, Cloudflare Workers AI (OpenAI-compatible endpoint), Gemini (OpenAI-compatible endpoint) and
-OpenRouter (:free models with data collection denied). A provider without credentials is "not configured"
-and skipped by the router; nothing is faked.
+OpenRouter (:free models with data collection denied). A provider without credentials or without a model is
+"not configured" and skipped by the router; nothing is faked.
+
+Reasoning models (Groq/Cloudflare gpt-oss, Gemini 3+) think before answering, and the thinking may count against
+max_tokens. For those models the answer budget gets REASONING_HEADROOM_TOKENS extra, and the provider's
+documented effort setting is sent (D-021). An empty answer is a failure, so the router moves on.
 """
 
 from __future__ import annotations
@@ -14,6 +18,10 @@ from typing import Any
 import httpx
 
 from app.config import get_settings
+
+# Extra output tokens for models that reason before answering. With effort "low" the thinking is usually a few
+# hundred tokens; this is a ceiling, not a cost (only generated tokens count).
+REASONING_HEADROOM_TOKENS = 1024
 
 
 class LLMError(Exception):
@@ -67,12 +75,21 @@ class ChatProvider:
     extra_body: dict[str, Any] = field(default_factory=dict)
     extra_headers: dict[str, str] = field(default_factory=dict)
     supports_json_mode: bool = True
+    # Model-id prefixes that reason before answering, and the body fields sent only to those models.
+    reasoning_models: tuple[str, ...] = ()
+    reasoning_body: dict[str, Any] = field(default_factory=dict)
+
+    def has_model(self) -> bool:
+        return bool(self.models.get("default"))
 
     def configured(self) -> bool:
-        return bool(self.base_url and self.api_key)
+        return bool(self.base_url and self.api_key and self.has_model())
 
     def model(self, size: str = "default") -> str:
         return self.models.get(size) or self.models["default"]
+
+    def is_reasoning(self, model: str) -> bool:
+        return bool(self.reasoning_models) and model.startswith(self.reasoning_models)
 
     async def chat(
         self,
@@ -87,12 +104,15 @@ class ChatProvider:
     ) -> LLMResponse:
         if not self.configured():
             raise LLMNotConfigured(self.name)
+        model = self.model(size)
+        reasoning = self.is_reasoning(model)
         body: dict[str, Any] = {
-            "model": self.model(size),
+            "model": model,
             "messages": messages,
-            "max_tokens": max_tokens,
+            "max_tokens": max_tokens + (REASONING_HEADROOM_TOKENS if reasoning else 0),
             "temperature": temperature,
             **self.extra_body,
+            **(self.reasoning_body if reasoning else {}),
         }
         if json_mode and self.supports_json_mode:
             body["response_format"] = {"type": "json_object"}
@@ -127,6 +147,9 @@ class ChatProvider:
             text = data["choices"][0]["message"]["content"] or ""
         except (ValueError, KeyError, IndexError, TypeError) as e:
             raise LLMBadOutput(self.name) from e
+        if not text.strip():
+            # e.g. a reasoning model that spent its whole budget thinking (finish_reason "length")
+            raise LLMBadOutput(f"{self.name}: empty answer")
         usage = data.get("usage") or {}
         return LLMResponse(
             text=text,
@@ -155,21 +178,40 @@ def build_providers() -> dict[str, ChatProvider]:
         else None
     )
     return {
-        "groq": ChatProvider("groq", "https://api.groq.com/openai/v1", s.groq_api_key, models["groq"]),
-        "cloudflare": ChatProvider(
-            "cloudflare", cf_base, s.cloudflare_api_token, models["cloudflare"], supports_json_mode=False
+        # Groq gpt-oss: reasoning_effort low|medium|high; include_reasoning=false drops the separate
+        # message.reasoning field (console.groq.com/docs/reasoning).
+        "groq": ChatProvider(
+            "groq",
+            "https://api.groq.com/openai/v1",
+            s.groq_api_key,
+            models.get("groq", {}),
+            reasoning_models=("openai/gpt-oss",),
+            reasoning_body={"reasoning_effort": "low", "include_reasoning": False},
         ),
+        # Cloudflare gpt-oss reasons (default effort "medium"), but no request field for the effort is
+        # documented, so only the output headroom is added.
+        "cloudflare": ChatProvider(
+            "cloudflare",
+            cf_base,
+            s.cloudflare_api_token,
+            models.get("cloudflare", {}),
+            supports_json_mode=False,
+            reasoning_models=("@cf/openai/gpt-oss",),
+        ),
+        # Gemini 3+ cannot switch thinking off; reasoning_effort "low" keeps it short (OpenAI-compatible API).
         "gemini": ChatProvider(
             "gemini",
             "https://generativelanguage.googleapis.com/v1beta/openai",
             s.gemini_api_key,
-            models["gemini"],
+            models.get("gemini", {}),
+            reasoning_models=("gemini-2.5", "gemini-3", "gemini-4"),
+            reasoning_body={"reasoning_effort": "low"},
         ),
         "openrouter": ChatProvider(
             "openrouter",
             "https://openrouter.ai/api/v1",
             s.openrouter_api_key,
-            models["openrouter"],
+            models.get("openrouter", {}),
             extra_body={"provider": {"data_collection": "deny"}},
             extra_headers={"X-Title": "MargDarshak"},
         ),

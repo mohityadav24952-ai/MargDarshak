@@ -26,7 +26,7 @@ async def main() -> int:
     failures = 0
     for name, p in build_providers().items():
         if not p.configured():
-            print(f"[skip] {name}: no key")
+            print(f"[skip] {name}: {'no model' if p.api_key else 'no key'}")
             continue
         for json_mode in (False, True):
             try:

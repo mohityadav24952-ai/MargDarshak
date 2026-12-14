@@ -72,4 +72,8 @@ def _llm_states() -> dict[str, str]:
         return live
     if s.llm_disabled:
         return dict.fromkeys(keys, "disabled")
-    return {k: ("configured" if v else "no_key") for k, v in keys.items()}
+    models = s.llm_models
+    return {
+        k: ("no_key" if not v else "configured" if models.get(k, {}).get("default") else "no_model")
+        for k, v in keys.items()
+    }

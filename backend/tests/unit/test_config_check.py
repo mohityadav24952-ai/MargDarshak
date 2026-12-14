@@ -128,7 +128,7 @@ def test_llm_json_settings_and_key_hints():
         {},
     )
     assert WARN in levels(r, "LLM_DAILY_BUDGETS_JSON")  # unknown provider name
-    assert ERROR in levels(r, "LLM_MODELS_JSON")  # replaces all defaults: others missing
+    assert ERROR not in levels(r, "LLM_MODELS_JSON")  # per-provider override: others keep defaults (D-021)
     assert WARN in levels(r, "GROQ_API_KEY")
     assert ERROR in levels(r, "CLOUDFLARE_API_TOKEN")  # account id without token
     assert "gemini" not in r.readiness["AI chat/explanations"]  # budget 0 = disabled
@@ -153,3 +153,14 @@ def test_no_network_used(monkeypatch):
         {"DATABASE_URL": POOLER, "SUPABASE_URL": SB_URL, "GROQ_API_KEY": "gsk_" + "a" * 40},
         {"NEXT_PUBLIC_API_BASE_URL": "http://localhost:8000"},
     )
+
+
+def test_openrouter_key_without_model_warns_and_is_not_ready():
+    base = {"DATABASE_URL": POOLER, "OPENROUTER_API_KEY": "sk-or-v1-" + "a" * 40}
+    r = run_checks(base, {})
+    assert WARN in levels(r, "OPENROUTER_API_KEY")
+    assert "openrouter" not in r.readiness["AI chat/explanations"]
+    r2 = run_checks(base | {"LLM_MODELS_JSON": '{"openrouter": {"default": "vendor/model:free"}}'}, {})
+    assert WARN not in levels(r2, "OPENROUTER_API_KEY")
+    assert "openrouter" in r2.readiness["AI chat/explanations"]
+    assert ERROR not in levels(r2, "LLM_MODELS_JSON")
