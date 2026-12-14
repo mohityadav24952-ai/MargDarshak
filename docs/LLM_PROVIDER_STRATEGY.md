@@ -15,6 +15,7 @@ no keys at all** (`LLM_DISABLED=true`, or simply no keys).
 |---|---|---|
 | `classify_intent`, `extract_requirements` (chat) | yes | Groq → Cloudflare → OpenRouter |
 | `rag_answer` (policy assistant) | yes | Groq → Cloudflare → OpenRouter |
+| `answer_about_results` (questions about shown options; read-only tool loop) | yes | Groq (tools) → deterministic answer; Cloudflare and OpenRouter skipped for tools (D-022) |
 | `ask_clarification`, `explain_results` | no (system-built text) | Groq → Cloudflare → Gemini |
 | `draft_recommendation` | no | Gemini → Groq → Cloudflare |
 | Embeddings (policy search) | scrubbed question | Cloudflare Workers AI only; else full-text search |
@@ -36,6 +37,9 @@ no keys at all** (`LLM_DISABLED=true`, or simply no keys).
 | Quota tracking | Per-provider daily call caps are counted in the `usage_counters` table before sending (`LLM_DAILY_BUDGETS_JSON`, default `DEV_LLM_DAILY_CAP`=100 each). |
 | Disable one provider | Set its daily budget to 0, e.g. `LLM_DAILY_BUDGETS_JSON={"groq":100,"cloudflare":100,"gemini":0,"openrouter":100}`. That skips it with no DB query. Or leave its key empty. `LLM_DISABLED=true` turns off all of them. |
 | Configurable models | `LLM_MODELS_JSON` overrides per provider: only the providers listed change (D-021). |
+| Daily token caps | `LLM_DAILY_TOKEN_BUDGETS_JSON` (defaults groq 150k, cloudflare 100k, gemini 100k, openrouter 50k tokens/day, below the free limits), checked before every call next to the call caps (D-022). |
+| Strict schemas | Groq gpt-oss gets `json_schema` + `strict: true` for JSON tasks; a 400 retries once in JSON mode; Pydantic validates every reply (D-022). |
+| Tool loop | ≤3 rounds, ≤3 calls per round, results ≤4,000 chars, final round `tool_choice: none`; answers must quote only numbers the tools returned, else a deterministic answer (D-022). |
 | Reasoning models | Groq/Cloudflare gpt-oss and Gemini 3+ get 1,024 extra output tokens for thinking; Groq is sent `reasoning_effort: low` + `include_reasoning: false`, Gemini `reasoning_effort: low`. Cloudflare documents no effort field, so none is sent. An empty answer counts as a failure and moves to the next provider (D-021). |
 | Health | `GET /api/v1/healthz` → `llm`: `ready`, `no_key`, `disabled`, `backing_off (Ns)` or `auth_failed (retry in Ns)` per provider. |
 | Caching | Identical requests are cached for 24 h (`provider_cache`). |

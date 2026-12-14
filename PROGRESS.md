@@ -1,40 +1,48 @@
-# PROGRESS.md: resume checkpoint (2026-12-14, session 5)
+# PROGRESS.md: resume checkpoint (2026-12-15, session 6)
 
-Resume rule: read this file, then `CLAUDE.md`, `docs/DECISIONS.md` (D-015…D-018) and `USER_ACTION_CHECKLIST.md`.
+Resume rule: read this file, then `CLAUDE.md`, `docs/DECISIONS.md` (D-020…D-022) and `USER_ACTION_CHECKLIST.md`.
 
 Tooling:
 - `uv` is at `%APPDATA%\Python\Python314\Scripts`.
 - pnpm 9 and Node 24 are installed; Playwright uses the installed Chrome.
-- Offline config check: `cd frontend && pnpm check:config`.
+- Offline config checks: `cd backend && uv run python scripts/check_config.py`; `cd frontend && pnpm check:config`.
+- Windows: run uvicorn with `--reload` (or `--loop asyncio:SelectorEventLoop`); DB tests one process at a time (free session pooler).
 
 ## Phase status
 | Area | Status |
 |---|---|
 | P0–P8 | Code complete, committed on `main` (not pushed) |
-| Session 4 (uncommitted) | Heritage library + backdrop engine (D-015), companions + editorial UI + route map (D-016), quotes/dialogue (D-017), provider defaults/router reliability + config check + setup docs (D-018) |
+| Supabase main project | Live: migrations at 0002, loaders run, 17/17 policy chunks embedded (D-020, D-022) |
+| Supabase test project | Connected via `TEST_DATABASE_URL`; DB-backed suite runs (D-022) |
+| AI providers | Groq, Cloudflare Workers AI, Gemini configured and verified live; OpenRouter off by choice (no model) |
+| Session 6: agentic backend (D-021, D-022) | Complete and verified; committed locally (not pushed) |
+| UI / mascot work | Frozen by the user until the backend is approved; then one section at a time |
 | P9 contingency | Not started |
 
-## Session 4 deliverables
-- **Heritage:** HF ASI dataset (4,057 rows) + Wikidata + Commons → `backend/data/seeds/heritage_sites.json` (2,000 sites, 1,967 photos), migration 0002, loader (dry-run verified), selection engine + `GET /heritage/backdrops`, image analysis, image manifest CSV. Docs: `docs/MONUMENT_*.md`, `docs/DYNAMIC_BACKGROUND_ENGINE.md`.
-- **UI:** planner bar, destination backdrop with caption and photo credit, companion picker (Rahii/Panda/Meowchu, SVG; 3D slot ready), contextual dialogue on home/plan/journey/recovery, travel quote, agent activity panel, SVG route map. Screenshots: `frontend/test-results/showcase/` (mocked API).
-- **Content:** 350 original entries in `resources/content/`; `docs/CONTENT.md`.
-- **Setup:** `docs/SETUP_API_KEYS.md`, `SETUP_SUPABASE.md`, `SUPABASE_SETUP_CHECKLIST.md`, `DEPLOYMENT_ENV_SETUP.md`, `LLM_PROVIDER_STRATEGY.md`; `.env.example` files; `USER_ACTION_CHECKLIST.md` (A/B/C with statuses).
+## Session 6 deliverables (D-021, D-022)
+- Reasoning-model budgets; Cloudflare gpt-oss default; OpenRouter off without a model (D-021).
+- Strict JSON schemas (Groq gpt-oss) with JSON-mode retry; Pydantic validation on every reply.
+- Daily token caps per provider (`LLM_DAILY_TOKEN_BUDGETS_JSON`), next to unchanged call caps; call-cap override now merges per provider.
+- Bounded read-only tool loop (`answer_about_results`): 4 session-scoped tools, ≤3 rounds, ≤3 calls/round, grounding guard, deterministic fallback; never Gemini; Cloudflare skipped for tools.
+- Conversation memory: last 6 scrubbed messages for user-text tasks only.
+- RAG: embeddings filled; time-band guard + band-matching retrieval promotion for refund rules.
+- Test suite: provider keys blanked in tests; Supavisor `search_path` fix.
+- Backend bugs found by the first DB run and fixed: idempotent POST errors → 500; recovery case opened outside the failure transaction; lost update on the derived journey status; runner wait loop under a frozen clock.
 
-## Session 5 deliverables (D-019)
-- **Setup guides** rewritten with exact `.env` line numbers, Windows CMD commands and per-goal tiers: `docs/SETUP_API_KEYS.md`, `SETUP_SUPABASE.md`, `SUPABASE_SETUP_CHECKLIST.md`, `USER_ACTION_CHECKLIST.md` (new section D for 3D). Ignav check fixed to `/readyz`.
-- **3D companions:** `Companion3D.tsx` (crossfades, one-shot clips, blink morph, Meshopt, disposal, ≥72 px, one canvas per screen); CSP `'wasm-unsafe-eval'`; `pnpm mascot:check`; browser test `e2e/companion3d.spec.ts` with a CC0 test robot. Docs: `docs/MASCOT_TOOLCHAIN_SETUP.md`, `docs/MASCOT_ASSETS.md`. Blender / MCP for Blender reviewed but **not installed** (5.9 GB RAM < 8 GB minimum; user decision). Mixamo needs the user's Adobe ID. Rive not adopted. **No character models exist yet.**
-- Heritage image analysis still running in the background (1,000/1,967 at last check); reorder, manifest and fixtures follow when it finishes.
-- Session 5 checks: typecheck, lint, build clean; `pnpm test:unit` 13/13; Playwright 11/11 (smoke 4, showcase 4, companion3d 3).
+## Known limitations (session 6)
+- Cloudflare tool calling disabled after a live failure; results questions use Groq, else the deterministic answer.
+- Gemini's plain-text verification call timed out once (8 s task timeout); its JSON call worked. Fallback-only for system-fact tasks.
+- Refund question at "2 hours before departure" returns passages (correct rule first) rather than a generated answer.
+- A results question can use up to 4 Groq calls; DB suite takes ~10 min on the free pooler.
 
-## Verification (this session)
-- Backend unit tests: see the final report of session 4 (all passing at last run); ruff clean. DB/API tests still skipped (no `TEST_DATABASE_URL`).
-- Frontend: typecheck, lint, build clean; `pnpm test:unit` 10/10; Playwright smoke 4/4 + showcase 4/4 (mocked API).
+## Verification (session 6)
+- Unit: 290 passed. Ruff check + format clean. OpenAPI unchanged (no API shape changes).
+- DB-backed (test project): 32 passed, 0 failed, 0 skipped (28 original + 4 new). Leftover per-run schemas from interrupted runs dropped.
+- Live (main DB, Demo Mode, synthetic text): Groq chat/JSON/strict schema/tool round-trip; Cloudflare chat/JSON/embeddings; Gemini JSON; planner conversation with memory, search, results Q&A via tools (grounded), policy answers for 4 time bands; fallback with Groq at 0 (Cloudflare + deterministic answers).
 
 ## Exact next task
-1. Supabase main project is live (A1, B1–B3, B7 done 2026-12-14; D-020): migrations at 0002, all loaders run, `/api/v1/readyz` ok. Next: user creates the test project and sets `TEST_DATABASE_URL`, then run `uv run pytest tests/api tests/integration -q` and fix first-contact issues. Optional: B4–B6, A2–A4 + B8, then `ingest_policies.py --embed-missing`.
-2. Commit session 4 in reviewable commits (heritage / UI / content / setup), once the user asks.
-3. Manual review of the first photo for the top ~150 destinations (`data/seeds/heritage_image_manifest.csv`).
-4. Pending decisions for the user: GLB mascot models (`USER_ACTION_CHECKLIST.md` D1–D6); WebP/AVIF self-hosting (new storage service); state-protected monument source (Jaipur's Hawa Mahal etc.); CAPTCHA for anonymous sign-in (needs frontend token support).
+1. Wait for the user's instruction to start the UI phase: frontend work one section at a time (no full redesign).
+2. Open decisions for the user: GLB mascot models (D1–D6); WebP/AVIF self-hosting; state-protected monument source; CAPTCHA for anonymous sign-in. (Decided: RECOVERING is canonical while a recovery case is open; D-022.)
 
 ## Blockers (all on the user)
-No Supabase test project (`TEST_DATABASE_URL`); no provider keys; no GitHub remote; not deployed.
+No GitHub remote; not deployed.
