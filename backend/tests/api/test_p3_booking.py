@@ -58,12 +58,16 @@ async def _journey(client, h, demo=True, sim_first=True) -> dict:
     return t.json()
 
 
-async def _settle(client, h, jid) -> dict:
+async def _settle(client, h, jid, advance: timedelta | None = None) -> dict:
+    """Run due steps until the journey's saga stops running. `advance` moves the frozen clock on each poll so
+    retries and reconciliation scheduled for later become due (the test controls time; bounded at 80 polls)."""
     for _ in range(80):
-        await runner.run(max_steps=50)
+        await runner.run(max_steps=50, wait_for_future=False)
         j = (await client.get(f"/api/v1/journeys/{jid}", headers=h)).json()
         if not j["active_saga"] or j["active_saga"]["status"] != "RUNNING":
             return j
+        if advance:
+            clock.freeze(clock.now() + advance)
         await asyncio.sleep(0.05)
     return j
 
@@ -114,7 +118,9 @@ async def test_sold_out_opens_recovery_and_rebooks(client, session_headers):
     await client.post(f"/api/v1/journeys/{j['id']}/legs/{j['legs'][0]['id']}/book", headers={**h, **ik()})
     j = await _settle(client, h, j["id"])
     assert next(x for x in j["legs"] if x["seq"] == 1)["status"] == "FAILED"
-    assert j["status"] == "AT_RISK" and j["open_recovery_case_id"]
+    # An open recovery case derives RECOVERING (§6.2; tests/unit/domain/test_state_machine.py); AT_RISK is the
+    # moment before the case exists, which is no longer observable because both commit together (D-022).
+    assert j["status"] == "RECOVERING" and j["open_recovery_case_id"]
     case = (await client.get(f"/api/v1/recovery/{j['open_recovery_case_id']}", headers=h)).json()
     assert case["status"] == "OPTIONS_READY" and case["options"] and case["explanation"]
     rebook = next(o for o in case["options"] if o["kind"] == "REBOOK_LEG" and not o["requires_approval"])
@@ -134,8 +140,8 @@ async def test_timeout_after_commit_reconciles_to_exactly_one_booking(client, se
     j = await _journey(client, h)
     FAULTS.arm(j["id"], 1, "book", "TIMEOUT_THEN_CONFIRM")
     await client.post(f"/api/v1/journeys/{j['id']}/legs/{j['legs'][0]['id']}/book", headers={**h, **ik()})
-    clock.freeze(clock.now() + timedelta(seconds=20))  # past the reconcile backoff
-    j = await _settle(client, h, j["id"])
+    # time passes while we wait, so the reconcile scheduled after the timeout (2-15 s backoff) becomes due
+    j = await _settle(client, h, j["id"], advance=timedelta(seconds=5))
     leg = next(x for x in j["legs"] if x["seq"] == 1)
     assert leg["status"] == "CONFIRMED"
     ledger = _inventory.ledger
@@ -223,3 +229,24 @@ async def test_itinerary_ics(client, session_headers):
 
 
 _ = REQ
+
+
+async def test_status_derivation_is_serialised_on_the_journey_row(client, session_headers):
+    """D-022: a second refresh_status waits for an open one, so a stale read can't overwrite a newer status
+    (the lost update behind an intermittent BOOKING_IN_PROGRESS after a failed step)."""
+    import uuid as _uuid
+
+    from app.db import session_factory
+    from app.db_models import Journey
+    from app.services import due
+
+    j = await _journey(client, session_headers)
+    jid = _uuid.UUID(j["id"])
+    async with session_factory()() as a, session_factory()() as b:
+        await due.refresh_status(a, await a.get(Journey, jid))  # holds the row lock until commit
+        waiting = asyncio.create_task(due.refresh_status(b, await b.get(Journey, jid)))
+        await asyncio.sleep(1.5)
+        assert not waiting.done()  # blocked on the lock, not reading the legs in parallel
+        await a.commit()
+        assert await asyncio.wait_for(waiting, timeout=30)
+        await b.commit()
