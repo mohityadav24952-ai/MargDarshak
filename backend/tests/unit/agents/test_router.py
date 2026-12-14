@@ -113,3 +113,53 @@ async def test_openrouter_denies_data_collection():
 
     p = build_providers()["openrouter"]
     assert p.extra_body == {"provider": {"data_collection": "deny"}}
+
+
+@respx.mock
+async def test_invalid_key_parks_provider_and_is_reported():
+    respx.post("https://groq.test/v1/chat/completions").mock(return_value=httpx.Response(401))
+    respx.post("https://cloudflare.test/v1/chat/completions").mock(return_value=ok("hi"))
+    r = Router(providers(), budgets={}, disabled=False)
+    res = await r.complete("ask_clarification", MSG, use_cache=False)
+    assert res.provider == "cloudflare"
+    assert r.open_until["groq"] - __import__("time").monotonic() > 3000  # an hour, not 60 s
+    assert r.health()["groq"].startswith("auth_failed")
+    assert r.health()["cloudflare"] == "ready"
+
+
+async def test_backoff_doubles_and_honours_retry_after():
+    from app.agents.llm.providers import LLMRateLimited, LLMServerError
+    from app.agents.llm.router import MAX_CIRCUIT_S
+
+    r = Router(providers(), budgets={}, disabled=False)
+    assert [r._trip("groq", LLMServerError("x")) for _ in range(3)] == [60, 120, 240]
+    for _ in range(10):
+        d = r._trip("groq", LLMServerError("x"))
+    assert d == MAX_CIRCUIT_S
+    assert r._trip("openrouter", LLMRateLimited("x", retry_after=300)) == 300
+
+
+@respx.mock
+async def test_success_resets_backoff():
+    respx.post("https://groq.test/v1/chat/completions").mock(return_value=ok("hi"))
+    r = Router(providers(), budgets={}, disabled=False)
+    r.failures["groq"] = 4
+    await r.complete("ask_clarification", MSG, use_cache=False)
+    assert "groq" not in r.failures
+
+
+@respx.mock
+async def test_zero_budget_disables_provider_without_calling_it():
+    groq = respx.post("https://groq.test/v1/chat/completions").mock(return_value=ok("hi"))
+    respx.post("https://cloudflare.test/v1/chat/completions").mock(return_value=ok("cf"))
+    r = Router(providers(), budgets={"groq": 0}, disabled=False)
+    res = await r.complete("ask_clarification", MSG, use_cache=False)
+    assert res.provider == "cloudflare" and groq.call_count == 0
+    assert r.health()["groq"] == "disabled"
+
+
+def test_retry_after_parsing():
+    from app.agents.llm.providers import _retry_after
+
+    assert _retry_after("12") == 12 and _retry_after(None) is None
+    assert _retry_after("Wed, 21 Oct 2026 07:28:00 GMT") is None

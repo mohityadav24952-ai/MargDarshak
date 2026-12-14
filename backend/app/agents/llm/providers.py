@@ -25,7 +25,15 @@ class LLMTimeout(LLMError):
 
 
 class LLMRateLimited(LLMError):
-    pass
+    def __init__(self, msg: str = "", retry_after: float | None = None):
+        super().__init__(msg)
+        self.retry_after = retry_after
+
+
+class LLMAuthError(LLMError):
+    """401/403: missing, invalid or revoked key. Not retried; the router parks the provider."""
+
+    retryable = False
 
 
 class LLMServerError(LLMError):
@@ -107,7 +115,9 @@ class ChatProvider:
             if own:
                 await client.aclose()
         if r.status_code == 429:
-            raise LLMRateLimited(self.name)
+            raise LLMRateLimited(self.name, retry_after=_retry_after(r.headers.get("retry-after")))
+        if r.status_code in (401, 403):
+            raise LLMAuthError(f"{self.name}: {r.status_code}")
         if r.status_code >= 500:
             raise LLMServerError(f"{self.name}: {r.status_code}")
         if r.status_code >= 400:
@@ -126,6 +136,14 @@ class ChatProvider:
             input_tokens=usage.get("prompt_tokens"),
             output_tokens=usage.get("completion_tokens"),
         )
+
+
+def _retry_after(value: str | None) -> float | None:
+    """Seconds from a Retry-After header (numeric form only; HTTP-date form is ignored)."""
+    try:
+        return max(0.0, float(value)) if value else None
+    except ValueError:
+        return None
 
 
 def build_providers() -> dict[str, ChatProvider]:

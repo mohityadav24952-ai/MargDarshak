@@ -10,7 +10,7 @@ from app.config import get_settings
 from app.db import get_engine
 
 router = APIRouter(tags=["health"])
-HEAD_REVISION = "0001"
+HEAD_REVISION = "0002"
 
 
 @router.get("/healthz")
@@ -65,4 +65,11 @@ def _llm_states() -> dict[str, str]:
         "gemini": s.gemini_api_key,
         "openrouter": s.openrouter_api_key,
     }
-    return {k: ("configured (models unverified)" if v else "no_key") for k, v in keys.items()}
+    from app.agents.llm.router import router_health
+
+    live = router_health()
+    if live is not None:
+        return live
+    if s.llm_disabled:
+        return dict.fromkeys(keys, "disabled")
+    return {k: ("configured" if v else "no_key") for k, v in keys.items()}

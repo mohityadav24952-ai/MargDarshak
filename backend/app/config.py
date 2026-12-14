@@ -9,10 +9,11 @@ from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_LLM_MODELS = {
-    # Unverified defaults until Day-0 verification (DECISIONS D-005).
-    "groq": {"default": "llama-3.3-70b-versatile", "small": "llama-3.1-8b-instant"},
+    # Defaults checked against provider model pages on 2026-12-14 (D-018); a key test still needs
+    # scripts/verify_llm_providers.py. Override all four with LLM_MODELS_JSON.
+    "groq": {"default": "openai/gpt-oss-120b", "small": "openai/gpt-oss-20b"},
     "cloudflare": {"default": "@cf/meta/llama-3.1-8b-instruct"},
-    "gemini": {"default": "gemini-2.0-flash"},
+    "gemini": {"default": "gemini-3.6-flash"},
     "openrouter": {"default": "meta-llama/llama-3.3-70b-instruct:free"},
 }
 

@@ -1,141 +1,99 @@
 # USER_ACTION_CHECKLIST.md
 
-Everything below needs your accounts, credentials or judgement. Do it in this order.
+Actions that need **your** accounts, passwords or decisions. Claude cannot do these and never needs to see the
+values. Status: **PENDING** (not done), **READY** (done, not tested), **VERIFIED** (tested; say how).
+Nothing below is marked VERIFIED because nothing has been tested with real credentials yet.
 
-- **M** = mandatory for a working deployment.
-- **O** = optional improvement.
+Before anything else, once (**CMD**; never overwrites existing files):
+```
+cd /d C:\MargDarshak
+if not exist backend\.env copy backend\.env.example backend\.env
+if not exist frontend\.env.local copy frontend\.env.local.example frontend\.env.local
+```
+After each step: `cd /d C:\MargDarshak\frontend && pnpm check:config` (validates shape and presence; never prints values; no network).
+Line numbers below are those of the `.example` files your copies came from. Paste after `=`, no quotes.
 
-Secrets go only into `backend/.env` (gitignored), the Render dashboard or GitHub secrets. Never commit them, and never put a backend secret in a `NEXT_PUBLIC_*` variable.
+**What you need for what**
+| Goal | Steps |
+|---|---|
+| First local launch (Demo Mode) | A1, B1–B3, B7 |
+| Database-backed functionality | same (B7 loads the data) |
+| Live AI | A2 and/or A3 (+ optional A4, A5), then B8 |
+| Live flight search | A6 and/or A7 |
+| Automated integration tests | B9 |
+| Production deployment only | A8, C1–C6 |
+| Optional | B4–B6 (Supabase anonymous sign-in), D (3D companions) |
 
-Commands assume bash in the repo root, with `uv` on PATH: `export PATH="$APPDATA/Python/Python314/Scripts:$PATH"`.
+Guides: `docs/SETUP_SUPABASE.md`, `docs/SUPABASE_SETUP_CHECKLIST.md`, `docs/SETUP_API_KEYS.md`,
+`docs/LLM_PROVIDER_STRATEGY.md`, `docs/DEPLOYMENT_ENV_SETUP.md`.
 
 ---
 
-## 1. Supabase setup
+## A. Accounts and API keys
 
-### 1.1 (M) Production project
-1. Go to https://supabase.com/dashboard → **New project**. Name it `margdarshak` and pick the region closest to your Render region (e.g. Singapore `ap-southeast-1`). Save the DB password in your password manager.
-2. **Database → Extensions:** enable `vector` and `pg_trgm`.
-3. **Authentication → Sign In / Providers:** enable **Allow anonymous sign-ins**.
-4. **Connect (top bar) → Connection string → Session pooler** (port 5432, IPv4). Copy the URI and append `?sslmode=require`.
-   - `backend/.env` → `DATABASE_URL=<session pooler URI>`
-   - `backend/.env` → `DATABASE_URL_DIRECT=<same URI>` (Alembic uses it; the direct host is IPv6-only on free)
-5. **Project Settings → API:**
-   - `backend/.env` → `SUPABASE_URL=https://<ref>.supabase.co`
-   - **Project Settings → JWT Keys** (or Legacy JWT secret) → `SUPABASE_JWT_SECRET=<secret>`. Optional: JWKS is tried first.
-   - `frontend/.env.local` → `NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co`, `NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon / publishable key>`
-   - Do **not** copy the service-role key anywhere in `frontend/`. `SUPABASE_SERVICE_ROLE_KEY` is optional and backend-only; no v1 feature needs it.
-6. Generate two random values, e.g. `python -c "import secrets;print(secrets.token_urlsafe(32))"`:
-   - `backend/.env` → `SESSION_TOKEN_PEPPER=<random>`
-   - `backend/.env` → `IP_HASH_SALT=<random>`
+| # | Action | Website → clicks | Copy | Variable → file | Verify | Status |
+|---|---|---|---|---|---|---|
+| A1 | Supabase account | <https://supabase.com/dashboard> → sign up (GitHub OK) | – | – | You see the dashboard | DONE |
+| A2 | Groq key (recommended) | <https://console.groq.com/keys> → **Create API Key** → name `margdarshak-local` → Submit | key `gsk_…` (shown once) | `GROQ_API_KEY` → `backend\.env` line 50 | `pnpm check:config` ok → then B8 | PENDING |
+| A3 | Cloudflare Workers AI (recommended) | <https://dash.cloudflare.com> → **AI → Workers AI → Use REST API → Create a Workers AI API Token → Create API Token → Copy**; copy **Account ID** on the same page | token + 32-hex Account ID | `CLOUDFLARE_ACCOUNT_ID` line 52, `CLOUDFLARE_API_TOKEN` line 53 → `backend\.env` | check:config ok → B8 | PENDING |
+| A4 | Gemini key (optional; one account only) | <https://aistudio.google.com> → **Get API key → Create API key** → project `margdarshak` | key `AIza…` | `GEMINI_API_KEY` → `backend\.env` line 54 | check:config ok → B8 | PENDING |
+| A5 | OpenRouter key (optional) | <https://openrouter.ai> → **Settings → Privacy** (disallow training) → **Keys → Create Key** | key `sk-or-…` | `OPENROUTER_API_KEY` → `backend\.env` line 55 | check:config ok → B8 | PENDING |
+| A6 | SerpApi (Live flights; demo price warm-up) | <https://serpapi.com> → register → <https://serpapi.com/manage-api-key> | Private API Key | `SERPAPI_API_KEY` → `backend\.env` line 40 | `uv run python scripts/warm_flight_cache.py --dry-run` | PENDING |
+| A7 | Ignav (Live flights; 1,000 free requests **once**, no card) | <https://ignav.com/signup> → sign up → dashboard → API key | key | `IGNAV_API_KEY` → `backend\.env` line 39 | `/api/v1/readyz` → `ignav: configured` | PENDING |
+| A8 | Session secrets | run `python -c "import secrets;print(secrets.token_urlsafe(32))"` twice | 2 random strings | `SESSION_TOKEN_PEPPER` line 26, `IP_HASH_SALT` line 27 → `backend\.env` (Render generates its own) | check:config ok | PENDING |
 
-**Verify:** `cd backend && uv run python -c "import asyncio,app.db as d; d.init_engine(); print('engine ok')"` prints `engine ok`.
+Not needed: Alibaba Qwen, SambaNova, xAI (see the strategy doc), Duffel, any maps API, Supabase service-role key.
 
-### 1.2 (M) Test project
-1. Create a second free project named `margdarshak-test`, with the same extensions (`vector`, `pg_trgm`).
-2. Copy its session-pooler URI → `backend/.env` → `TEST_DATABASE_URL=<uri>`. Tests create and drop their own `t_<random>` schema.
+## B. Supabase Dashboard actions (main project)
 
-**Verify:** `cd backend && uv run pytest tests/integration tests/api -q`. The 28 currently skipped tests now run. Expect some first-contact fixes: no DB-touching code has run against Postgres yet. Report failures to Claude with the output.
+| # | Action | Dashboard path | Copy → variable → file | Verify | Status |
+|---|---|---|---|---|---|
+| B1 | Create project `margdarshak` (<https://supabase.com/dashboard/new>), region Southeast Asia (Singapore), Session pooler later, **generated** password saved in a password manager | **New project** | – | Project opens | DONE |
+| B2 | Enable extensions `pg_trgm` and `vector` (not PostGIS) | **Database → Extensions** | – | both toggled on | DONE |
+| B3 | Session pooler URI (port 5432), `[YOUR-PASSWORD]` replaced, `?sslmode=require` appended | top bar **Connect → Connection String → Session pooler** | → `DATABASE_URL` line 13 and `DATABASE_URL_DIRECT` line 15 → `backend\.env` | check:config: `Supabase session pooler` | DONE |
+| B4 | Project URL | **Project Settings → API** | → `SUPABASE_URL` (`backend\.env` line 31) and `NEXT_PUBLIC_SUPABASE_URL` (`frontend\.env.local` line 11) | check:config: URLs match | PENDING |
+| B5 | Publishable key (or legacy anon) | **Project Settings → API Keys** | → `NEXT_PUBLIC_SUPABASE_ANON_KEY` → `frontend\.env.local` line 12 | check:config: `public anon/publishable key` | PENDING |
+| B6 | Allow anonymous sign-ins (leave CAPTCHA off) | **Authentication → Sign In / Providers** | – | toggle on | PENDING |
+| B7 | Migrate + load data (**writes to your project; your decision**) | CMD: `cd /d C:\MargDarshak\backend && uv run alembic upgrade head` then `load_locations.py`, `load_heritage.py`, `load_trains.py`, `build_transfer_times.py`, `seed_demo.py`, `ingest_policies.py` (each `uv run python scripts/<name>`) | – | `uv run alembic current` → `0002 (head)`; `/api/v1/readyz` → db ok, migration 0002 | DONE |
+| B8 | Test AI keys (**spends ~5 free calls**) | CMD: `cd /d C:\MargDarshak\backend && uv run python scripts/verify_llm_providers.py` | – | `[ok]` per provider; then `uv run python scripts/ingest_policies.py --embed-missing` | PENDING |
+| B9 | (Later) test project `margdarshak-test`, same extensions | **New project** → **Connect → Session pooler** | → `TEST_DATABASE_URL` → `backend\.env` line 17 (+ GitHub secret) | `uv run pytest tests/integration tests/api -q` runs | PENDING |
 
-## 2. Database migrations and verification
+No storage buckets, Edge Functions or redirect URLs are needed.
 
-### 2.1 (M) Schema and reference data, against the production project
-Run in this order:
-```
-cd backend
-uv run alembic upgrade head                      # migration 0001: 30 tables + RLS lockdown
-uv run python scripts/load_locations.py          # cities, Datameet stations, OurAirports, bus points
-uv run python scripts/load_trains.py             # Datameet 2016 timetable (data/raw/ must exist; see docs/DATA_SOURCES.md)
-uv run python scripts/build_transfer_times.py
-uv run python scripts/fetch_osm_hotels.py        # optional refresh; slow by design (Overpass policy)
-uv run python scripts/seed_demo.py               # providers mirror + demo scenarios
-uv run python scripts/ingest_policies.py         # policy corpus (embeddings need step 3.3; re-run with --embed-missing later)
-```
+## C. Deployment (later)
 
-**Verify:**
-- `uv run uvicorn app.main:app` then open http://localhost:8000/api/v1/readyz. Expect `"db": "ok"` and no `migration_mismatch`.
-- In Supabase **Table Editor**, every table shows "RLS enabled".
-- `tests/api` contains `test_rls_enabled_on_all_tables`.
+| # | Action | Where → clicks | Values | Verify | Status |
+|---|---|---|---|---|---|
+| C1 | Push to a private GitHub repo | <https://github.com/new> → `git remote add origin …; git push -u origin main` | – | repo shows the code, no `.env` files | PENDING |
+| C2 | GitHub Actions secrets | repo **Settings → Secrets and variables → Actions → New repository secret** | `TEST_DATABASE_URL`, `DATABASE_URL_DIRECT` | **Actions** tab: `ci` green | PENDING |
+| C3 | Render backend | <https://dashboard.render.com> → **New → Blueprint** → repo → **Apply**; **Environment**: fill `DATABASE_URL`, `CORS_ORIGINS`, keys → **Save, rebuild, and deploy** | see `docs/DEPLOYMENT_ENV_SETUP.md` §1 | `/api/v1/healthz` ok; `/api/v1/readyz` db ok, migration 0002 | PENDING |
+| C4 | Vercel frontend | <https://vercel.com/new> → repo → Root Directory `frontend`; **Settings → Environment Variables** (Production + Preview): `NEXT_PUBLIC_API_BASE_URL`, optional Supabase pair → **Redeploy** | Render URL | site loads past "waking up"; no CORS/CSP errors in the console | PENDING |
+| C5 | Connect the two | Render `CORS_ORIGINS` = Vercel domain; optional `CORS_ORIGIN_REGEX` for previews → deploy | Vercel URL | Demo search works on the live site | PENDING |
+| C6 | Production smoke test | private window on the Vercel URL: Demo search Dehradun → Bengaluru; Live Mode shows no Simulation badges; Demo centre scenario through recovery; mid-Saga redeploy resumes without duplicates | – | write down what passed | PENDING |
 
-## 3. API key acquisition
-All are free tiers. Put each key in `backend/.env` locally and later in Render (step 8).
+## D. 3D companions (optional; details in `docs/MASCOT_TOOLCHAIN_SETUP.md`)
 
-| # | Must? | Where | Variable(s) | Notes |
+| # | Action | Where / command | Verify | Status |
 |---|---|---|---|---|
-| 3.1 | M (live flights) | https://ignav.com (developer dashboard → API keys) | `IGNAV_API_KEY` | Lifetime cap enforced in code (`IGNAV_LIFETIME_CAP`, `IGNAV_DAILY_CAP`) |
-| 3.2 | M (live flights fallback + demo warm-up) | https://serpapi.com/manage-api-key | `SERPAPI_API_KEY` | Free 250/month; code caps at `SERPAPI_MONTHLY_CAP`/`SERPAPI_HOURLY_CAP` |
-| 3.3 | M (embeddings + LLM) | https://dash.cloudflare.com → AI → Workers AI → *Use REST API* | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (template "Workers AI") | Embeddings model `@cf/baai/bge-base-en-v1.5` (768-dim) |
-| 3.4 | M (primary LLM) | https://console.groq.com/keys | `GROQ_API_KEY` | In Groq settings, enable **Zero Data Retention** if offered |
-| 3.5 | O | https://aistudio.google.com/apikey | `GEMINI_API_KEY` | Used only for system-built text (never user text, rule 8) |
-| 3.6 | O | https://openrouter.ai/settings/keys | `OPENROUTER_API_KEY` | In **Settings → Privacy**, disable training/data collection; code also sends `data_collection: deny` |
+| D1 | Decide: commission an artist (recommended) or build in Blender | brief = `docs/MASCOT_ASSETS.md` §2 + `prompts/UI` images | – | PENDING |
+| D2 | (Blender route) install Blender; note 5.9 GB RAM < 8 GB minimum | CMD: `winget install --id BlenderFoundation.Blender -e` | Blender opens | PENDING |
+| D3 | (Blender route) MCP for Blender add-on + registration, telemetry off, safe mode on | toolchain doc §2 (two commands, pinned to reviewed v2.6.1) | `/mcp` in Claude Code shows `blender` connected | PENDING |
+| D4 | Mixamo sign-in (Adobe ID), auto-rig Panda + Meowchu body, download clips | <https://www.mixamo.com> → Upload Character → clip list in toolchain doc §3 | FBX files saved locally | PENDING |
+| D5 | Export GLB, compress, check | `pnpm dlx @gltf-transform/cli optimize … --compress meshopt` then `cd frontend && pnpm mascot:check` | 0 errors | PENDING |
+| D6 | Enable in app | `frontend\public\mascots\manifest.json` → `"glb": "/mascots/rahii.glb"` | `pnpm build && pnpm exec playwright test e2e/companion3d.spec.ts` | PENDING |
 
-**Verify:**
-- `cd backend && uv run python scripts/verify_llm_providers.py`. It makes one tiny call per provider plus one embedding; expect `[ok]` lines.
-- Record model IDs, JSON-mode support and the limits you observe in `docs/DECISIONS.md` D-005. If a default model ID is wrong, set `LLM_MODELS_JSON`, e.g. `{"groq":{"default":"<id>","small":"<id>"}}`.
-- Flights: `uv run python scripts/warm_flight_cache.py --dry-run`, then without `--dry-run`. This uses about 15 SerpApi calls.
+---
 
-## 4. Provider configuration
-- 4.1 (M) Without LLM keys, set `LLM_DISABLED=true`. Everything then uses tested deterministic fallbacks.
-- 4.2 (M after 3.3) `uv run python scripts/ingest_policies.py --embed-missing`. **Verify:** a policy question in the app returns `mode=generated` (or `passages_only` when every LLM is down) with citations.
-- 4.3 (M, weekly while demoing) `uv run python scripts/warm_flight_cache.py`. Demo scenarios refuse to start (`FLIGHT_CACHE_EMPTY`) without warmed prices, so nothing is invented.
-- 4.4 (O) Review the demo corridors (`backend/data/seeds/demo_corridors.yaml`) and the fictional operator names (`backend/data/seeds/sim_operators.yaml`). Ask Claude for any changes.
-- 4.5 (O) Airline, bus and hotel cancellation-policy summaries for the RAG corpus. Write your own summaries from public pages into `backend/data/policies/*.md`, using the same front-matter as the existing ones. Keep raw copies in the gitignored `data/policies_raw/`. Claude did not write these because the source texts were not available, and writing them anyway would mean inventing policy.
+## Appendix: manual checks once the database is connected
+1. CMD window 1: `cd /d C:\MargDarshak\backend && uv run uvicorn app.main:app --reload`; window 2: `cd /d C:\MargDarshak\frontend && pnpm dev` → <http://localhost:3000>.
+2. Demo: Dehradun → Bengaluru. Expect labelled options, a "Demo inventory" group, the destination monument backdrop with photo credit, and the route map.
+3. Live Mode: no Simulation badge anywhere.
+4. Demo centre: each scenario books, fails, recovers; the journey timeline shows every event.
+5. Cancel a confirmed demo leg: the approval dialog appears; an expired approval fails with `APPROVAL_INVALID`.
+6. `.ics` download titles start with "[Demo]".
+7. Policy drawer: train refund question answered with citations.
+8. Full E2E against the stack (CMD): `cd /d C:\MargDarshak\frontend && set NEXT_PUBLIC_API_BASE_URL=http://localhost:8000&& pnpm build && set E2E_API_URL=http://localhost:8000&& pnpm exec playwright test`.
 
-## 5. OAuth and other approvals
-- 5.1 No OAuth app is needed: Supabase anonymous sign-in covers auth, and the backend still supports `X-Session-Token` sessions.
-- 5.2 (O) If you later enable email or Google login in Supabase, add the Vercel production URL under **Authentication → URL Configuration → Site URL / Redirect URLs**.
-- 5.3 (O) Groq ZDR and OpenRouter data-collection settings: see 3.4 and 3.6.
+Also optional: curate airline/bus/hotel policy summaries in `backend/data/policies/*.md` (your own words; raw pages stay in the git-ignored `data/policies_raw/`), and review `backend/data/seeds/demo_corridors.yaml`.
 
-## 6. Manual testing (local, before deploying)
-1. `cd backend && uv run uvicorn app.main:app --reload`, then `cd frontend && pnpm dev`, then open http://localhost:3000.
-2. Demo Mode: search Dehradun → Bengaluru. **Expect** at least 3 options, a "Demo inventory, not real buses" group, and train cards labelled "Timetable snapshot (2016)".
-3. Live Mode (switch dialog): the same search shows **no** Simulation badge anywhere.
-4. Demo centre → each of the 4 scenarios: the flight books as "Demo booking", the failure leads to recovery options, the chosen option executes, and the journey timeline shows every event.
-5. Cancel a confirmed demo leg. The approval dialog appears; let it expire (30 min) once and check that approving then fails with `APPROVAL_INVALID` ("This approval expired; nothing was changed.").
-6. Download the .ics and import it into a calendar. Titles start with "[Demo]".
-7. Policy drawer: ask about train refunds. The answer has citations.
-8. Full E2E against the stack: `cd frontend && NEXT_PUBLIC_API_BASE_URL=http://localhost:8000 pnpm build && E2E_API_URL=http://localhost:8000 pnpm exec playwright test`.
-
-## 7. GitHub configuration
-1. (M) Create an empty private repo on https://github.com/new, then push:
-   `git remote add origin git@github.com:<you>/margdarshak.git && git push -u origin main`
-2. (M) **Settings → Secrets and variables → Actions → New repository secret**:
-   - `TEST_DATABASE_URL`: the test project URI (step 1.2). This enables the DB tests in `ci.yml`.
-   - `DATABASE_URL_DIRECT`: the production URI. Used only by the manual `migrate` workflow.
-3. **Verify:** the **Actions** tab shows `ci` green (backend, frontend, e2e jobs).
-4. (O) **Settings → Branches**: protect `main` and require the `ci` checks.
-
-## 8. Render deployment (backend)
-1. (M) https://dashboard.render.com → **New → Blueprint** → select the repo. Render reads `render.yaml` (service `margdarshak-api`, free plan, 1 worker, health check `/api/v1/healthz`).
-2. (M) In the service's **Environment** tab, fill every `sync: false` variable:
-   - `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_JWT_SECRET`
-   - all keys from step 3
-   - `CORS_ORIGINS=https://<your-vercel-domain>`
-   - `CORS_ORIGIN_REGEX=^https://margdarshak-.*\.vercel\.app$` (preview deployments; adjust to your Vercel project name)
-   - `LLM_MODELS_JSON` / `LLM_DAILY_BUDGETS_JSON`: leave empty for the defaults.
-   - `SESSION_TOKEN_PEPPER` and `IP_HASH_SALT` are generated by Render.
-3. (M) Run migrations before the first deploy, from your machine (step 2.1) or **GitHub → Actions → migrate → Run workflow**.
-4. **Verify:** `https://<service>.onrender.com/api/v1/healthz` returns `{"status":"ok"}`; `/api/v1/readyz` shows db ok and no migration mismatch.
-5. (O) Keep-awake (D-003 #4): an external monitor such as UptimeRobot hitting `/api/v1/healthz` every 14 min keeps Render awake. It does **not** stop Supabase's 7-day inactivity pause; open the app once a week or before interviews.
-
-## 9. Vercel deployment (frontend)
-1. (M) https://vercel.com/new → import the repo, set **Root Directory** to `frontend`. Next.js is auto-detected and pnpm is picked up from the lockfile.
-2. (M) **Settings → Environment Variables** (Production and Preview):
-   - `NEXT_PUBLIC_API_BASE_URL=https://<service>.onrender.com`
-   - `NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key>`
-3. (M) Redeploy, then copy the production domain back into Render's `CORS_ORIGINS` (step 8.2). Render redeploys automatically.
-4. **Verify:** the deployed site loads past the "waking up" screen, the DevTools console has no CSP or CORS errors, and the response headers include `Content-Security-Policy`.
-
-## 10. Production smoke testing
-On the deployed URL, in a fresh private window:
-1. The wake screen appears, then the landing page with the Demo banner.
-2. Demo search Dehradun → Bengaluru gives at least 3 labelled options.
-3. Live Mode search shows no Simulation badges.
-4. Run the "Bus sells out after the flight is booked" scenario through recovery to Resolved.
-5. **Redeploy mid-Saga check (§12.6 step 7):** start a demo booking, trigger **Manual Deploy** on Render, reload the journey page after the restart. The Saga resumes with no duplicate booking: the journey timeline has one confirmation per leg.
-6. Policy question with citations; .ics download.
-7. Check the Render logs: requests carry `request_id`, and no names, phones or emails appear.
-8. (O) Record a 2-minute demo video following `docs/DEMO_SCRIPT.md` as a cold-start fallback.
-
-When you are done, tell Claude which steps passed and paste any failing output. The DB-backed tests are the most likely to need fixes.
+When done, tell Claude which steps passed and paste any failing output (never values).
