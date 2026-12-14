@@ -37,6 +37,7 @@ def _routers() -> list[APIRouter]:
         "notifications",
         "assist",
         "demo",
+        "heritage",
     ):
         try:
             mod = __import__(f"app.api.routes.{name}", fromlist=["router"])

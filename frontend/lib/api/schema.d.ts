@@ -160,6 +160,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/heritage/backdrops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Backdrops
+         * @description Journey-related heritage photos (STATIC, Wikimedia Commons, with attribution). Empty = none related.
+         */
+        get: operations["backdrops_api_v1_heritage_backdrops_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hotels/search": {
         parameters: {
             query?: never;
@@ -1088,6 +1108,94 @@ export interface components {
              * @enum {string}
              */
             provenance: "LIVE" | "CACHED" | "STATIC" | "ESTIMATED" | "SIMULATED" | "HANDOFF" | "UNAVAILABLE";
+        };
+        /** HeritageBackdrop */
+        HeritageBackdrop: {
+            /** Category */
+            category: string;
+            /** Distance Km */
+            distance_km: number;
+            /** District */
+            district?: string | null;
+            /**
+             * Is Unesco
+             * @default false
+             */
+            is_unesco: boolean;
+            photo: components["schemas"]["HeritagePhoto"];
+            /** Place */
+            place: string;
+            /**
+             * Provenance
+             * @default STATIC
+             * @constant
+             */
+            provenance: "STATIC";
+            /** Site Id */
+            site_id: string;
+            /** Site Name */
+            site_name: string;
+            /** State */
+            state?: string | null;
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "city" | "nearby" | "corridor" | "origin" | "state";
+        };
+        /** HeritageBackdropResponse */
+        HeritageBackdropResponse: {
+            /** Destination Id */
+            destination_id: string;
+            /** Destination Name */
+            destination_name: string;
+            /** Items */
+            items: components["schemas"]["HeritageBackdrop"][];
+        };
+        /** HeritagePhoto */
+        HeritagePhoto: {
+            /** Attribution */
+            attribution: string;
+            /** Author */
+            author: string;
+            /** File Title */
+            file_title: string;
+            /**
+             * Focal X
+             * @default 0.5
+             */
+            focal_x: number;
+            /**
+             * Focal Y
+             * @default 0.5
+             */
+            focal_y: number;
+            /** Height */
+            height: number;
+            /** Image Url */
+            image_url: string;
+            /** License */
+            license: string;
+            /** License Url */
+            license_url?: string | null;
+            /** Mobile Url */
+            mobile_url: string;
+            /** Preview Url */
+            preview_url: string;
+            /** Source Page */
+            source_page: string;
+            /**
+             * Tone Brightness
+             * @default 1
+             */
+            tone_brightness: number;
+            /**
+             * Tone Contrast
+             * @default 1
+             */
+            tone_contrast: number;
+            /** Width */
+            width: number;
         };
         /** HotelChoice */
         HotelChoice: {
@@ -2847,6 +2955,115 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    backdrops_api_v1_heritage_backdrops_get: {
+        parameters: {
+            query: {
+                destination_id: string;
+                origin_id?: string | null;
+                via?: string[] | null;
+                variant?: number;
+                seen?: string[] | null;
+                seen_sites?: string[] | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeritageBackdropResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

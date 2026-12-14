@@ -88,3 +88,32 @@ class Hotel(Base):
     tags: Mapped[dict[str, Any]] = mapped_column(default=dict)
     osm_version: Mapped[int | None] = mapped_column(Integer)
     fetched_at: Mapped[datetime]
+
+
+class HeritageSite(Base):
+    """D-015: ASI monument + Commons photo attribution (DDL: migrations/sql/0002_heritage_sites.sql)."""
+
+    __tablename__ = "heritage_sites"
+    id: Mapped[str] = mapped_column(Text, primary_key=True)
+    name: Mapped[str] = mapped_column(Text)
+    asi_name: Mapped[str] = mapped_column(Text)
+    location: Mapped[str | None] = mapped_column(Text)
+    district: Mapped[str | None] = mapped_column(Text)
+    state: Mapped[str | None] = mapped_column(Text)
+    asi_circle: Mapped[str | None] = mapped_column(Text)
+    lat: Mapped[float] = mapped_column(Float)
+    lon: Mapped[float] = mapped_column(Float)
+    city_id: Mapped[str | None] = mapped_column(Text, ForeignKey("locations.id"))
+    city_distance_km: Mapped[float | None] = mapped_column(Numeric(6, 1))
+    category: Mapped[str] = mapped_column(Text)
+    wikidata_id: Mapped[str | None] = mapped_column(Text, unique=True)
+    asi_monument_id: Mapped[str | None] = mapped_column(Text)
+    commons_category: Mapped[str | None] = mapped_column(Text)
+    is_unesco: Mapped[bool] = mapped_column(Boolean, default=False)
+    sitelinks: Mapped[int] = mapped_column(Integer, default=0)
+    prominence_rank: Mapped[int] = mapped_column(Integer)
+    images: Mapped[list[Any]] = mapped_column(default=list)
+    provenance: Mapped[str] = mapped_column(Text, default="STATIC")
+    source: Mapped[str] = mapped_column(Text)
+    search_text: Mapped[str] = mapped_column(Text)
+    updated_at: Mapped[datetime | None]

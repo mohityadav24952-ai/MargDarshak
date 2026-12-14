@@ -22,7 +22,15 @@ from app.db_models.ops import (
     UsageCounter,
 )
 from app.db_models.rag import PolicyChunk, PolicyDocument
-from app.db_models.reference import Hotel, Location, Provider, Train, TrainStop, TransferTime
+from app.db_models.reference import (
+    HeritageSite,
+    Hotel,
+    Location,
+    Provider,
+    Train,
+    TrainStop,
+    TransferTime,
+)
 from app.db_models.search import AppSession, ChatMessage, JourneyOption, SearchRun, SearchSession
 
 __all__ = [
@@ -33,6 +41,7 @@ __all__ = [
     "Train",
     "TrainStop",
     "Hotel",
+    "HeritageSite",
     "AppSession",
     "SearchSession",
     "ChatMessage",
