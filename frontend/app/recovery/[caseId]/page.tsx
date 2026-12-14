@@ -1,6 +1,7 @@
 "use client";
 /** Recovery board: what happened, deterministic options, recommendation, approval when bookings change. */
-import { Rahii } from "@/components/rahii/Rahii";
+import { MascotDialogue } from "@/components/content/MascotDialogue";
+import { contextFor } from "@/lib/content/selector";
 import { useRahiiState } from "@/components/rahii/useRahiiState";
 import { use, useState } from "react";
 import Link from "next/link";
@@ -35,11 +36,13 @@ export default function RecoveryPage({ params }: { params: Promise<{ caseId: str
     <section aria-labelledby="h1" className="grid gap-4">
       <Link href={`/journeys/${c.journey_id}`} className="text-sm underline">Back to journey</Link>
       <header className="flex flex-wrap items-center gap-3">
-        <Rahii state={rahii} size={40} />
         <h1 id="h1" className="text-xl font-semibold">Recovery</h1>
         <ModeTag isDemo={c.is_demo} />
         <span aria-live="polite" className="text-sm">{STATUS[c.status] ?? c.status}</span>
       </header>
+      {/* Encouraging line while recovery is open; silent once resolved or closed. */}
+      <MascotDialogue context={c.status === "RESOLVED" || c.status === "ABANDONED" ? null : contextFor({ recoveryStatus: c.status })}
+        baseState={rahii} size={72} side="right" />
       {c.explanation && <p className="rounded-[var(--radius-md)] bg-surface-2 p-3">{c.explanation}</p>}
       {c.status === "AWAITING_APPROVAL" && c.approval_id && (
         <button className="justify-self-start underline" onClick={() => setApprovalId(c.approval_id!)}>Review the approval</button>

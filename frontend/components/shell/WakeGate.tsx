@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { API_BASE_URL, WAKE_MAX_MS, WAKE_RETRY_MS, WAKE_TIMEOUT_MS } from "@/lib/constants";
 import { useAppStore } from "@/lib/store";
-import { Rahii } from "@/components/rahii/Rahii";
+import { Companion } from "@/components/companion/Companion";
 import { bootstrapSession } from "@/lib/api/hooks/session";
 
 async function ping(): Promise<boolean> {
@@ -60,7 +60,7 @@ export function WakeGate({ children }: { children: React.ReactNode }) {
   if (awake && hasSession) return <>{children}</>;
   return (
     <div role="status" aria-live="polite" className="mx-auto mt-24 max-w-md rounded-[var(--radius-md)] border border-line bg-surface p-6 text-center">
-      <Rahii state={failed || sessionError ? "confused" : "waking"} size={120} className="mx-auto mb-3" />
+      <Companion state={failed || sessionError ? "confused" : "waking"} size={120} className="mx-auto mb-3" />
       {failed ? (
         <>
           <p className="font-semibold">The server did not wake up in 90 seconds.</p>

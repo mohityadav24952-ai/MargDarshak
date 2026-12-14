@@ -1,0 +1,863 @@
+[
+ {
+  "id": "RH001",
+  "text": "Ooh, a new destination! My wings are already ready!",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "fly",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "RH002",
+  "text": "Every great adventure starts with a little curiosity.",
+  "language": "en",
+  "category": "welcome",
+  "mood": "cheerful",
+  "contexts": [
+   "welcome"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "wave",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "RH003",
+  "text": "So, where are we flying today?",
+  "language": "en",
+  "category": "welcome",
+  "mood": "cheerful",
+  "contexts": [
+   "welcome",
+   "home"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "wave",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "RH004",
+  "text": "Chalo, iss baar kuch unforgettable dekhte hain!",
+  "language": "hinglish",
+  "category": "journey_planning",
+  "mood": "curious",
+  "contexts": [
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "idle",
+  "expression": "curious",
+  "priority": 1
+ },
+ {
+  "id": "RH005",
+  "text": "I have a feeling this trip is going to be special.",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "RH006",
+  "text": "New place unlocked. Excitement levels rising!",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "RH007",
+  "text": "The world looks different from a little higher up.",
+  "language": "en",
+  "category": "home",
+  "mood": "cheerful",
+  "contexts": [
+   "home"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "fly",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "RH008",
+  "text": "Hey, don't forget to look out the window!",
+  "language": "en",
+  "category": "journey_confirmed",
+  "mood": "joyful",
+  "contexts": [
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "celebrate",
+  "expression": "delighted",
+  "priority": 3
+ },
+ {
+  "id": "RH009",
+  "text": "I've packed my curiosity. Have you packed yours?",
+  "language": "en",
+  "category": "welcome",
+  "mood": "cheerful",
+  "contexts": [
+   "welcome"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "wave",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "RH010",
+  "text": "A new route? Oh, this is getting interesting!",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "RH011",
+  "text": "Let's find a place worth telling stories about.",
+  "language": "en",
+  "category": "journey_planning",
+  "mood": "curious",
+  "contexts": [
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "idle",
+  "expression": "curious",
+  "priority": 1
+ },
+ {
+  "id": "RH012",
+  "text": "Mere feathers toh excitement se hi hil rahe hain!",
+  "language": "hinglish",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "fly",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "RH013",
+  "text": "Somewhere beautiful is waiting for us.",
+  "language": "en",
+  "category": "welcome",
+  "mood": "cheerful",
+  "contexts": [
+   "welcome",
+   "home"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "wave",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "RH014",
+  "text": "I love the moment when a plan becomes a journey.",
+  "language": "en",
+  "category": "route_selected",
+  "mood": "encouraging",
+  "contexts": [
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "excited",
+  "expression": "happy",
+  "priority": 2
+ },
+ {
+  "id": "RH015",
+  "text": "Ready to turn this map into memories?",
+  "language": "en",
+  "category": "journey_planning",
+  "mood": "curious",
+  "contexts": [
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "idle",
+  "expression": "curious",
+  "priority": 1
+ },
+ {
+  "id": "RH016",
+  "text": "Hmm... mountains, beaches or hidden little towns?",
+  "language": "en",
+  "category": "home",
+  "mood": "cheerful",
+  "contexts": [
+   "home"
+  ],
+  "themes": [
+   "coast",
+   "mountains"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "idle",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "RH017",
+  "text": "This destination has caught my eye!",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "RH018",
+  "text": "Every pin on the map is a possibility.",
+  "language": "en",
+  "category": "home",
+  "mood": "cheerful",
+  "contexts": [
+   "home"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "idle",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "RH019",
+  "text": "Let's not miss the little wonders along the way.",
+  "language": "en",
+  "category": "journey_confirmed",
+  "mood": "joyful",
+  "contexts": [
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "celebrate",
+  "expression": "delighted",
+  "priority": 3
+ },
+ {
+  "id": "RH020",
+  "text": "I was born to explore. Convenient, right?",
+  "language": "en",
+  "category": "welcome",
+  "mood": "cheerful",
+  "contexts": [
+   "welcome"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "wave",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "RH021",
+  "text": "Ooh, look at those route options!",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "RH022",
+  "text": "Let me take a closer look at this journey.",
+  "language": "en",
+  "category": "route_research",
+  "mood": "focused",
+  "contexts": [
+   "route_research"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "RH023",
+  "text": "A little detour might lead to a beautiful discovery.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "RH024",
+  "text": "Flight, train or bus? Decisions, decisions!",
+  "language": "en",
+  "category": "route_research",
+  "mood": "focused",
+  "contexts": [
+   "route_research"
+  ],
+  "themes": [
+   "rail"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "RH025",
+  "text": "I'm checking the skies... and the connections!",
+  "language": "en",
+  "category": "route_research",
+  "mood": "focused",
+  "contexts": [
+   "route_research"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "RH026",
+  "text": "Thoda patience, dost. Best route dhoondh rahe hain!",
+  "language": "hinglish",
+  "category": "route_research",
+  "mood": "focused",
+  "contexts": [
+   "route_research"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "RH027",
+  "text": "This one looks promising. Let's check the details.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "RH028",
+  "text": "A good journey needs a little planning and a lot of wonder.",
+  "language": "en",
+  "category": "journey_planning",
+  "mood": "curious",
+  "contexts": [
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "idle",
+  "expression": "curious",
+  "priority": 1
+ },
+ {
+  "id": "RH029",
+  "text": "I've spotted something worth exploring!",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "RH030",
+  "text": "Let's make sure we have enough time to enjoy the view.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "RH031",
+  "text": "All set? My wings are getting impatient!",
+  "language": "en",
+  "category": "route_selected",
+  "mood": "encouraging",
+  "contexts": [
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "fly",
+  "expression": "happy",
+  "priority": 2
+ },
+ {
+  "id": "RH032",
+  "text": "Your route is looking good. Adventure ahead!",
+  "language": "en",
+  "category": "route_selected",
+  "mood": "encouraging",
+  "contexts": [
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "excited",
+  "expression": "happy",
+  "priority": 2
+ },
+ {
+  "id": "RH033",
+  "text": "Don't worry. We'll figure out another way.",
+  "language": "en",
+  "category": "booking_failure",
+  "mood": "calm",
+  "contexts": [
+   "booking_failure",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 3
+ },
+ {
+  "id": "RH034",
+  "text": "Hmm, that connection looks a little tight. Let's be careful.",
+  "language": "en",
+  "category": "risky_connection",
+  "mood": "cautious",
+  "contexts": [
+   "risky_connection"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 3
+ },
+ {
+  "id": "RH035",
+  "text": "One small change, and we're back on track!",
+  "language": "en",
+  "category": "recovery",
+  "mood": "encouraging",
+  "contexts": [
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "calm",
+  "priority": 3
+ },
+ {
+  "id": "RH036",
+  "text": "Oops! Looks like this route needs a rethink.",
+  "language": "en",
+  "category": "no_results",
+  "mood": "calm",
+  "contexts": [
+   "no_results",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 3
+ },
+ {
+  "id": "RH037",
+  "text": "No adventure is complete without a little problem-solving.",
+  "language": "en",
+  "category": "recovery",
+  "mood": "encouraging",
+  "contexts": [
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "calm",
+  "priority": 3
+ },
+ {
+  "id": "RH038",
+  "text": "We've got options. No need to panic!",
+  "language": "en",
+  "category": "no_results",
+  "mood": "calm",
+  "contexts": [
+   "no_results",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 3
+ },
+ {
+  "id": "RH039",
+  "text": "Destination selected! This bird approves.",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "RH040",
+  "text": "Your journey is coming together beautifully.",
+  "language": "en",
+  "category": "booking_progress",
+  "mood": "reassuring",
+  "contexts": [
+   "booking_progress"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "idle",
+  "expression": "calm",
+  "priority": 3
+ },
+ {
+  "id": "RH041",
+  "text": "Wow! Look how far we've come.",
+  "language": "en",
+  "category": "journey_completed",
+  "mood": "nostalgic",
+  "contexts": [
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "celebrate",
+  "expression": "proud",
+  "priority": 2
+ },
+ {
+  "id": "RH042",
+  "text": "I knew we'd find a wonderful way there!",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "RH043",
+  "text": "This is what all that planning was for!",
+  "language": "en",
+  "category": "booking_success",
+  "mood": "joyful",
+  "contexts": [
+   "booking_success",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "celebrate",
+  "expression": "delighted",
+  "priority": 3
+ },
+ {
+  "id": "RH044",
+  "text": "Adventure officially in progress!",
+  "language": "en",
+  "category": "journey_confirmed",
+  "mood": "joyful",
+  "contexts": [
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "celebrate",
+  "expression": "delighted",
+  "priority": 3
+ },
+ {
+  "id": "RH045",
+  "text": "Take a breath. The journey is yours to enjoy.",
+  "language": "en",
+  "category": "journey_confirmed",
+  "mood": "joyful",
+  "contexts": [
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "celebrate",
+  "expression": "delighted",
+  "priority": 3
+ },
+ {
+  "id": "RH046",
+  "text": "Main toh abhi se next trip ke sapne dekh raha hoon!",
+  "language": "hinglish",
+  "category": "journey_completed",
+  "mood": "nostalgic",
+  "contexts": [
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "celebrate",
+  "expression": "proud",
+  "priority": 2
+ },
+ {
+  "id": "RH047",
+  "text": "One more destination added to our story.",
+  "language": "en",
+  "category": "journey_completed",
+  "mood": "nostalgic",
+  "contexts": [
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "celebrate",
+  "expression": "proud",
+  "priority": 2
+ },
+ {
+  "id": "RH048",
+  "text": "Keep looking up. There's always something new to discover.",
+  "language": "en",
+  "category": "journey_completed",
+  "mood": "nostalgic",
+  "contexts": [
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "celebrate",
+  "expression": "proud",
+  "priority": 2
+ },
+ {
+  "id": "RH049",
+  "text": "Until the next adventure, keep those wings curious!",
+  "language": "en",
+  "category": "journey_completed",
+  "mood": "nostalgic",
+  "contexts": [
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "fly",
+  "expression": "proud",
+  "priority": 2
+ },
+ {
+  "id": "RH050",
+  "text": "The world is huge, dost. Let's explore it one journey at a time.",
+  "language": "en",
+  "category": "journey_completed",
+  "mood": "nostalgic",
+  "contexts": [
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "celebrate",
+  "expression": "proud",
+  "priority": 2
+ }
+]

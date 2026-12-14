@@ -31,7 +31,7 @@ test("landing loads after wake, shows the persistent Demo banner and Rahii", asy
   await mockApi(page);
   await page.goto("/");
   await expect(page.getByRole("region", { name: "Demo Mode notice" })).toContainText("No real tickets are issued");
-  await expect(page.locator("[data-rahii-state]").first()).toBeVisible();
+  await expect(page.locator("[data-companion-state]").first()).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
@@ -49,7 +49,7 @@ test("wake gate explains a sleeping server instead of a blank page", async ({ pa
   await mockApi(page, { healthy: false });
   await page.goto("/");
   await expect(page.getByRole("status")).toContainText(/wak|start/i);
-  await expect(page.locator('[data-rahii-state="waking"]')).toBeVisible();
+  await expect(page.locator('[data-companion-state="waking"]')).toBeVisible();
 });
 
 test("keyboard: main navigation is reachable and focus is visible", async ({ page }) => {

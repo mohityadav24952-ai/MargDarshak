@@ -1,0 +1,3197 @@
+[
+ {
+  "id": "TQ001",
+  "text": "Some roads lead to places. Others lead to versions of yourself you haven't met yet.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ002",
+  "text": "The world is too beautiful to be seen from one window.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ003",
+  "text": "Collect moments, not just miles.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ004",
+  "text": "Somewhere out there, a place is waiting to become your favourite memory.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ005",
+  "text": "Life feels a little bigger when the map gets a little wider.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ006",
+  "text": "Not all who wander are lost. Some are just wonderfully curious.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ007",
+  "text": "Every journey begins with a little courage and a destination you haven't seen.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ008",
+  "text": "The best stories rarely begin with staying home.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ009",
+  "text": "There is a whole world beyond your usual route.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ010",
+  "text": "A passport full of stamps is nice. A heart full of stories is better.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ011",
+  "text": "Kabhi kabhi bas nikal padna chahiye. Destination baad mein decide ho jayegi.",
+  "language": "hinglish",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ012",
+  "text": "Adventure starts where routine ends.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ013",
+  "text": "The horizon is an invitation, not a boundary.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ014",
+  "text": "Go where your curiosity takes you.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ015",
+  "text": "The map is full of places your imagination hasn't caught up with yet.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ016",
+  "text": "Some days are made for plans. Others are made for departures.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ017",
+  "text": "Your next favourite memory might be one train ride away.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [
+   "rail"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ018",
+  "text": "Duniya kaafi badi hai, ek hi jagah rukne ke liye.",
+  "language": "hinglish",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ019",
+  "text": "A little uncertainty makes room for a lot of discovery.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ020",
+  "text": "Don't wait for the perfect moment. Sometimes the journey creates it.",
+  "language": "en",
+  "category": "wanderlust",
+  "mood": "adventurous",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ021",
+  "text": "Sometimes the journey is the destination wearing a different name.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ022",
+  "text": "Windows, winding roads and nowhere to be in a hurry.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ023",
+  "text": "There's something magical about watching familiar places turn into distant memories.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ024",
+  "text": "The road doesn't ask who you were yesterday.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ025",
+  "text": "Every mile has a mood of its own.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ026",
+  "text": "Train journeys have a way of making time feel softer.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [
+   "rail"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ027",
+  "text": "A good journey leaves room for unexpected turns.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ028",
+  "text": "The best seat in the world is sometimes the one beside a moving window.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ029",
+  "text": "Raste lambe ho sakte hain, par achhi company ho toh waqt ud jaata hai.",
+  "language": "hinglish",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ030",
+  "text": "Between two destinations lies a thousand little moments.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ031",
+  "text": "Let the road surprise you.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ032",
+  "text": "The journey gets better when you stop counting the kilometres.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ033",
+  "text": "Some of life's best conversations happen between stations.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [
+   "rail"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ034",
+  "text": "A moving train, a quiet playlist and a mind finally at peace.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [
+   "rail"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ035",
+  "text": "Every turn has a view you couldn't have planned.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ036",
+  "text": "Safar mein khidki wali seat mil jaaye, toh samjho din ban gaya.",
+  "language": "hinglish",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ037",
+  "text": "Roads remember the footsteps of people who dared to explore.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ038",
+  "text": "A long route can still be the right route.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ039",
+  "text": "There is poetry in the distance between here and there.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ040",
+  "text": "Sometimes all you need is a window and a little time.",
+  "language": "en",
+  "category": "the_journey",
+  "mood": "reflective",
+  "contexts": [
+   "home",
+   "route_research",
+   "route_comparison",
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ041",
+  "text": "Mountains don't compete for attention. They simply command it.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [
+   "mountains"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ042",
+  "text": "Somewhere between the clouds and the earth, everything feels lighter.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [
+   "mountains"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ043",
+  "text": "Take me where the air is colder and the thoughts are quieter.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ044",
+  "text": "The mountains have no notifications, and somehow everything still works.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [
+   "mountains"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ045",
+  "text": "A sunrise feels different when you've travelled to meet it.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ046",
+  "text": "Pahadon mein waqt thoda dheere chalta hai, aur shayad isi liye achha lagta hai.",
+  "language": "hinglish",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [
+   "mountains"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ047",
+  "text": "Let the mountains remind you how small your worries can be.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [
+   "mountains"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ048",
+  "text": "The sky looks different when there's nothing blocking the horizon.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ049",
+  "text": "Some views don't need filters. They need silence.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ050",
+  "text": "Find your peace somewhere above the noise.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ051",
+  "text": "The forest has a thousand stories and not one of them is in a hurry.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ052",
+  "text": "Chai, cold air aur saamne pahaad. Bas, aur kya chahiye?",
+  "language": "hinglish",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ053",
+  "text": "Leave footprints, take photographs, preserve the place.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ054",
+  "text": "The ocean teaches you that beautiful things can be endlessly changing.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [
+   "coast"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ055",
+  "text": "There is a kind of freedom that only open skies can explain.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ056",
+  "text": "Let the wind choose the soundtrack today.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ057",
+  "text": "Not every escape needs a reason. Sometimes fresh air is reason enough.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ058",
+  "text": "The best views often come after the hardest climbs.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [
+   "mountains"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ059",
+  "text": "A little closer to nature, a little further from the noise.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ060",
+  "text": "Some landscapes stay in your eyes long after you've left them.",
+  "language": "en",
+  "category": "nature",
+  "mood": "serene",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ061",
+  "text": "India isn't one destination. It's a thousand different worlds sharing one map.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ062",
+  "text": "Every Indian city has a rhythm. You just have to walk slowly enough to hear it.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ063",
+  "text": "From mountain mornings to coastal sunsets, this country never runs out of beginnings.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [
+   "coast",
+   "mountains"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ064",
+  "text": "Har sheher ki apni kahaani hai. Bas sunne ka waqt hona chahiye.",
+  "language": "hinglish",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ065",
+  "text": "The beauty of India is that every few hundred kilometres, the world feels new again.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ066",
+  "text": "Old streets, new stories and flavours you'll remember for years.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [
+   "food",
+   "heritage"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ067",
+  "text": "Travel far enough to discover how beautifully different home can feel.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ068",
+  "text": "A country's soul is often found beyond its famous landmarks.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [
+   "heritage"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ069",
+  "text": "Every railway station is a meeting point of a thousand unfinished stories.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [
+   "rail"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ070",
+  "text": "India is best explored with curious eyes and an open mind.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ071",
+  "text": "Some cities welcome you with monuments. Others welcome you with food.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [
+   "food",
+   "heritage"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ072",
+  "text": "Galiyon mein ghoomna bhi ek art hai. Har mod pe kuch naya milta hai.",
+  "language": "hinglish",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ073",
+  "text": "The most beautiful discoveries aren't always on the tourist map.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ074",
+  "text": "History feels different when you're standing where it happened.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [
+   "heritage"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ075",
+  "text": "A local market can teach you more about a city than a hundred postcards.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ076",
+  "text": "Every region has a flavour, a language and a story worth discovering.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ077",
+  "text": "India doesn't ask you to choose between mountains, beaches and history.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [
+   "coast",
+   "heritage",
+   "mountains"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ078",
+  "text": "The more you explore, the more there is to explore.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ079",
+  "text": "Travel through a place, not just past its attractions.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ080",
+  "text": "Some destinations don't just change your location. They change your perspective.",
+  "language": "en",
+  "category": "india_culture",
+  "mood": "curious",
+  "contexts": [
+   "home",
+   "destination_selected",
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ081",
+  "text": "The right company can make even the longest route feel short.",
+  "language": "en",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ082",
+  "text": "Good friends make great destinations even better.",
+  "language": "en",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ083",
+  "text": "The best souvenirs are the people who were there with you.",
+  "language": "en",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ084",
+  "text": "A shared sunset becomes a lifelong story.",
+  "language": "en",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ085",
+  "text": "Safar yaad rehta hai, par saath wale log aur bhi zyada yaad rehte hain.",
+  "language": "hinglish",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ086",
+  "text": "The funniest memories usually happen between the planned moments.",
+  "language": "en",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ087",
+  "text": "Miles are easier when laughter travels with you.",
+  "language": "en",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ088",
+  "text": "A journey is better when there's someone to say, \"Look at that!\"",
+  "language": "en",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ089",
+  "text": "Some friendships are measured in kilometres travelled together.",
+  "language": "en",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ090",
+  "text": "The best group photo is the one where everyone is genuinely laughing.",
+  "language": "en",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ091",
+  "text": "New places, old friends and stories that never get old.",
+  "language": "en",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ092",
+  "text": "Kabhi destination se zyada mazaa toh raste mein aata hai.",
+  "language": "hinglish",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ093",
+  "text": "Good company turns wrong turns into legendary stories.",
+  "language": "en",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ094",
+  "text": "Every adventure deserves at least one person who says, \"Let's do it.\"",
+  "language": "en",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ095",
+  "text": "Travel together. Laugh louder. Remember longer.",
+  "language": "en",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ096",
+  "text": "The best plans leave space for spontaneous memories.",
+  "language": "en",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ097",
+  "text": "Some people feel like a familiar place, even in unfamiliar cities.",
+  "language": "en",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ098",
+  "text": "The journey is sweeter when the excitement is shared.",
+  "language": "en",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ099",
+  "text": "Doston ke saath budget trip bhi luxury lagti hai.",
+  "language": "hinglish",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ100",
+  "text": "One journey, countless inside jokes.",
+  "language": "en",
+  "category": "togetherness",
+  "mood": "warm",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "group"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ101",
+  "text": "Sometimes you need to travel alone to hear yourself clearly.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ102",
+  "text": "A solo journey is a conversation with the person you've been becoming.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ103",
+  "text": "You don't need a crowd to have a remarkable adventure.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ104",
+  "text": "Be brave enough to take the road that feels like yours.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ105",
+  "text": "There is confidence in finding your way through an unfamiliar city.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ106",
+  "text": "Apni marzi ka route, apni pace ka safar.",
+  "language": "hinglish",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ107",
+  "text": "Travelling alone doesn't mean being lonely. It means being open.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ108",
+  "text": "The greatest discovery might be what you learn about yourself.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ109",
+  "text": "Go somewhere unfamiliar and become a little more familiar with yourself.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ110",
+  "text": "Freedom sometimes looks like a one-way ticket and a curious mind.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ111",
+  "text": "Your own company can be surprisingly wonderful.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ112",
+  "text": "Not every journey needs an audience.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ113",
+  "text": "New streets have a way of introducing you to new strengths.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ114",
+  "text": "Khud ke saath waqt bitana bhi ek adventure hai.",
+  "language": "hinglish",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ115",
+  "text": "Independence looks good with a backpack.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ116",
+  "text": "Sometimes the bravest thing is simply choosing to go.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ117",
+  "text": "Let yourself be a beginner in a new place.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ118",
+  "text": "The world doesn't feel so unfamiliar once you start exploring it.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ119",
+  "text": "Find the courage to take your own route.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ120",
+  "text": "You might leave alone and return with a thousand stories.",
+  "language": "en",
+  "category": "solo_travel",
+  "mood": "empowering",
+  "contexts": [
+   "journey_planning",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "solo"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ121",
+  "text": "The best memories rarely arrive on schedule.",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ122",
+  "text": "A wrong turn can become the right story.",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ123",
+  "text": "Leave a little space in your itinerary for magic.",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ124",
+  "text": "Not everything beautiful needs to be booked in advance.",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ125",
+  "text": "Sometimes the unexpected is the whole point.",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ126",
+  "text": "Plan the essentials. Let the rest surprise you.",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ127",
+  "text": "Kabhi kabhi unplanned stops hi trip ka highlight ban jaate hain.",
+  "language": "hinglish",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ128",
+  "text": "The best travel stories often start with \"We didn't expect this...\"",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ129",
+  "text": "A flexible plan is a happy traveller's secret.",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ130",
+  "text": "Take the detour. You might find your favourite view.",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ131",
+  "text": "A little spontaneity makes a journey breathe.",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ132",
+  "text": "The world has surprises that no itinerary can predict.",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ133",
+  "text": "Don't schedule every beautiful moment.",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ134",
+  "text": "Some adventures begin with a simple \"Why not?\"",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ135",
+  "text": "Raste badalne se kabhi kabhi nazariye bhi badal jaate hain.",
+  "language": "hinglish",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ136",
+  "text": "Keep your plans light and your curiosity heavy.",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ137",
+  "text": "The unexpected stop might become the unforgettable one.",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ138",
+  "text": "Let curiosity have the final say once in a while.",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ139",
+  "text": "There is beauty in not knowing every next step.",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ140",
+  "text": "A perfect trip doesn't need a perfect plan.",
+  "language": "en",
+  "category": "spontaneity",
+  "mood": "playful",
+  "contexts": [
+   "journey_planning",
+   "route_comparison",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ141",
+  "text": "A city's flavours are another way of learning its language.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ142",
+  "text": "Some destinations are remembered one bite at a time.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ143",
+  "text": "The best food recommendations often come from the person behind the counter.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ144",
+  "text": "Travel hungry for experiences, and maybe a little hungry for food too.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ145",
+  "text": "Local food, local streets, local stories. That's the real itinerary.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ146",
+  "text": "Nayi jagah aur local food — exploration ka asli combo.",
+  "language": "hinglish",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ147",
+  "text": "A cup of tea tastes different when the view is unfamiliar.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ148",
+  "text": "Sometimes a tiny roadside café becomes the highlight of the trip.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ149",
+  "text": "The best way to understand a place is to experience its everyday life.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ150",
+  "text": "Markets are museums where the stories are still being made.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ151",
+  "text": "Taste the place, don't just photograph it.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ152",
+  "text": "A new city deserves at least one meal without checking the reviews.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ153",
+  "text": "Har sheher ka ek favourite snack hota hai. Dhoondhna toh padega.",
+  "language": "hinglish",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ154",
+  "text": "Slow mornings and local breakfasts make excellent travel companions.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ155",
+  "text": "The smallest cafés often hold the biggest stories.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ156",
+  "text": "A journey without trying something new is a story half told.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ157",
+  "text": "Wander the streets. Follow the aroma.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ158",
+  "text": "Some memories come with a flavour you can never quite recreate.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ159",
+  "text": "Eat local, travel curious, leave grateful.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ160",
+  "text": "A good meal can make an unfamiliar place feel like home.",
+  "language": "en",
+  "category": "food_local_life",
+  "mood": "cheerful",
+  "contexts": [
+   "destination_selected",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ161",
+  "text": "One day, the places you dream about will become places you remember.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ162",
+  "text": "Every journey is a chance to begin again somewhere beautiful.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ163",
+  "text": "Your bucket list is a collection of future stories.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ164",
+  "text": "Dreams look closer when you put a date on the calendar.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ165",
+  "text": "Don't let someday become your only destination.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ166",
+  "text": "Ek din zaroor jaayenge — bas us ek din ko calendar mein jagah do.",
+  "language": "hinglish",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ167",
+  "text": "A new journey can begin with one small decision.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ168",
+  "text": "The distance between dreaming and discovering is a ticket.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ169",
+  "text": "Every destination once existed only on someone's wish list.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ170",
+  "text": "Give your curiosity somewhere to go.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ171",
+  "text": "The world is full of firsts waiting for you.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ172",
+  "text": "Make room in your life for places you've never seen.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ173",
+  "text": "Some beginnings come with luggage.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ174",
+  "text": "Aaj ka plan, kal ki favourite memory ban sakta hai.",
+  "language": "hinglish",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ175",
+  "text": "The best time to explore is when your heart says go.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ176",
+  "text": "Let your dreams have an address.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ177",
+  "text": "One new place can change the way you see a thousand familiar ones.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ178",
+  "text": "A journey is proof that you chose possibility over routine.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ179",
+  "text": "There are still so many beautiful places you haven't met.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ180",
+  "text": "Don't just imagine the view. Go find it.",
+  "language": "en",
+  "category": "dreams_beginnings",
+  "mood": "hopeful",
+  "contexts": [
+   "welcome",
+   "home",
+   "journey_confirmed",
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ181",
+  "text": "Less scrolling. More exploring.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ182",
+  "text": "Find your somewhere.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ183",
+  "text": "Take the scenic route.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ184",
+  "text": "Make miles mean something.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ185",
+  "text": "More world. Less routine.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ186",
+  "text": "Chalo, nikalte hain!",
+  "language": "hinglish",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ187",
+  "text": "Stay curious. Travel kindly.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ188",
+  "text": "New places. Fresh perspectives.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ189",
+  "text": "Let the journey unfold.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ190",
+  "text": "Pack light. Dream big.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ191",
+  "text": "A little farther. A little freer.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ192",
+  "text": "Rukna nahi, explore karna hai.",
+  "language": "hinglish",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ193",
+  "text": "Find beauty between destinations.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ194",
+  "text": "Your next story starts here.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ195",
+  "text": "Go beyond the familiar.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ196",
+  "text": "Safar mode: ON.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ197",
+  "text": "The world is calling. Pick up.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ198",
+  "text": "Discover more than the destination.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ199",
+  "text": "Every route has a story.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ },
+ {
+  "id": "TQ200",
+  "text": "Here's to roads not yet taken.",
+  "language": "en",
+  "category": "short_punchy",
+  "mood": "energetic",
+  "contexts": [
+   "welcome",
+   "home",
+   "route_selected",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true
+ }
+]

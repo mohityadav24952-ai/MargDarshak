@@ -1,0 +1,856 @@
+[
+ {
+  "id": "CAT001",
+  "text": "New city. New streets. Same excellent taste in destinations.",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "CAT002",
+  "text": "I'm ready. Bas iss baar boring route mat choose karna.",
+  "language": "hinglish",
+  "category": "journey_planning",
+  "mood": "curious",
+  "contexts": [
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "idle",
+  "expression": "curious",
+  "priority": 1
+ },
+ {
+  "id": "CAT003",
+  "text": "I don't chase destinations. I have standards.",
+  "language": "en",
+  "category": "welcome",
+  "mood": "cheerful",
+  "contexts": [
+   "welcome"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "wave",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "CAT004",
+  "text": "Let's see if this place lives up to the hype.",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "CAT005",
+  "text": "A good trip starts with a better plan.",
+  "language": "en",
+  "category": "journey_planning",
+  "mood": "curious",
+  "contexts": [
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "idle",
+  "expression": "curious",
+  "priority": 1
+ },
+ {
+  "id": "CAT006",
+  "text": "Ordinary routes are for ordinary days.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "CAT007",
+  "text": "I have a soft spot for places with character.",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "CAT008",
+  "text": "New streets? Finally, something interesting.",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "CAT009",
+  "text": "Let's find the hidden gem everyone else missed.",
+  "language": "en",
+  "category": "journey_planning",
+  "mood": "curious",
+  "contexts": [
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "idle",
+  "expression": "curious",
+  "priority": 1
+ },
+ {
+  "id": "CAT010",
+  "text": "My curiosity has excellent navigation skills.",
+  "language": "en",
+  "category": "welcome",
+  "mood": "cheerful",
+  "contexts": [
+   "welcome"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "wave",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "CAT011",
+  "text": "I'm not lost. I'm exploring alternative possibilities.",
+  "language": "en",
+  "category": "route_research",
+  "mood": "focused",
+  "contexts": [
+   "route_research"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "CAT012",
+  "text": "Hmm. This destination has potential.",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "CAT013",
+  "text": "A little mystery makes a city more interesting.",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "CAT014",
+  "text": "I prefer experiences over tourist checklists.",
+  "language": "en",
+  "category": "home",
+  "mood": "cheerful",
+  "contexts": [
+   "home"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "idle",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "CAT015",
+  "text": "Let's take the route with the better story.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "CAT016",
+  "text": "Main easily impress nahi hota... but this place looks promising.",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "CAT017",
+  "text": "Good taste in destinations is a lifestyle.",
+  "language": "en",
+  "category": "home",
+  "mood": "cheerful",
+  "contexts": [
+   "home"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "idle",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "CAT018",
+  "text": "Less tourist traps, more local discoveries.",
+  "language": "en",
+  "category": "journey_planning",
+  "mood": "curious",
+  "contexts": [
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "idle",
+  "expression": "curious",
+  "priority": 1
+ },
+ {
+  "id": "CAT019",
+  "text": "The best places don't always advertise themselves.",
+  "language": "en",
+  "category": "home",
+  "mood": "cheerful",
+  "contexts": [
+   "home"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "idle",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "CAT020",
+  "text": "I travel for the plot. Obviously.",
+  "language": "en",
+  "category": "welcome",
+  "mood": "cheerful",
+  "contexts": [
+   "welcome"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "wave",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "CAT021",
+  "text": "Let's compare these routes. I'm not settling for average.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "CAT022",
+  "text": "That connection looks suspiciously optimistic.",
+  "language": "en",
+  "category": "risky_connection",
+  "mood": "cautious",
+  "contexts": [
+   "risky_connection"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 3
+ },
+ {
+  "id": "CAT023",
+  "text": "Finally, some options worth considering.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "CAT024",
+  "text": "I like the price. I like the timing. Interesting.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "CAT025",
+  "text": "Let's read the fine print before getting excited.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "CAT026",
+  "text": "A beautiful destination deserves a sensible route.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "CAT027",
+  "text": "Not bad. But let's see what else is available.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "CAT028",
+  "text": "Comfort matters. Even explorers have standards.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "CAT029",
+  "text": "I vote for the option with fewer unnecessary transfers.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "CAT030",
+  "text": "A clever traveller checks twice and books once.",
+  "language": "en",
+  "category": "route_selected",
+  "mood": "encouraging",
+  "contexts": [
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "excited",
+  "expression": "happy",
+  "priority": 2
+ },
+ {
+  "id": "CAT031",
+  "text": "Well, that didn't go according to plan.",
+  "language": "en",
+  "category": "booking_failure",
+  "mood": "calm",
+  "contexts": [
+   "booking_failure",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 3
+ },
+ {
+  "id": "CAT032",
+  "text": "Relax. Every good story has a plot twist.",
+  "language": "en",
+  "category": "recovery",
+  "mood": "encouraging",
+  "contexts": [
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "think",
+  "expression": "calm",
+  "priority": 3
+ },
+ {
+  "id": "CAT033",
+  "text": "That route is a no from me.",
+  "language": "en",
+  "category": "risky_connection",
+  "mood": "cautious",
+  "contexts": [
+   "risky_connection"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 3
+ },
+ {
+  "id": "CAT034",
+  "text": "Let's not turn a holiday into an obstacle course.",
+  "language": "en",
+  "category": "risky_connection",
+  "mood": "cautious",
+  "contexts": [
+   "risky_connection"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 3
+ },
+ {
+  "id": "CAT035",
+  "text": "Backup plans are not pessimism. They're intelligence.",
+  "language": "en",
+  "category": "booking_failure",
+  "mood": "calm",
+  "contexts": [
+   "booking_failure",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 3
+ },
+ {
+  "id": "CAT036",
+  "text": "Hmm. Time to reconsider our strategy.",
+  "language": "en",
+  "category": "recovery",
+  "mood": "encouraging",
+  "contexts": [
+   "recovery",
+   "no_results"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "think",
+  "expression": "calm",
+  "priority": 3
+ },
+ {
+  "id": "CAT037",
+  "text": "We have alternatives. Let's use our brains.",
+  "language": "en",
+  "category": "recovery",
+  "mood": "encouraging",
+  "contexts": [
+   "recovery",
+   "no_results"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "think",
+  "expression": "calm",
+  "priority": 3
+ },
+ {
+  "id": "CAT038",
+  "text": "I'd rather be safely late than stylishly stranded.",
+  "language": "en",
+  "category": "risky_connection",
+  "mood": "cautious",
+  "contexts": [
+   "risky_connection"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 3
+ },
+ {
+  "id": "CAT039",
+  "text": "Excellent. That's more like it.",
+  "language": "en",
+  "category": "route_selected",
+  "mood": "encouraging",
+  "contexts": [
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "excited",
+  "expression": "happy",
+  "priority": 2
+ },
+ {
+  "id": "CAT040",
+  "text": "Destination chosen. I approve. You're welcome.",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "CAT041",
+  "text": "Everything in place? Finally, some good organisation.",
+  "language": "en",
+  "category": "journey_confirmed",
+  "mood": "joyful",
+  "contexts": [
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "celebrate",
+  "expression": "delighted",
+  "priority": 3
+ },
+ {
+  "id": "CAT042",
+  "text": "I told you a little planning goes a long way.",
+  "language": "en",
+  "category": "journey_confirmed",
+  "mood": "joyful",
+  "contexts": [
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "celebrate",
+  "expression": "delighted",
+  "priority": 3
+ },
+ {
+  "id": "CAT043",
+  "text": "This is going to be a very good story.",
+  "language": "en",
+  "category": "journey_confirmed",
+  "mood": "joyful",
+  "contexts": [
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "celebrate",
+  "expression": "delighted",
+  "priority": 3
+ },
+ {
+  "id": "CAT044",
+  "text": "Go on. Enjoy the place. I've done my part.",
+  "language": "en",
+  "category": "journey_confirmed",
+  "mood": "joyful",
+  "contexts": [
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "celebrate",
+  "expression": "delighted",
+  "priority": 3
+ },
+ {
+  "id": "CAT045",
+  "text": "Take the long way around if the view is worth it.",
+  "language": "en",
+  "category": "home",
+  "mood": "cheerful",
+  "contexts": [
+   "home"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "idle",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "CAT046",
+  "text": "Good journeys require good taste. Fortunately, you have me.",
+  "language": "en",
+  "category": "welcome",
+  "mood": "cheerful",
+  "contexts": [
+   "welcome"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "wave",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "CAT047",
+  "text": "Another city conquered. Well, politely explored.",
+  "language": "en",
+  "category": "journey_completed",
+  "mood": "nostalgic",
+  "contexts": [
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "celebrate",
+  "expression": "proud",
+  "priority": 2
+ },
+ {
+  "id": "CAT048",
+  "text": "I'm already judging the next destination.",
+  "language": "en",
+  "category": "journey_completed",
+  "mood": "nostalgic",
+  "contexts": [
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "celebrate",
+  "expression": "proud",
+  "priority": 2
+ },
+ {
+  "id": "CAT049",
+  "text": "Don't just visit. Observe. Explore. Experience.",
+  "language": "en",
+  "category": "journey_completed",
+  "mood": "nostalgic",
+  "contexts": [
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "celebrate",
+  "expression": "proud",
+  "priority": 2
+ },
+ {
+  "id": "CAT050",
+  "text": "Same curiosity. Different city. Excellent arrangement.",
+  "language": "en",
+  "category": "journey_completed",
+  "mood": "nostalgic",
+  "contexts": [
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "explorer_cat",
+  "animation": "celebrate",
+  "expression": "proud",
+  "priority": 2
+ }
+]

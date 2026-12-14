@@ -16,15 +16,22 @@ export function LocationCombobox({
   value,
   onChange,
   name,
+  variant = "plain",
+  placeholder = "City, station or airport",
 }: {
   label: string;
   value: LocationSuggestion | null;
   onChange: (v: LocationSuggestion | null) => void;
   name?: string;
+  variant?: "plain" | "planner";
+  placeholder?: string;
 }) {
+  const planner = variant === "planner";
   const [input, setInput] = useState(value?.name ?? "");
   const q = useLocationSearch(input === value?.name ? "" : input);
-  const items = q.data ?? [];
+  // Keep the chosen place in the collection: if it drops out, React Aria clears the field on blur.
+  const found = q.data ?? [];
+  const items = value && !found.some((i) => i.id === value.id) ? [value, ...found] : found;
   return (
     <ComboBox
       name={name}
@@ -39,10 +46,10 @@ export function LocationCombobox({
       }}
       menuTrigger="input"
       allowsEmptyCollection
-      className="flex flex-col gap-1"
+      className={planner ? "planner-field" : "flex flex-col gap-1"}
     >
-      <Label className="text-sm font-medium">{label}</Label>
-      <Input className="rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-2" placeholder="City, station or airport" />
+      <Label className={planner ? "planner-label" : "text-sm font-medium"}>{label}</Label>
+      <Input className={planner ? "planner-input" : "rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-2"} placeholder={placeholder} />
       <Popover className="w-[--trigger-width] rounded-[var(--radius-md)] border border-line bg-surface shadow-md">
         <ListBox className="max-h-80 overflow-auto p-1" renderEmptyState={() => (
           <p className="p-2 text-sm text-ink-muted">{q.isFetching ? "Searching…" : q.isError ? "Search failed, keep typing to retry." : "No matching places."}</p>

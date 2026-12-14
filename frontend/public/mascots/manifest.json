@@ -1,0 +1,6 @@
+{
+  "_comment": "3D companion models (D-016). Set glb to a path under /mascots/ once a licensed, matching model exists; null = SVG companion. clips maps app states to animation clip names in the GLB.",
+  "rahii": { "glb": null, "scale": 1, "clips": {} },
+  "panda": { "glb": null, "scale": 1, "clips": {} },
+  "meowchu": { "glb": null, "scale": 1, "clips": {} }
+}
