@@ -51,6 +51,7 @@ async def answer(router: Router, question: str, retrieve) -> dict[str, Any]:
             "citations": [],
             "mode": "no_passages",
         }
+    passages = [passages[i] for i in guard.band_first(q, [p.heading_path for p in passages])]
     ids = {p.id for p in passages}
     block = "\n\n".join(
         f"[{p.id}] {p.title} — {p.heading_path}\n{guard.sanitize(p.content)}" for p in passages
@@ -68,6 +69,11 @@ async def answer(router: Router, question: str, retrieve) -> dict[str, Any]:
         if not cited:  # an answer without a valid citation is not grounded: show passages instead
             raise AllProvidersFailed("rag_answer", [{"reason": "no_valid_citations"}])
         by_id = {p.id: p for p in passages}
+        if not guard.bands_consistent(q, [by_id[c].heading_path for c in cited]) or not guard.answer_band_ok(
+            q, out.answer
+        ):
+            # cited a rule for a different time before departure: show the matching passages instead
+            raise AllProvidersFailed("rag_answer", [{"reason": "time_band_mismatch"}])
         return {
             "answer": out.answer.strip(),
             "citations": [citation(by_id[c]) for c in cited],

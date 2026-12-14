@@ -9,6 +9,7 @@ from datetime import date
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.rag import guard
 from app.rag.embeddings import EmbeddingUnavailable, embed
 
 K_EACH = 8
@@ -78,10 +79,23 @@ async def retrieve(db: AsyncSession, question: str, embedder=embed) -> tuple[lis
         used_vectors = True
     except EmbeddingUnavailable:
         pass
-    ids = rrf(vec, fts)
-    if not ids:
+    candidates = rrf(vec, fts, top=2 * K_EACH)
+    if not candidates:
         return [], used_vectors
-    rows = {r.id: r for r in (await db.execute(text(SELECT), {"ids": ids})).all()}
+    rows = {r.id: r for r in (await db.execute(text(SELECT), {"ids": candidates})).all()}
+    ids = candidates[:TOP]
+    # A question that states a time before departure needs the rule for that band; if fusion ranked it below the
+    # top 5, promote the best-ranked candidate whose band contains the time (D-022).
+    hours = guard.question_hours(question)
+    if hours is not None and not any(
+        guard.band_matches(hours, rows[i].heading_path) for i in ids if i in rows
+    ):
+        match = next(
+            (i for i in candidates[TOP:] if i in rows and guard.band_matches(hours, rows[i].heading_path)),
+            None,
+        )
+        if match:
+            ids = [match, *ids[: TOP - 1]]
     return [
         Passage(
             r.id, r.heading_path, r.content, r.title, r.publisher, r.source_url, r.fetched_at, r.content_kind
