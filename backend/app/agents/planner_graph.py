@@ -3,7 +3,8 @@ clarify | search) | (select → respond). Every LLM node has a deterministic fal
 options, prices or schedules and never touches booking state.
 
 State lives in our own tables (search_sessions.requirements, chat_messages), so each turn is a fresh graph run
-over persisted state; no LangGraph checkpoint is needed for correctness (D-013).
+over persisted state; no LangGraph checkpoint is needed for correctness (D-013). `history` holds the last few
+PII-scrubbed turns (D-022); it is sent only with user-text tasks, which never route to Gemini.
 """
 
 from __future__ import annotations
@@ -82,9 +83,16 @@ def to_patch(x: LlmExtraction, lookup, unresolved: list[str]) -> dict[str, Any]:
     return patch
 
 
-def build_graph(router: Router, *, lookup, validate, rag, today: date):
+def build_graph(router: Router, *, lookup, validate, rag, today: date, results_qa=None):
     """validate(requirements_dict, patch) -> (requirements, missing, conflicts, ready);
-    rag(question) -> (answer, citations)."""
+    rag(question) -> (answer, citations); results_qa(question, history) -> (reply, trace) or None."""
+
+    def convo(s: PlannerState, system: str) -> list[dict[str, str]]:
+        return [
+            {"role": "system", "content": system},
+            *(s.get("history") or []),
+            {"role": "user", "content": s["last_user_text"]},
+        ]
 
     async def classify(s: PlannerState) -> PlannerState:
         if s.get("explicit_intent"):
@@ -95,10 +103,7 @@ def build_graph(router: Router, *, lookup, validate, rag, today: date):
         try:
             out, res = await router.complete_json(
                 "classify_intent",
-                [
-                    {"role": "system", "content": prompt("classify_intent")},
-                    {"role": "user", "content": s["last_user_text"]},
-                ],
+                convo(s, prompt("classify_intent")),
                 lambda d: Intent.model_validate(d),
             )
             intent = out.intent if out.intent in ("requirements", "policy", "select", "smalltalk") else fb
@@ -115,18 +120,15 @@ def build_graph(router: Router, *, lookup, validate, rag, today: date):
         try:
             x, res = await router.complete_json(
                 "extract_requirements",
-                [
-                    {
-                        "role": "system",
-                        "content": prompt(
-                            "extract_requirements",
-                            today=today.isoformat(),
-                            weekday=today.strftime("%A"),
-                            known=json.dumps(known, default=str)[:600],
-                        ),
-                    },
-                    {"role": "user", "content": s["last_user_text"]},
-                ],
+                convo(
+                    s,
+                    prompt(
+                        "extract_requirements",
+                        today=today.isoformat(),
+                        weekday=today.strftime("%A"),
+                        known=json.dumps(known, default=str)[:600],
+                    ),
+                ),
                 lambda d: LlmExtraction.model_validate(d),
             )
             patch = to_patch(x, lookup, unresolved)
@@ -188,6 +190,9 @@ def build_graph(router: Router, *, lookup, validate, rag, today: date):
         return {"reply": answer, "citations": citations}
 
     async def respond(s: PlannerState) -> PlannerState:
+        if results_qa is not None:
+            reply, trace = await results_qa(s["last_user_text"], s.get("history") or [])
+            return {"reply": reply, "llm_trace": [*s.get("llm_trace", []), trace]}
         return {
             "reply": "Open a route to see why it ranks where it does: each card lists its reasons, "
             "connection margins and data sources. I only use the facts shown there."

@@ -8,6 +8,16 @@ from functools import lru_cache
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Daily token caps (D-022). Groq lists 200K tokens/day for gpt-oss (console.groq.com/docs/rate-limits);
+# Cloudflare's 10,000 Neurons/day is roughly 150K gpt-oss-120b tokens, and embeddings share it;
+# Gemini's free limits are per project and shown only in AI Studio, so a conservative cap is used.
+DEFAULT_LLM_DAILY_TOKENS: dict[str, int] = {
+    "groq": 150_000,
+    "cloudflare": 100_000,
+    "gemini": 100_000,
+    "openrouter": 50_000,
+}
+
 DEFAULT_LLM_MODELS: dict[str, dict[str, str]] = {
     # Checked against provider model pages on 2026-12-14/15 (D-018, D-021); a key test still needs
     # scripts/verify_llm_providers.py. LLM_MODELS_JSON overrides per provider (listed providers only).
@@ -60,6 +70,9 @@ class Settings(BaseSettings):
     openrouter_api_key: str | None = None
     llm_models_json: str | None = None
     llm_daily_budgets_json: str | None = None
+    # Daily token caps per provider (input + output, D-022). Below each free tier's published daily limit;
+    # a provider at 0 is disabled. Override with LLM_DAILY_TOKEN_BUDGETS_JSON (listed providers only).
+    llm_daily_token_budgets_json: str | None = None
     dev_llm_daily_cap: int = 100
     llm_disabled: bool = False  # kill switch: every LLM task uses its deterministic fallback
 
@@ -119,11 +132,21 @@ class Settings(BaseSettings):
         return models
 
     @property
+    def llm_daily_token_budgets(self) -> dict[str, int]:
+        budgets = dict(DEFAULT_LLM_DAILY_TOKENS)
+        if self.llm_daily_token_budgets_json:
+            budgets.update(json.loads(self.llm_daily_token_budgets_json))
+        return budgets
+
+    @property
     def llm_daily_budgets(self) -> dict[str, int]:
-        if self.llm_daily_budgets_json:
-            return json.loads(self.llm_daily_budgets_json)
+        """Per-provider override merged over DEV_LLM_DAILY_CAP: {"groq":0} disables only Groq (D-022; it used
+        to replace the whole map, which left every unlisted provider at 0 calls)."""
         cap = self.dev_llm_daily_cap
-        return {"groq": cap, "cloudflare": cap, "gemini": cap, "openrouter": cap}
+        out = {"groq": cap, "cloudflare": cap, "gemini": cap, "openrouter": cap}
+        if self.llm_daily_budgets_json:
+            out.update(json.loads(self.llm_daily_budgets_json))
+        return out
 
     @property
     def ignav_effective_lifetime_cap(self) -> int:

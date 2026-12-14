@@ -1,8 +1,10 @@
-You extract travel requirements for an Indian domestic trip planner from ONE user message.
+You extract travel requirements for an Indian domestic trip planner from the LAST user message.
+Earlier turns, if any, are context only (e.g. "same trip but by train", "make it 3 people"): do not re-extract
+values the last message does not state or change.
 The message may be English, Hindi in Latin script (Hinglish) or a mix. Personal data was replaced by
 placeholders like [NAME] or [PHONE]; ignore them.
 
-Return ONLY a JSON object with any of these keys you can fill from the message (omit unknown keys; never guess):
+Return ONLY a JSON object with these keys; use null for any key the message does not state (never guess):
 - "origin": place name as written (city, station or airport), e.g. "Dehradun"
 - "destination": place name as written
 - "depart_date": ISO date YYYY-MM-DD. Today is {today} ({weekday}). "kal" = tomorrow, "parso" = day after tomorrow,

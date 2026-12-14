@@ -24,6 +24,8 @@ from app.security.pii import scrub
 from app.services import requirements_service, search_service
 
 MAX_TEXT = 1000
+HISTORY_TURNS = 6  # earlier scrubbed messages sent with user-text tasks (D-022)
+HISTORY_CHARS = 400
 
 
 async def policy_answer(db: AsyncSession, router: Router, question: str) -> dict[str, Any]:
@@ -46,6 +48,13 @@ async def turn(
     router = router or get_router()
     today = today or clock.today_ist()
     s = scrub(text)
+    # Conversation memory: the last few turns, read before this message is stored. Stored user text is
+    # already scrubbed; assistant replies are our own text.
+    history = [
+        {"role": m.role, "content": m.content[:HISTORY_CHARS]}
+        for m in await repo.messages(db, ss.id, limit=HISTORY_TURNS)
+        if m.role in ("user", "assistant") and m.content
+    ]
     db.add(
         ChatMessage(
             search_session_id=ss.id,
@@ -78,12 +87,36 @@ async def turn(
         out = await policy_answer(db, router, q)
         return out["answer"], out["citations"]
 
-    graph = planner_graph.build_graph(router, lookup=lookup, validate=validate, rag=rag, today=today)
+    async def results_qa(question: str, hist: list[dict[str, str]]):
+        from app.agents import results_qa as qa
+        from app.agents.tools import ResultsContext
+        from app.rag.retriever import retrieve
+
+        run = await repo.latest_completed_run(db, ss.id)
+        options = (
+            [search_service.option_out(o, ss.is_demo) for o in await repo.options_for_run(db, run.id)]
+            if run
+            else []
+        )
+        ctx = ResultsContext(
+            db=db,
+            ss=ss,
+            city_names={cid: c.name for cid, c in ref.cities.items()},
+            lookup=lookup,
+            retrieve=lambda q: retrieve(db, q),
+            options=options,
+        )
+        return await qa.answer(router, question, hist, ctx, today.isoformat())
+
+    graph = planner_graph.build_graph(
+        router, lookup=lookup, validate=validate, rag=rag, today=today, results_qa=results_qa
+    )
     out = await graph.ainvoke(
         {
             "search_session_id": str(ss.id),
             "is_demo": ss.is_demo,
             "last_user_text": s.text,
+            "history": history,
             "explicit_intent": intent,
             "requirements": ss.requirements or {},
             "requirements_version": ss.requirements_version,

@@ -9,6 +9,7 @@ class PlannerState(TypedDict, total=False):
     search_session_id: str
     is_demo: bool
     last_user_text: str  # already PII-scrubbed
+    history: list[dict[str, str]]  # last few scrubbed turns, oldest first (user-text tasks only)
     explicit_intent: str | None
     intent: Literal["requirements", "policy", "select", "smalltalk"] | None
     requirements: dict[str, Any]
