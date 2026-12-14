@@ -7,6 +7,7 @@ import uuid
 import pytest
 from sqlalchemy import text
 
+from app.api.routes.health import HEAD_REVISION
 from tests.conftest import requires_db
 
 pytestmark = requires_db
@@ -24,7 +25,7 @@ async def test_healthz_no_db(client):
 
 async def test_readyz_reports_migration(client):
     r = await client.get("/api/v1/readyz")
-    assert r.json()["migration"] == "0001"
+    assert r.json()["migration"] == HEAD_REVISION
 
 
 async def test_session_create_requires_idempotency_key(client):

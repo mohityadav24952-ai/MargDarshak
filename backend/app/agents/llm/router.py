@@ -1,8 +1,9 @@
 """Every LLM call goes through here (§3.6).
 
 Rules: (1) tasks whose input contains user-written text never route to Gemini's free tier;
-(2) per-provider daily budget checked in usage_counters before sending; (3) 429/5xx/timeout opens a 60 s
-circuit (in memory) and moves on; total budget 25 s per task; (4) prompts trimmed to the task's token budget;
+(2) per-provider daily budget checked in usage_counters before sending; (3) 429/5xx/timeout opens a circuit
+(in memory: 60 s, doubling per consecutive failure up to 15 min, at least Retry-After) and moves on; 401/403
+parks the provider for an hour; a daily budget of 0 disables a provider without a DB query; total budget 25 s per task; (4) prompts trimmed to the task's token budget;
 (5) OpenRouter only with data collection denied; (6) metadata-only logging (no prompt/response text);
 (7) identical requests cached 24 h in provider_cache. Raises AllProvidersFailed → callers use fallbacks.
 """
@@ -20,13 +21,23 @@ from typing import Any
 import structlog
 
 from app import clock
-from app.agents.llm.providers import ChatProvider, LLMError, LLMNotConfigured, LLMResponse, build_providers
+from app.agents.llm.providers import (
+    ChatProvider,
+    LLMAuthError,
+    LLMError,
+    LLMNotConfigured,
+    LLMRateLimited,
+    LLMResponse,
+    build_providers,
+)
 from app.config import get_settings
 
 log = structlog.get_logger()
 
 GEMINI = "gemini"
-CIRCUIT_S = 60
+CIRCUIT_S = 60  # first open; doubles per consecutive failure (exponential backoff)
+MAX_CIRCUIT_S = 900
+AUTH_CIRCUIT_S = 3600  # invalid/revoked key: park the provider, don't hammer it
 TASK_BUDGET_S = 25
 CACHE_TTL = timedelta(hours=24)
 CHARS_PER_TOKEN = 4
@@ -135,6 +146,8 @@ class Router:
         self.budgets = budgets if budgets is not None else get_settings().llm_daily_budgets
         self.disabled = get_settings().llm_disabled if disabled is None else disabled
         self.open_until: dict[str, float] = {}
+        self.failures: dict[str, int] = {}
+        self.auth_failed: set[str] = set()
 
     def available(self) -> bool:
         return not self.disabled and any(p.configured() for p in self.providers.values())
@@ -142,8 +155,44 @@ class Router:
     def _circuit_open(self, name: str) -> bool:
         return self.open_until.get(name, 0) > time.monotonic()
 
-    def _trip(self, name: str) -> None:
-        self.open_until[name] = time.monotonic() + CIRCUIT_S
+    def _trip(self, name: str, err: Exception | None = None) -> float:
+        """Open the provider's circuit; returns the seconds it stays open."""
+        if isinstance(err, LLMAuthError):
+            if name not in self.auth_failed:
+                log.warning("llm_auth_failed", provider=name)  # never the key itself
+            self.auth_failed.add(name)
+            delay = float(AUTH_CIRCUIT_S)
+        else:
+            n = self.failures.get(name, 0) + 1
+            self.failures[name] = n
+            delay = float(min(CIRCUIT_S * 2 ** (n - 1), MAX_CIRCUIT_S))
+            if isinstance(err, LLMRateLimited) and err.retry_after:
+                delay = max(delay, min(err.retry_after, MAX_CIRCUIT_S))
+        self.open_until[name] = time.monotonic() + delay
+        return delay
+
+    def _disabled_by_budget(self, name: str) -> bool:
+        limit = self.budgets.get(name)
+        return limit is not None and int(limit) <= 0
+
+    def health(self) -> dict[str, str]:
+        """Per-provider state for /healthz: no keys, no prompts."""
+        out = {}
+        for name, p in self.providers.items():
+            if self.disabled or self._disabled_by_budget(name):
+                out[name] = "disabled"
+            elif not p.configured():
+                out[name] = "no_key"
+            elif self._circuit_open(name):
+                left = int(self.open_until[name] - time.monotonic())
+                out[name] = (
+                    f"auth_failed (retry in {left}s)"
+                    if name in self.auth_failed
+                    else f"backing_off ({left}s)"
+                )
+            else:
+                out[name] = "ready"
+        return out
 
     async def _within_budget(self, name: str) -> bool:
         if self.budget is None:
@@ -178,6 +227,9 @@ class Router:
             if p is None or not p.configured():
                 attempts.append({"provider": name, "reason": "not_configured"})
                 continue
+            if self._disabled_by_budget(name):
+                attempts.append({"provider": name, "reason": "disabled"})
+                continue
             if self._circuit_open(name):
                 attempts.append({"provider": name, "reason": "circuit_open"})
                 continue
@@ -201,10 +253,12 @@ class Router:
                 )
             except (TimeoutError, LLMError) as e:
                 if not isinstance(e, LLMNotConfigured):
-                    self._trip(name)
+                    self._trip(name, e)
                 attempts.append({"provider": name, "reason": type(e).__name__})
                 log.info("llm_call_failed", task=task_name, provider=name, error=type(e).__name__)
                 continue
+            self.failures.pop(name, None)
+            self.auth_failed.discard(name)
             fallback = bool(attempts) or i > 0
             log.info(
                 "llm_call",
@@ -266,6 +320,11 @@ def parse_json(text: str) -> Any:
 
 
 _router: Router | None = None
+
+
+def router_health() -> dict[str, str] | None:
+    """States from the live router, or None if no LLM call has built one yet (cheap: no DB, no network)."""
+    return _router.health() if _router is not None else None
 
 
 def get_router() -> Router:
