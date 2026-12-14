@@ -7,12 +7,13 @@ Usage: uv run python scripts/verify_llm_providers.py
 
 from __future__ import annotations
 
-import asyncio
 import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.db import run_async  # noqa: E402
 
 PROMPT = [{"role": "user", "content": 'Reply with JSON only: {"ok": true}'}]
 
@@ -53,4 +54,4 @@ async def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(asyncio.run(main()))
+    raise SystemExit(run_async(main()))

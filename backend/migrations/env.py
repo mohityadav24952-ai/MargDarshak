@@ -1,12 +1,11 @@
 """Async Alembic env. include_object ignores LangGraph checkpoint tables (§7.5)."""
 
-import asyncio
 import os
 
 from alembic import context
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app.db import to_async_url
+from app.db import run_async, to_async_url
 from app.db_models import Base
 
 config = context.config
@@ -52,4 +51,4 @@ async def run_online() -> None:
 if context.is_offline_mode():
     run_offline()
 else:
-    asyncio.run(run_online())
+    run_async(run_online())

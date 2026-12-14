@@ -9,7 +9,6 @@ Usage: uv run python scripts/ingest_policies.py [--dry-run] [--embed-missing]
 from __future__ import annotations
 
 import argparse
-import asyncio
 import sys
 import uuid
 from datetime import date
@@ -18,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from app.db import run_async  # noqa: E402
 from app.rag import chunking  # noqa: E402
 
 POLICY_DIR = ROOT / "data" / "policies"
@@ -115,4 +115,4 @@ if __name__ == "__main__":
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--embed-missing", action="store_true")
     a = ap.parse_args()
-    asyncio.run(main(a.dry_run, a.embed_missing))
+    run_async(main(a.dry_run, a.embed_missing))

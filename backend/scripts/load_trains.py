@@ -8,7 +8,6 @@ Usage: uv run python scripts/load_trains.py [--dry-run]
 
 from __future__ import annotations
 
-import asyncio
 import json
 import sys
 from collections import defaultdict
@@ -17,6 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+
+from app.db import run_async  # noqa: E402
+
 RAW = ROOT / "data" / "raw"
 DATASET_VERSION = "datameet-railways@2016-08-08"
 TIMETABLE_YEAR = 2016
@@ -152,8 +154,8 @@ async def known_station_codes() -> set[str]:
 
 if __name__ == "__main__":
     dry = "--dry-run" in sys.argv
-    known = None if dry else asyncio.run(known_station_codes())
+    known = None if dry else run_async(known_station_codes())
     t, s, stats = build(known)
     print(stats, "stops:", len(s))
     if not dry:
-        asyncio.run(write(t, s))
+        run_async(write(t, s))

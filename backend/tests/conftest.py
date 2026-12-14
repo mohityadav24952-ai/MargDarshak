@@ -1,12 +1,14 @@
 """Test fixtures: clock, DB schema per run on the Supabase test project (D-001), API client.
 
 DB-backed tests are skipped unless TEST_DATABASE_URL is set. Each run creates schema t_<hex>, applies
-migrations/sql/0001_initial.sql there and drops it at the end, so local and CI runs never collide.
+migrations/sql/*.sql there and drops it at the end, so local and CI runs never collide.
 """
 
 from __future__ import annotations
 
+import asyncio
 import os
+import sys
 import uuid
 from pathlib import Path
 
@@ -16,7 +18,10 @@ import pytest_asyncio
 from app import clock
 
 ROOT = Path(__file__).resolve().parents[1]
-DDL = (ROOT / "migrations" / "sql" / "0001_initial.sql").read_text(encoding="utf-8")
+# Every raw-SQL migration in order (0001_initial.sql, 0002_heritage_sites.sql, ...); the schema is stamped
+# with the newest revision so /readyz sees the head it expects.
+MIGRATIONS = sorted((ROOT / "migrations" / "sql").glob("[0-9][0-9][0-9][0-9]_*.sql"))
+HEAD = MIGRATIONS[-1].name[:4]
 
 
 def _test_db_url() -> str | None:
@@ -26,7 +31,7 @@ def _test_db_url() -> str | None:
     try:
         from app.config import get_settings
 
-        return get_settings().test_database_url
+        return get_settings().test_database_url or None
     except Exception:  # noqa: BLE001
         return None
 
@@ -34,6 +39,13 @@ def _test_db_url() -> str | None:
 requires_db = pytest.mark.skipif(
     _test_db_url() is None, reason="TEST_DATABASE_URL not set (Supabase test project)"
 )
+
+
+if sys.platform == "win32":
+    # psycopg async cannot use Windows' default ProactorEventLoop (D-020). Defined on Windows only, so
+    # Linux/CI keep pytest-asyncio's default loop.
+    def pytest_asyncio_loop_factories(config, item):
+        return {"selector": asyncio.SelectorEventLoop}
 
 
 @pytest.fixture(autouse=True)
@@ -67,11 +79,14 @@ async def db_engine():
         await conn.exec_driver_sql("CREATE EXTENSION IF NOT EXISTS vector")
         await conn.exec_driver_sql(f"CREATE SCHEMA {schema}")
         await conn.exec_driver_sql(f"SET search_path TO {schema}, public, extensions")
-        await conn.exec_driver_sql(DDL)
+        # Driver connection, no parameters: psycopg leaves %I in format() alone (D-020).
+        raw = (await conn.get_raw_connection()).driver_connection
+        for sql in MIGRATIONS:
+            await raw.execute(sql.read_text(encoding="utf-8"))
         await conn.exec_driver_sql(
             f"CREATE TABLE {schema}.alembic_version (version_num varchar(32) PRIMARY KEY)"
         )
-        await conn.exec_driver_sql(f"INSERT INTO {schema}.alembic_version VALUES ('0001')")
+        await conn.exec_driver_sql(f"INSERT INTO {schema}.alembic_version VALUES ('{HEAD}')")
     engine = make_engine(url, connect_args={"options": f"-csearch_path={schema},public,extensions"})
     set_engine(engine)
     yield engine

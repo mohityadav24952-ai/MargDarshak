@@ -7,7 +7,6 @@ Usage: uv run python scripts/warm_flight_cache.py [--dry-run]
 
 from __future__ import annotations
 
-import asyncio
 import sys
 from datetime import timedelta
 from pathlib import Path
@@ -16,6 +15,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+
+from app.db import run_async  # noqa: E402
+
 OFFSETS = (7, 14, 21)
 
 
@@ -81,4 +83,4 @@ async def main(dry_run: bool = False) -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main("--dry-run" in sys.argv))
+    run_async(main("--dry-run" in sys.argv))

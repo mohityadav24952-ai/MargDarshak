@@ -6,7 +6,6 @@ Never invents coordinates for stations/airports: they come from the datasets; mi
 
 from __future__ import annotations
 
-import asyncio
 import csv
 import json
 import math
@@ -15,6 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+
+from app.db import run_async  # noqa: E402
+
 RAW = ROOT / "data" / "raw"
 SEEDS = ROOT / "data" / "seeds"
 STATION_CITY_RADIUS_KM = 25
@@ -218,4 +220,4 @@ if __name__ == "__main__":
     print("missing seeded station codes (not in Datameet):", report["missing_stations"])
     print("missing seeded airport codes (not in OurAirports scheduled):", report["missing_airports"])
     if "--dry-run" not in sys.argv:
-        asyncio.run(write(rows))
+        run_async(write(rows))
