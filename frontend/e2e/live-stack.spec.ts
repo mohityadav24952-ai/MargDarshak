@@ -12,7 +12,7 @@ test("demo search shows labelled options, live search shows no simulated data", 
   await page.getByRole("option", { name: /dehradun/i }).first().click();
   await page.getByLabel(/^to/i).first().fill("Bengaluru");
   await page.getByRole("option", { name: /bengaluru/i }).first().click();
-  await page.getByRole("button", { name: /search/i }).click();
+  await page.getByRole("button", { name: /plan journey/i }).click();
   await expect(page.getByRole("article").first()).toBeVisible({ timeout: 60_000 });
   expect(await page.getByRole("article").count()).toBeGreaterThanOrEqual(3);
   await expect(page.locator('[data-provenance="SIMULATED"]').first()).toContainText(/simulat/i);
