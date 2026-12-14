@@ -164,3 +164,19 @@ def test_openrouter_key_without_model_warns_and_is_not_ready():
     assert WARN not in levels(r2, "OPENROUTER_API_KEY")
     assert "openrouter" in r2.readiness["AI chat/explanations"]
     assert ERROR not in levels(r2, "LLM_MODELS_JSON")
+
+
+def test_new_gemini_key_format_and_token_budget_checks():
+    new_key = "AQ." + "Ab8RN6" * 8  # newer AI Studio format (dots, no AIza prefix)
+    r = run_checks({"DATABASE_URL": POOLER, "GEMINI_API_KEY": new_key}, {})
+    assert WARN not in levels(r, "GEMINI_API_KEY")
+    assert WARN in levels(
+        run_checks({"DATABASE_URL": POOLER, "GEMINI_API_KEY": "short key"}, {}), "GEMINI_API_KEY"
+    )
+    t = run_checks(
+        {"DATABASE_URL": POOLER, "LLM_DAILY_TOKEN_BUDGETS_JSON": '{"groq": 999999, "cf": 1, "gemini": -1}'},
+        {},
+    )
+    found = [f.message for f in t.findings if f.var == "LLM_DAILY_TOKEN_BUDGETS_JSON"]
+    assert any("above the default cap" in m for m in found) and any("unknown provider" in m for m in found)
+    assert ERROR in levels(t, "LLM_DAILY_TOKEN_BUDGETS_JSON")

@@ -45,6 +45,41 @@ class _Exceeded(Exception):
 
 
 class DbQuota:
+    async def usage(self, scope: str, key: str, window_start: datetime) -> int:
+        from sqlalchemy import select
+
+        from app.db import session_scope
+        from app.db_models import UsageCounter
+
+        async with session_scope() as db:
+            v = (
+                await db.execute(
+                    select(UsageCounter.count).where(
+                        UsageCounter.scope == scope,
+                        UsageCounter.key == key,
+                        UsageCounter.window_start == window_start,
+                    )
+                )
+            ).scalar_one_or_none()
+        return int(v or 0)
+
+    async def add(self, scope: str, key: str, window_start: datetime, amount: int) -> None:
+        """Adds `amount` (e.g. tokens used) to the window's counter, creating it if needed."""
+        from app.db import session_scope
+        from app.db_models import UsageCounter
+
+        if amount <= 0:
+            return
+        async with session_scope() as db:
+            await db.execute(
+                insert(UsageCounter)
+                .values(scope=scope, key=key, window_start=window_start, count=amount)
+                .on_conflict_do_update(
+                    index_elements=["scope", "key", "window_start"],
+                    set_={"count": UsageCounter.count + amount},
+                )
+            )
+
     async def try_consume(self, scope, key, limits) -> bool:
         from app.db import session_scope
         from app.db_models import UsageCounter

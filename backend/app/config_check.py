@@ -13,7 +13,7 @@ import re
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
-from app.config import DEFAULT_LLM_MODELS
+from app.config import DEFAULT_LLM_DAILY_TOKENS, DEFAULT_LLM_MODELS
 
 ERROR, WARN, OK, INFO = "ERROR", "WARN", "OK", "INFO"
 TARGETS = ("local", "production")
@@ -30,7 +30,12 @@ KEY_HINTS = {
         re.compile(r"^sk-or-[A-Za-z0-9-]{20,}$"),
         "OpenRouter keys normally start with sk-or-",
     ),
-    "GEMINI_API_KEY": (re.compile(r"^AIza[0-9A-Za-z_-]{30,}$"), "AI Studio keys normally start with AIza"),
+    # Classic keys start with AIza; newer AI Studio keys use another format with dots (D-022), so only the
+    # character set and length are checked.
+    "GEMINI_API_KEY": (
+        re.compile(r"^(AIza[0-9A-Za-z_-]{30,}|[0-9A-Za-z._-]{39,})$"),
+        "AI Studio keys are 39+ characters of letters, digits, '.', '_' or '-'",
+    ),
     "CLOUDFLARE_ACCOUNT_ID": (re.compile(r"^[0-9a-f]{32}$"), "the Account ID is 32 hex characters"),
 }
 SECRET_NAME = re.compile(r"(SECRET|SERVICE_ROLE|API_KEY|TOKEN|PASSWORD|PEPPER|SALT|DATABASE_URL)", re.I)
@@ -265,6 +270,22 @@ def check_backend(env: dict[str, str | None], target: str, report: Report) -> No
     # LLM providers
     if _v(env, "LLM_DISABLED").lower() in ("1", "true", "yes"):
         add(INFO, "LLM_DISABLED", "true: every AI feature uses its deterministic fallback")
+    tokens = _json(env, "LLM_DAILY_TOKEN_BUDGETS_JSON", report, dict)
+    if isinstance(tokens, dict):
+        for k, val in tokens.items():
+            if k not in LLM_PROVIDERS:
+                add(WARN, "LLM_DAILY_TOKEN_BUDGETS_JSON", f"unknown provider '{k}'")
+            elif not isinstance(val, int) or val < 0:
+                add(
+                    ERROR, "LLM_DAILY_TOKEN_BUDGETS_JSON", f"'{k}' must be a whole number ≥ 0 (0 disables it)"
+                )
+            elif val > DEFAULT_LLM_DAILY_TOKENS.get(k, 0):
+                add(
+                    WARN,
+                    "LLM_DAILY_TOKEN_BUDGETS_JSON",
+                    f"'{k}' is above the default cap ({DEFAULT_LLM_DAILY_TOKENS[k]:,}); check the provider's "
+                    "free daily limit before raising it",
+                )
     budgets = _json(env, "LLM_DAILY_BUDGETS_JSON", report, dict)
     if isinstance(budgets, dict):
         for k, val in budgets.items():

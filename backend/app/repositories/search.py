@@ -32,6 +32,17 @@ async def latest_run(db: AsyncSession, ss_id: uuid.UUID) -> SearchRun | None:
     ).scalar_one_or_none()
 
 
+async def latest_completed_run(db: AsyncSession, ss_id: uuid.UUID) -> SearchRun | None:
+    return (
+        await db.execute(
+            select(SearchRun)
+            .where(SearchRun.search_session_id == ss_id, SearchRun.status == "completed")
+            .order_by(SearchRun.started_at.desc().nulls_last())
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+
+
 async def messages(db: AsyncSession, ss_id: uuid.UUID, limit: int = 50) -> list[ChatMessage]:
     rows = (
         await db.execute(

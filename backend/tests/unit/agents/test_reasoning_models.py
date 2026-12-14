@@ -89,7 +89,10 @@ async def test_groq_gpt_oss_gets_low_effort_and_headroom(monkeypatch):
     assert body["model"] == "openai/gpt-oss-20b"  # classify uses the small model
     assert body["reasoning_effort"] == "low" and body["include_reasoning"] is False
     assert body["max_tokens"] == TASKS["classify_intent"].max_output_tokens + REASONING_HEADROOM_TOKENS
-    assert body["response_format"] == {"type": "json_object"}
+    # Groq gpt-oss gets the task's strict schema (constrained decoding, D-022)
+    rf = body["response_format"]
+    assert rf["type"] == "json_schema" and rf["json_schema"]["strict"] is True
+    assert rf["json_schema"]["name"] == "classify_intent"
     assert "reasoning_format" not in body  # not supported for gpt-oss, and exclusive with include_reasoning
     assert out == {"intent": "requirements"} and res.provider == "groq"
 
