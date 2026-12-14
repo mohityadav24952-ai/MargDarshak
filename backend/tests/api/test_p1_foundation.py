@@ -95,7 +95,7 @@ async def test_rls_enabled_on_all_tables(db):
             )
         )
     ).all()
-    assert len(rows) == 30
+    assert len(rows) == 31  # 30 from 0001 + heritage_sites (0002)
     assert all(r[1] for r in rows), [r[0] for r in rows if not r[1]]
 
 
