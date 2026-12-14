@@ -15,11 +15,20 @@ depends_on = None
 SQL = Path(__file__).resolve().parents[1] / "sql" / "0001_initial.sql"
 
 
+def _exec_script(sql: str) -> None:
+    # Raw DB-API cursor, no parameters: psycopg then sends the text unchanged. exec_driver_sql passes an
+    # empty parameter set, which makes psycopg parse %I inside format() as a placeholder (D-020).
+    cur = op.get_bind().connection.cursor()
+    try:
+        cur.execute(sql)
+    finally:
+        cur.close()
+
+
 def upgrade() -> None:
     op.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm")
     op.execute("CREATE EXTENSION IF NOT EXISTS vector")
-    # exec_driver_sql: no bind-param parsing of %I / colons inside the DDL
-    op.get_bind().exec_driver_sql(SQL.read_text(encoding="utf-8"))
+    _exec_script(SQL.read_text(encoding="utf-8"))
 
 
 def downgrade() -> None:

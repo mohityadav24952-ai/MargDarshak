@@ -5,11 +5,12 @@ Usage: uv run python scripts/purge_old_data.py
 
 from __future__ import annotations
 
-import asyncio
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.db import run_async  # noqa: E402
 
 
 async def main() -> None:
@@ -23,4 +24,4 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    run_async(main())

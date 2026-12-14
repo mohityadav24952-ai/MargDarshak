@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+import asyncio
+import sys
+from collections.abc import AsyncIterator, Coroutine
 from contextlib import asynccontextmanager
+from typing import Any, TypeVar
 
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 
@@ -12,6 +15,17 @@ from app.errors import NotReady
 
 _engine: AsyncEngine | None = None
 _factory: async_sessionmaker[AsyncSession] | None = None
+
+
+T = TypeVar("T")
+
+
+def run_async[T](coro: Coroutine[Any, Any, T]) -> T:
+    """asyncio.run for scripts and Alembic. psycopg's async mode cannot use Windows' default
+    ProactorEventLoop, so on Windows a SelectorEventLoop is used (D-020)."""
+    if sys.platform == "win32":
+        return asyncio.run(coro, loop_factory=asyncio.SelectorEventLoop)
+    return asyncio.run(coro)
 
 
 def to_async_url(url: str) -> str:

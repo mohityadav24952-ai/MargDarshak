@@ -135,3 +135,61 @@ Until verified, model IDs come from `LLM_MODELS_JSON` defaults in config and are
 - **Saffron never carries text** (contrast ≈2.4:1); it marks Recommended via border and a bar next to the text label.
 - **Rahii is drawn in code** (`Rahii.tsx`, ~4 KB): pose table maps the 12 states onto the 4 core poses with brow/eye/cap variants, exactly as §9 allows until extra poses are drawn. Rahii is aria-hidden; each screen's existing aria-live text announces state.
 - **JourneyStrip is aria-hidden**: the same times/durations are in the card's text, so screen readers don't get a second, lossy version.
+
+## D-015 — Heritage visual library: `heritage_sites` table (2026-12-14)
+- **Schema change beyond the blueprint, requested by the user** (prompts/UI/ui1.txt Part B, plus the 2026-12-14 instruction to import the top 1,500–2,000 monuments into the database). One new reference table, `heritage_sites` (migration 0002). It has RLS enabled with no policies and API roles revoked, as rule 12 requires. It holds no user data.
+- **One table with an `images` JSONB array** rather than a separate `heritage_images` table. The background engine always reads a site together with its 1–4 photos, and the photos are never queried on their own. Alternative (a normalized images table) was rejected as an extra join with no consumer.
+- **Prominence = Wikidata sitelinks + 100 for UNESCO + 3 if a photo exists.** The ASI list has no popularity signal, so the ranking comes from an objective public one rather than a hand-picked list. The top 2,000 matched sites are kept.
+- **Display name = Wikidata label**; the ASI wording is kept in `asi_name`. Category is derived from name keywords (deterministic).
+- **`city_id`** = nearest seeded city within 60 km, an FK to `locations`. The loader drops links to cities not yet loaded.
+- **Images are URL + attribution records only**; no binaries are stored in Git or the DB. An image is dropped (never guessed) when its author or a free licence is missing.
+- **Build-only dependency:** pyarrow is used through `uv run --with pyarrow`, so the app's dependency set is unchanged.
+- Alternatives considered: the dataful.in ASI list (needs interactive download; the HF dataset covers the same ASI data with coordinates); Survey of India rows (no names, so not usable as monuments).
+
+## D-016 — Companions, editorial planner UI, route map (2026-12-14)
+- **Three companions, one per screen.** The user's directive adds Panda and Meowchu (Explorer Cat) beside Rahii. CLAUDE.md's "one `<Rahii state>` per screen" becomes **one `<Companion state>` per screen**: the user's chosen character, persisted in the store and driven by the same `useRahiiState` states. `components/rahii/Rahii.tsx` was replaced by `components/companion/*`.
+- **3D: "3D-ready, models later"** (user's answer). SVG + Motion stays the working art (CLAUDE.md rule). A lazy three.js/GLTFLoader path (`Companion3D.tsx`, `three` dependency) loads only when `public/mascots/manifest.json` names a GLB. No matching licensed models exist (original characters), so none was downloaded; see `docs/MASCOT_ASSETS.md`. Rejected: mixing unrelated free models (inconsistent style and licences).
+- **Animations that don't exist are not faked:** walking, jumping and flying have no dedicated cycles; `fly` → celebrating, `sleep` → resting (documented, tested).
+- **Planner bar** (From ⇄ To, date, travellers, Plan journey; budget, comfort, more options) replaces the stacked form, with the same request body and validation. The chosen route is the page heading in uppercase ("DEHRADUN → BENGALURU") on home and plan.
+- **Agent activity** shows the search run's real per-mode progress (segments, counts, provenance); connection, budget and ranking steps complete only when the run completes. No simulated progress.
+- **Route map** is an offline SVG of India from Natural Earth 10m admin-0 (India point of view, public domain), simplified with a stdlib shapefile reader. Stops come from `/locations/{id}`. Lines show stop order (flights curved), not tracks, and the caption says so. Rejected: tile providers (new external service, keys and quota) and MapLibre (bundle weight).
+- **Combobox fix:** the picked place stays in the collection; otherwise React Aria cleared the field on blur (found by the new E2E).
+- **CSP:** `img-src` adds `https://thumb.wikimedia.org`, the host the Commons API now returns for thumbnails.
+- **`/readyz` head** moved to `0002`; a unit test ties `HEAD_REVISION` to the newest migration, and the test DB fixture applies every SQL migration.
+
+## D-017 — Content library and selection (2026-12-14)
+- The 350 original lines (`resources/quotes.txt`) become static JSON in `resources/content/`, imported by the frontend through the `@content` path alias (`experimental.externalDir`). There is no backend API and no DB table (per the brief: static content).
+- Metadata (category, mood, contexts, themes, animation, priority) is assigned by explicit per-section and per-line maps in `resources/build_content.py`, not at random.
+- Selection is a pure function: real-state contexts only; outcome contexts never borrow lines; recency window 12; session seed. **No timer rotation** (user: "restraint hi sabse bada design feature hai"). Details: `docs/CONTENT.md`.
+
+## D-018 — LLM provider defaults and reliability; config check (2026-12-14)
+- **Model defaults** checked against official model pages: Gemini `gemini-2.0-flash` is listed "Shut down", so the default is now `gemini-3.6-flash` (listed free). Groq's default is now `openai/gpt-oss-120b`, small `openai/gpt-oss-20b`: production models that appear in Groq's published limits table, where the Llama models do not. Cloudflare and OpenRouter are unchanged. All four remain overridable with `LLM_MODELS_JSON`. A live key test is still the user's step (`verify_llm_providers.py`).
+- **Router:** 401/403 is now `LLMAuthError` (provider parked for 1 h, one warning, no key logged); circuit backoff doubles from 60 s to 15 min and honours `Retry-After`; success resets it; a daily budget of 0 disables a provider (reusing `LLM_DAILY_BUDGETS_JSON`, no new variable); `/healthz` reports live states. Same providers, chains and privacy rules.
+- **No new providers.** Alibaba Qwen (90-day Singapore trial, then billed), SambaNova (20 requests/day, preview-only models) and xAI (prepaid credits) don't meet "free tiers only"; Qwen is reachable through Groq (preview). See `docs/LLM_PROVIDER_STRATEGY.md`.
+- **`scripts/check_config.py`** (+ `pnpm check:config`): offline validation of backend/.env, frontend/.env.local and git-ignore status. It never prints values, never touches the network, and has tests (`tests/unit/test_config_check.py`). It flags the service-role key in the frontend, unencoded passwords, the transaction pooler, IPv6-only direct hosts, and malformed CORS/JSON settings.
+- `SUPABASE_SERVICE_ROLE_KEY` and `DUFFEL_TEST_TOKEN` are documented as unused; they are kept in Settings for compatibility.
+- **Heritage photos:** Wikidata's curated image (P18) now leads each site's photos and gets a 1.25× weight, after a review showed large category photos (e.g. the Taj Mahal fountain) outranking the iconic view.
+
+## D-019 (2026-12-14): Real 3D companion pipeline; setup guides with exact lines and CMD
+
+- **Request:** replace the SVG mascots with genuine rigged 3D characters, and evaluate Blender + MCP for Blender, Mixamo, Rive and three.js/R3F.
+- **Renderer:** keep plain three.js in `Companion3D.tsx`; **no React Three Fiber** (it would duplicate the renderer for one small canvas). Added clip crossfades, one-shot clips that return to the state loop, morph-target blink, Meshopt decoding, a pixel-ratio cap of 1.5 and GPU disposal. The 3D threshold dropped from 120 px to 72 px so the companion next to the planner and page headers can be 3D; the 40 px chat avatar stays SVG, so there is at most one WebGL canvas per screen.
+- **CSP:** `script-src` gains `'wasm-unsafe-eval'` (WebAssembly compile only, needed by the Meshopt decoder); JS eval stays blocked. Found by the new browser test.
+- **Tests:** `e2e/companion3d.spec.ts` (Chromium) uses the CC0 three.js RobotExpressive model as a fixture only; `pnpm mascot:check` + `tests/mascot-glb.test.mjs` validate GLBs (size, triangles, rig, blink, compression, clip coverage).
+- **Blender + MCP for Blender:** reviewed the source of `mcp-for-blender` 2.6.1 (community project; GPL-3.0; unauthenticated localhost socket; arbitrary Python tool; telemetry on by default, opt-out `DISABLE_TELEMETRY`). **Not installed or registered:** this laptop has 5.9 GB RAM, below Blender's 8 GB minimum, and an MCP server without Blender would only add a background process. Exact pinned commands (telemetry off, safe mode on, project scope) are in `docs/MASCOT_TOOLCHAIN_SETUP.md`.
+- **Mixamo:** free with an Adobe ID, royalty-free for commercial use, but **humanoid bipeds only**: usable for the Panda and the Meowchu body, not for Rahii's wings or the cat's tail (hand-rigged in Blender).
+- **Rive:** not adopted. It duplicates the state machine plus clip mixer, free exports show a splash screen, and it would add a second runtime and canvas.
+- **Models:** none exist or were downloaded. Alternatives: commission one artist (recommended), Blender on a ≥ 8 GB machine, or AI generators (not recommended: licences and consistency). The SVG companions stay as the declared fallback.
+- **Not run:** `@gltf-transform/cli` (fetched at run time; documented for the user to run). Meshopt decompression of a real compressed file is not yet browser-tested.
+- **Setup docs:** `SETUP_API_KEYS.md`, `SETUP_SUPABASE.md`, `SUPABASE_SETUP_CHECKLIST.md` and `USER_ACTION_CHECKLIST.md` now give exact `.env` line numbers, Windows CMD commands and a per-goal table (first launch, DB, Live AI, Live flights, integration tests, production). Fixed: the Ignav check uses `/api/v1/readyz`, not `/healthz`. Migrations and loaders are left for the user to run or approve.
+
+## D-020 (2026-12-14): Windows event loop for psycopg async in scripts and Alembic
+
+- **Found:** on first contact with Supabase, `alembic current` failed on Windows: psycopg's async mode cannot use the default `ProactorEventLoop`.
+- **Decision:** `app.db.run_async(coro)` wraps `asyncio.run` and passes `loop_factory=asyncio.SelectorEventLoop` on Windows only. `migrations/env.py` and every `scripts/*.py` entry point use it. Linux (Render, CI) behaviour is unchanged.
+- **Alternatives:** a global `WindowsSelectorEventLoopPolicy` (deprecated in Python 3.14); switching to asyncpg (a driver change across the app).
+- **Also:** `check_config` flagged an unencoded reserved character in the DB password; the password in the local `.env` was percent-encoded (backup in %TEMP%\margdarshak.env.bak) without printing any value.
+- **Migrations:** `exec_driver_sql` passes an empty parameter set, so psycopg parsed `%I` inside `format()` in 0001 as a placeholder and the first `alembic upgrade` failed (rolled back; nothing applied). 0001/0002 now run their SQL through the raw DB-API cursor with no parameters; `tests/conftest.py` does the same with the driver connection.
+- **Tests on Windows:** `tests/conftest.py` defines `pytest_asyncio_loop_factories` (Selector loop) on Windows only; the `event_loop_policy` override is deprecated in pytest-asyncio 1.5. A blank `TEST_DATABASE_URL=` now counts as unset (it used to un-skip the DB tests and fail on an empty URL).
+- **Local server on Windows:** run `uvicorn app.main:app --reload` (the documented command; the reload subprocess uses the Selector loop). Without `--reload`, add `--loop asyncio:SelectorEventLoop`. Render (Linux) is unaffected.
+- **First load into Supabase (2026-12-14):** locations 8,939 (63 cities, 8,697 stations, 116 airports); heritage_sites 2,000 (1,476 with photos); trains 5,197 / train_stops 125,161 (1,612 stops dropped: station not in locations; 11 trains without schedule); transfer_times 992; 4 demo scenarios; policy chunks 17, stored without vectors (Cloudflare not configured; full-text only until `ingest_policies.py --embed-missing`). Seeded codes not found in the sources: stations PRYJ, VGLJ; airport SLV.

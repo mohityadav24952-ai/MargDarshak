@@ -16,6 +16,8 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from app.db import run_async  # noqa: E402
+
 OVERPASS = "https://overpass-api.de/api/interpreter"
 DEMO_CITIES = [
     "city:bengaluru",
@@ -106,4 +108,4 @@ async def main(cities: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main(sys.argv[1:] or DEMO_CITIES))
+    run_async(main(sys.argv[1:] or DEMO_CITIES))

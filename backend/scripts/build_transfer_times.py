@@ -7,7 +7,6 @@ Usage: uv run python scripts/build_transfer_times.py
 
 from __future__ import annotations
 
-import asyncio
 import sys
 from itertools import permutations
 from pathlib import Path
@@ -15,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from app.db import run_async  # noqa: E402
 from app.route_engine.geo import haversine_km, intra_city_transfer_min  # noqa: E402
 
 
@@ -78,4 +78,4 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    run_async(main())
