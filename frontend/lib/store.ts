@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 type AuthKind = "token" | "supabase";
+export type CompanionId = "rahii" | "panda" | "meowchu";
 
 interface AppState {
   sessionToken: string | null;
@@ -10,6 +11,17 @@ interface AppState {
   demoMode: boolean;
   lastSearchId: string | null;
   backendAwake: boolean;
+  /** Chosen travel companion (persisted). */
+  companion: CompanionId;
+  /** Commons file titles of recently shown backdrops, newest first (no immediate repetition). */
+  backdropSeen: string[];
+  /** Heritage site ids recently shown (monument-level cooldown), newest first. */
+  backdropSitesSeen: string[];
+  /** Destination the user is currently planning towards (drives the backdrop). */
+  destination: { id: string; name: string } | null;
+  setCompanion: (c: CompanionId) => void;
+  markBackdropSeen: (fileTitle: string, siteId: string) => void;
+  setDestination: (d: { id: string; name: string } | null) => void;
   setSession: (token: string | null, kind: AuthKind, demoMode: boolean) => void;
   clearSession: () => void;
   setDemoMode: (v: boolean) => void;
@@ -38,6 +50,17 @@ export const useAppStore = create<AppState>()(
       demoMode: true,
       lastSearchId: null,
       backendAwake: false,
+      companion: "rahii",
+      backdropSeen: [],
+      backdropSitesSeen: [],
+      destination: null,
+      setCompanion: (companion) => set({ companion }),
+      markBackdropSeen: (t, site) =>
+        set((s) => ({
+          backdropSeen: [t, ...s.backdropSeen.filter((x) => x !== t)].slice(0, 20),
+          backdropSitesSeen: [site, ...s.backdropSitesSeen.filter((x) => x !== site)].slice(0, 20),
+        })),
+      setDestination: (destination) => set({ destination }),
       setSession: (token, kind, demoMode) => set({ sessionToken: token, authKind: kind, demoMode }),
       clearSession: () => set({ sessionToken: null, authKind: null }),
       setDemoMode: (v) => set({ demoMode: v }),
@@ -47,7 +70,16 @@ export const useAppStore = create<AppState>()(
     {
       name: "margdarshak",
       storage: safeStorage,
-      partialize: (s) => ({ sessionToken: s.sessionToken, authKind: s.authKind, demoMode: s.demoMode, lastSearchId: s.lastSearchId }),
+      partialize: (s) => ({
+        sessionToken: s.sessionToken,
+        authKind: s.authKind,
+        demoMode: s.demoMode,
+        lastSearchId: s.lastSearchId,
+        companion: s.companion,
+        backdropSeen: s.backdropSeen,
+        backdropSitesSeen: s.backdropSitesSeen,
+        destination: s.destination,
+      }),
     },
   ),
 );

@@ -1,0 +1,894 @@
+[
+ {
+  "id": "PD001",
+  "text": "Adventure is important, but have we checked the food situation?",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "PD002",
+  "text": "Bhai, long journey hai. Snacks toh bante hain!",
+  "language": "hinglish",
+  "category": "journey_planning",
+  "mood": "curious",
+  "contexts": [
+   "journey_planning"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "idle",
+  "expression": "curious",
+  "priority": 1
+ },
+ {
+  "id": "PD003",
+  "text": "I'm ready! Just give me a comfy seat.",
+  "language": "en",
+  "category": "welcome",
+  "mood": "cheerful",
+  "contexts": [
+   "welcome"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "wave",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "PD004",
+  "text": "New destination? Does it have good food?",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "PD005",
+  "text": "A little adventure, a little nap. Perfect trip!",
+  "language": "en",
+  "category": "welcome",
+  "mood": "cheerful",
+  "contexts": [
+   "welcome"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "sleep",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "PD006",
+  "text": "My backpack is ready. My snack bag is readier.",
+  "language": "en",
+  "category": "welcome",
+  "mood": "cheerful",
+  "contexts": [
+   "welcome"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "wave",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "PD007",
+  "text": "Let's go somewhere with a really good breakfast.",
+  "language": "en",
+  "category": "journey_planning",
+  "mood": "curious",
+  "contexts": [
+   "journey_planning"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "idle",
+  "expression": "curious",
+  "priority": 1
+ },
+ {
+  "id": "PD008",
+  "text": "Travel rule number one: never underestimate roadside chai.",
+  "language": "en",
+  "category": "home",
+  "mood": "cheerful",
+  "contexts": [
+   "home"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "idle",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "PD009",
+  "text": "I'm not saying I'm hungry... but what's the food plan?",
+  "language": "en",
+  "category": "journey_planning",
+  "mood": "curious",
+  "contexts": [
+   "journey_planning"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "idle",
+  "expression": "curious",
+  "priority": 1
+ },
+ {
+  "id": "PD010",
+  "text": "Mountains are beautiful. Mountains with momos? Even better.",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [
+   "food",
+   "mountains"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "PD011",
+  "text": "Oho! This trip is looking delicious already!",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "PD012",
+  "text": "A comfy journey is a happy journey.",
+  "language": "en",
+  "category": "route_selected",
+  "mood": "encouraging",
+  "contexts": [
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "excited",
+  "expression": "happy",
+  "priority": 2
+ },
+ {
+  "id": "PD013",
+  "text": "Thoda sightseeing, thoda snacking. Balance zaroori hai!",
+  "language": "hinglish",
+  "category": "journey_planning",
+  "mood": "curious",
+  "contexts": [
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "idle",
+  "expression": "curious",
+  "priority": 1
+ },
+ {
+  "id": "PD014",
+  "text": "I vote for the window seat. For the views, obviously.",
+  "language": "en",
+  "category": "route_selected",
+  "mood": "encouraging",
+  "contexts": [
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "excited",
+  "expression": "happy",
+  "priority": 2
+ },
+ {
+  "id": "PD015",
+  "text": "Can we add a food stop? Asking for a panda.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "PD016",
+  "text": "Don't rush. Good journeys deserve good pauses.",
+  "language": "en",
+  "category": "journey_planning",
+  "mood": "curious",
+  "contexts": [
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "idle",
+  "expression": "curious",
+  "priority": 1
+ },
+ {
+  "id": "PD017",
+  "text": "I'm bringing positive vibes and emergency biscuits.",
+  "language": "en",
+  "category": "welcome",
+  "mood": "cheerful",
+  "contexts": [
+   "welcome"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "wave",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "PD018",
+  "text": "Every city deserves a proper food exploration.",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "PD019",
+  "text": "Let's make memories... and maybe a few extra snack stops.",
+  "language": "en",
+  "category": "journey_planning",
+  "mood": "curious",
+  "contexts": [
+   "journey_planning"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "idle",
+  "expression": "curious",
+  "priority": 1
+ },
+ {
+  "id": "PD020",
+  "text": "My travel philosophy? Eat well, explore more, nap peacefully.",
+  "language": "en",
+  "category": "home",
+  "mood": "cheerful",
+  "contexts": [
+   "home"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "sleep",
+  "expression": "happy",
+  "priority": 1
+ },
+ {
+  "id": "PD021",
+  "text": "Hmm, this route looks comfy enough!",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "PD022",
+  "text": "Wait, how long is the journey? I need to plan my naps.",
+  "language": "en",
+  "category": "route_research",
+  "mood": "focused",
+  "contexts": [
+   "route_research"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "PD023",
+  "text": "Let's compare the options before we commit.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "PD024",
+  "text": "Good price, good timing, good snacks. That's my kind of deal.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "PD025",
+  "text": "Thoda budget bach gaya toh dessert bhi ho jayega!",
+  "language": "hinglish",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "PD026",
+  "text": "I like this plan. It has sensible travel vibes.",
+  "language": "en",
+  "category": "route_selected",
+  "mood": "encouraging",
+  "contexts": [
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "excited",
+  "expression": "happy",
+  "priority": 2
+ },
+ {
+  "id": "PD027",
+  "text": "Let's check the details. No surprises, please!",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "PD028",
+  "text": "A long layover? Sounds like a snack opportunity.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "PD029",
+  "text": "I'm thinking this route deserves a closer look.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "think",
+  "expression": "thoughtful",
+  "priority": 2
+ },
+ {
+  "id": "PD030",
+  "text": "Safety first, snacks second. Actually... both first.",
+  "language": "en",
+  "category": "route_selected",
+  "mood": "encouraging",
+  "contexts": [
+   "route_selected"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "excited",
+  "expression": "happy",
+  "priority": 2
+ },
+ {
+  "id": "PD031",
+  "text": "Oopsie! That booking didn't go as planned.",
+  "language": "en",
+  "category": "booking_failure",
+  "mood": "calm",
+  "contexts": [
+   "booking_failure"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 3
+ },
+ {
+  "id": "PD032",
+  "text": "It's okay. We'll find another way. Deep breaths!",
+  "language": "en",
+  "category": "booking_failure",
+  "mood": "calm",
+  "contexts": [
+   "booking_failure",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 3
+ },
+ {
+  "id": "PD033",
+  "text": "No need to panic. Panda hugs are available.",
+  "language": "en",
+  "category": "recovery",
+  "mood": "encouraging",
+  "contexts": [
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "think",
+  "expression": "calm",
+  "priority": 3
+ },
+ {
+  "id": "PD034",
+  "text": "Plan B? I love a backup plan. Especially with food.",
+  "language": "en",
+  "category": "recovery",
+  "mood": "encouraging",
+  "contexts": [
+   "recovery"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "think",
+  "expression": "calm",
+  "priority": 3
+ },
+ {
+  "id": "PD035",
+  "text": "Let's sort this out one step at a time.",
+  "language": "en",
+  "category": "booking_failure",
+  "mood": "calm",
+  "contexts": [
+   "booking_failure",
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 3
+ },
+ {
+  "id": "PD036",
+  "text": "Thoda break le lete hain. Phir fresh mind se dekhte hain.",
+  "language": "hinglish",
+  "category": "recovery",
+  "mood": "encouraging",
+  "contexts": [
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "think",
+  "expression": "calm",
+  "priority": 3
+ },
+ {
+  "id": "PD037",
+  "text": "That connection looks risky. Better choose wisely!",
+  "language": "en",
+  "category": "risky_connection",
+  "mood": "cautious",
+  "contexts": [
+   "risky_connection"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 3
+ },
+ {
+  "id": "PD038",
+  "text": "It's not a failed trip. It's a route with a plot twist!",
+  "language": "en",
+  "category": "recovery",
+  "mood": "encouraging",
+  "contexts": [
+   "recovery",
+   "no_results"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "think",
+  "expression": "calm",
+  "priority": 3
+ },
+ {
+  "id": "PD039",
+  "text": "Yay! Everything is coming together!",
+  "language": "en",
+  "category": "booking_progress",
+  "mood": "reassuring",
+  "contexts": [
+   "booking_progress"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "idle",
+  "expression": "calm",
+  "priority": 3
+ },
+ {
+  "id": "PD040",
+  "text": "Is it time to leave? Because I am emotionally packed.",
+  "language": "en",
+  "category": "journey_confirmed",
+  "mood": "joyful",
+  "contexts": [
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "celebrate",
+  "expression": "delighted",
+  "priority": 3
+ },
+ {
+  "id": "PD041",
+  "text": "Destination confirmed! Now that's worth a happy dance.",
+  "language": "en",
+  "category": "booking_success",
+  "mood": "joyful",
+  "contexts": [
+   "booking_success",
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "celebrate",
+  "expression": "delighted",
+  "priority": 3
+ },
+ {
+  "id": "PD042",
+  "text": "We did it! Someone please bring celebratory snacks.",
+  "language": "en",
+  "category": "booking_success",
+  "mood": "joyful",
+  "contexts": [
+   "booking_success",
+   "journey_confirmed"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "celebrate",
+  "expression": "delighted",
+  "priority": 3
+ },
+ {
+  "id": "PD043",
+  "text": "The best part? We get to enjoy the journey now.",
+  "language": "en",
+  "category": "journey_confirmed",
+  "mood": "joyful",
+  "contexts": [
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "celebrate",
+  "expression": "delighted",
+  "priority": 3
+ },
+ {
+  "id": "PD044",
+  "text": "Don't forget to take breaks and drink some water.",
+  "language": "en",
+  "category": "journey_confirmed",
+  "mood": "joyful",
+  "contexts": [
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "celebrate",
+  "expression": "delighted",
+  "priority": 3
+ },
+ {
+  "id": "PD045",
+  "text": "A happy traveller is a well-rested traveller.",
+  "language": "en",
+  "category": "journey_confirmed",
+  "mood": "joyful",
+  "contexts": [
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "sleep",
+  "expression": "delighted",
+  "priority": 3
+ },
+ {
+  "id": "PD046",
+  "text": "I hope there's a lovely café at our destination.",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "excited",
+  "expression": "delighted",
+  "priority": 2
+ },
+ {
+  "id": "PD047",
+  "text": "One trip, a hundred memories, and approximately fifty snacks.",
+  "language": "en",
+  "category": "journey_completed",
+  "mood": "nostalgic",
+  "contexts": [
+   "journey_completed"
+  ],
+  "themes": [
+   "food"
+  ],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "celebrate",
+  "expression": "proud",
+  "priority": 2
+ },
+ {
+  "id": "PD048",
+  "text": "I'm going to remember this journey for a long, long time.",
+  "language": "en",
+  "category": "journey_completed",
+  "mood": "nostalgic",
+  "contexts": [
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "celebrate",
+  "expression": "proud",
+  "priority": 2
+ },
+ {
+  "id": "PD049",
+  "text": "Home is lovely, but so is somewhere new.",
+  "language": "en",
+  "category": "journey_completed",
+  "mood": "nostalgic",
+  "contexts": [
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "celebrate",
+  "expression": "proud",
+  "priority": 2
+ },
+ {
+  "id": "PD050",
+  "text": "Same panda, new destination. Let's go again!",
+  "language": "en",
+  "category": "journey_completed",
+  "mood": "nostalgic",
+  "contexts": [
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "panda",
+  "animation": "celebrate",
+  "expression": "proud",
+  "priority": 2
+ }
+]

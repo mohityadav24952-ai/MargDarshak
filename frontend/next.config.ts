@@ -7,10 +7,11 @@ const dev = process.env.NODE_ENV !== "production";
 // §13.1 browser hardening: scripts from self, API + Supabase origins in connect-src, no framing.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  // 'wasm-unsafe-eval': WebAssembly compile only (meshopt decoder for compressed 3D companions, D-019); JS eval stays blocked.
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data:",
+  "img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org",
   `connect-src 'self' ${api} ${supabase}`.trim(),
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -20,6 +21,8 @@ const csp = [
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Content JSON lives in ../resources/content (D-017), shared with docs and tests.
+  experimental: { externalDir: true },
   async headers() {
     return [
       {

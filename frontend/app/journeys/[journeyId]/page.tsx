@@ -1,5 +1,6 @@
 "use client";
-import { Rahii } from "@/components/rahii/Rahii";
+import { MascotDialogue } from "@/components/content/MascotDialogue";
+import { contextFor } from "@/lib/content/selector";
 import { useRahiiState } from "@/components/rahii/useRahiiState";
 import { use } from "react";
 import Link from "next/link";
@@ -15,8 +16,9 @@ export default function JourneyPage({ params }: { params: Promise<{ journeyId: s
   return (
     <div className="grid gap-3">
       <div className="flex items-center gap-3">
-        <Rahii state={rahii} size={40} />
-        <Link href="/journeys" className="text-sm underline">All journeys</Link>
+        {/* One line per real journey status change; never a "confirmed" line before the journey is confirmed. */}
+        <MascotDialogue context={q.data ? contextFor({ journeyStatus: q.data.status }) : null} baseState={rahii} size={72} side="right" />
+        <Link href="/journeys" className="ml-auto text-sm underline">All journeys</Link>
       </div>
       {q.isLoading && <Skeleton className="h-64" />}
       {q.isError && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
