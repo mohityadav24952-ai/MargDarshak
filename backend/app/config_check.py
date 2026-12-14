@@ -13,6 +13,8 @@ import re
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
+from app.config import DEFAULT_LLM_MODELS
+
 ERROR, WARN, OK, INFO = "ERROR", "WARN", "OK", "INFO"
 TARGETS = ("local", "production")
 LLM_PROVIDERS = ("groq", "cloudflare", "gemini", "openrouter")
@@ -281,13 +283,6 @@ def check_backend(env: dict[str, str | None], target: str, report: Report) -> No
                 add(WARN, "LLM_MODELS_JSON", f"unknown provider '{k}'")
             elif not (isinstance(val, dict) and isinstance(val.get("default"), str) and val["default"]):
                 add(ERROR, "LLM_MODELS_JSON", f'\'{k}\' needs {{"default": "<model id>"}}')
-        missing = [p for p in LLM_PROVIDERS if p not in models]
-        if missing:
-            add(
-                ERROR,
-                "LLM_MODELS_JSON",
-                f"overrides ALL defaults: also list {', '.join(missing)} (or remove the variable)",
-            )
 
     for name in (
         "GROQ_API_KEY",
@@ -336,6 +331,19 @@ def check_backend(env: dict[str, str | None], target: str, report: Report) -> No
         if v and not v.isdigit():
             add(ERROR, name, "must be a whole number")
 
+    # Effective models: defaults, with each provider listed in LLM_MODELS_JSON replaced (D-021).
+    effective = {k: dict(v) for k, v in DEFAULT_LLM_MODELS.items()}
+    if isinstance(models, dict):
+        effective.update({k: v for k, v in models.items() if isinstance(v, dict)})
+    no_model = {p for p in LLM_PROVIDERS if not effective.get(p, {}).get("default")}
+    if _v(env, "OPENROUTER_API_KEY") and "openrouter" in no_model:
+        add(
+            WARN,
+            "OPENROUTER_API_KEY",
+            'set, but OpenRouter has no default model, so it stays off: add a checked ":free" model, e.g. '
+            'LLM_MODELS_JSON={"openrouter":{"default":"<model id>:free"}}',
+        )
+
     # Readiness summary (from presence/shape only)
     llm_ready = [
         p
@@ -347,6 +355,7 @@ def check_backend(env: dict[str, str | None], target: str, report: Report) -> No
         )
         if all(_v(env, k) and not _placeholder(_v(env, k)) for k in keys)
         and not (isinstance(budgets, dict) and budgets.get(p) == 0)
+        and p not in no_model
     ]
     r = report.readiness
     r["Database"] = (

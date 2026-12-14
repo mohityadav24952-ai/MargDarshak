@@ -35,7 +35,8 @@ no keys at all** (`LLM_DISABLED=true`, or simply no keys).
 | Timeouts and no endless retries | Per-task timeout (10–15 s) and a 25 s total budget per task. Each provider is tried at most once per request. |
 | Quota tracking | Per-provider daily call caps are counted in the `usage_counters` table before sending (`LLM_DAILY_BUDGETS_JSON`, default `DEV_LLM_DAILY_CAP`=100 each). |
 | Disable one provider | Set its daily budget to 0, e.g. `LLM_DAILY_BUDGETS_JSON={"groq":100,"cloudflare":100,"gemini":0,"openrouter":100}`. That skips it with no DB query. Or leave its key empty. `LLM_DISABLED=true` turns off all of them. |
-| Configurable models | `LLM_MODELS_JSON` replaces the defaults (list all four providers). |
+| Configurable models | `LLM_MODELS_JSON` overrides per provider: only the providers listed change (D-021). |
+| Reasoning models | Groq/Cloudflare gpt-oss and Gemini 3+ get 1,024 extra output tokens for thinking; Groq is sent `reasoning_effort: low` + `include_reasoning: false`, Gemini `reasoning_effort: low`. Cloudflare documents no effort field, so none is sent. An empty answer counts as a failure and moves to the next provider (D-021). |
 | Health | `GET /api/v1/healthz` → `llm`: `ready`, `no_key`, `disabled`, `backing_off (Ns)` or `auth_failed (retry in Ns)` per provider. |
 | Caching | Identical requests are cached for 24 h (`provider_cache`). |
 
@@ -51,7 +52,7 @@ Tests: `backend/tests/unit/agents/test_router.py` (privacy routing, fallback, ci
 
 ### Cloudflare Workers AI: second, and the only embeddings provider
 - **Free allowance** (<https://developers.cloudflare.com/workers-ai/platform/pricing/>): "10,000 Neurons per day at no charge", resetting "daily at 00:00 UTC". On the free plan, going over makes "further operations … fail with an error". No surprise bill without upgrading to Workers Paid.
-- **Models:** chat `@cf/meta/llama-3.1-8b-instruct`; embeddings `@cf/baai/bge-base-en-v1.5` (768-dim, matches the schema).
+- **Models:** chat `@cf/openai/gpt-oss-120b` (default since D-021: function calling, 128K context; about 66 Neurons for a 1,000-in/500-out request, so roughly 150 such requests a day); embeddings `@cf/baai/bge-base-en-v1.5` (768-dim, matches the schema).
 
 ### Google Gemini (AI Studio API): third, system-built text only
 - **Consumer subscriptions vs API:** your Gemini **Pro** and **Plus** subscriptions are for the Gemini app. The **Gemini API** is billed per Google Cloud project by API usage tier ("Rate limits are tied to your billing account's usage tier"). Nothing on Google's API pages ties API quota to an app subscription, so a subscription does not increase API limits.
@@ -63,7 +64,7 @@ Tests: `backend/tests/unit/agents/test_router.py` (privacy routing, fallback, ci
 
 ### OpenRouter: last-resort fallback
 - **Free models** (<https://openrouter.ai/docs/api-reference/limits>): models whose ID ends in `:free` get 20 requests/minute and **50/day** with less than 10 credits ever purchased, or **1,000/day** after buying ≥10 credits once. "Making additional accounts or API keys will not affect your rate limits."
-- **Only genuinely free models:** use IDs ending in `:free`, or filter **Models → Pricing: Free** on openrouter.ai. Availability of free models changes without notice; the default `meta-llama/llama-3.3-70b-instruct:free` is *unverified* until `verify_llm_providers.py` passes.
+- **Only genuinely free models:** use IDs ending in `:free`, or filter **Models → Pricing: Free** on openrouter.ai. Availability of free models changes without notice. **No default model (D-021):** the old default `meta-llama/llama-3.3-70b-instruct:free` was no longer on the free list on 2026-12-14, so OpenRouter stays off (`no_model` in `/readyz`) until you set a model you have checked in `LLM_MODELS_JSON`.
 - **Privacy:** because the code sends `data_collection: deny`, a free model whose only endpoints collect data has nothing to route to. That shows up as a failed call, and the router falls through. Also set **Settings → Privacy** to not allow training.
 
 ### Alibaba Cloud Model Studio (Qwen): not integrated, not recommended now

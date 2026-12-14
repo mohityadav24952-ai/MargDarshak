@@ -182,7 +182,7 @@ class Router:
             if self.disabled or self._disabled_by_budget(name):
                 out[name] = "disabled"
             elif not p.configured():
-                out[name] = "no_key"
+                out[name] = "no_model" if (p.api_key and not p.has_model()) else "no_key"
             elif self._circuit_open(name):
                 left = int(self.open_until[name] - time.monotonic())
                 out[name] = (
