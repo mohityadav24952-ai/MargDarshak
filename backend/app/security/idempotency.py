@@ -46,10 +46,13 @@ async def run_idempotent(
     status_code: int = 200,
 ) -> JSONResponse:
     key = idempotency_key(request)
+    # Read before the handler runs: a rollback expires `session`, and reloading an expired attribute is
+    # not possible here (async), which turned every business error into a 500 (D-022).
+    session_id = session.id
     body = await request.body()
     rhash = request_hash(request.method, request.url.path, body)
     endpoint = f"{request.method} {request.url.path}"
-    existing = await ops_repo.get_idempotency(db, session.id, key)
+    existing = await ops_repo.get_idempotency(db, session_id, key)
     if existing is not None:
         if existing.request_hash != rhash:
             raise IdempotencyConflict()
@@ -58,7 +61,7 @@ async def run_idempotent(
         return JSONResponse(
             existing.response_body, status_code=existing.status_code, headers={"Idempotent-Replayed": "true"}
         )
-    inserted = await ops_repo.reserve_idempotency(db, session.id, key, endpoint, rhash)
+    inserted = await ops_repo.reserve_idempotency(db, session_id, key, endpoint, rhash)
     await db.commit()
     if not inserted:  # lost a race with a concurrent identical request
         raise Conflict("The original request with this Idempotency-Key is still in progress.")
@@ -74,15 +77,15 @@ async def run_idempotent(
                 "request_id": getattr(request.state, "request_id", None),
             }
         }
-        await ops_repo.complete_idempotency(db, session.id, key, exc.http_status, payload)
+        await ops_repo.complete_idempotency(db, session_id, key, exc.http_status, payload)
         await db.commit()
         raise
     except Exception:
         await db.rollback()
-        await ops_repo.delete_idempotency(db, session.id, key)
+        await ops_repo.delete_idempotency(db, session_id, key)
         await db.commit()
         raise
     payload = jsonable_encoder(result)
-    await ops_repo.complete_idempotency(db, session.id, key, status_code, payload)
+    await ops_repo.complete_idempotency(db, session_id, key, status_code, payload)
     await db.commit()
     return JSONResponse(payload, status_code=status_code)

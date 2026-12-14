@@ -37,8 +37,11 @@ def kick(registry=None) -> asyncio.Task | None:
     return _task
 
 
-async def run(registry=None, max_steps: int = 1000) -> int:
-    """Execute due steps until nothing is due within KEEPALIVE. Returns the number of steps executed."""
+async def run(registry=None, max_steps: int = 1000, wait_for_future: bool = True) -> int:
+    """Execute due steps until nothing is due within KEEPALIVE. Returns the number of steps executed.
+
+    wait_for_future=False returns as soon as nothing is due now (tests drive time with a frozen clock, under
+    which a future step never becomes due and the keep-alive wait would never end)."""
     global _kicked_again
     from app.booking import steps
     from app.db import session_scope
@@ -59,6 +62,8 @@ async def run(registry=None, max_steps: int = 1000) -> int:
                 log.exception("saga_step_crashed", step_id=str(step_id))
             done += 1
             continue
+        if not wait_for_future:
+            break
         async with session_scope() as db:
             nxt = await saga_repo.any_due_within(db, clock.now() + KEEPALIVE)
         if nxt is None and not _kicked_again:

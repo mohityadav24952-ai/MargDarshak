@@ -465,9 +465,11 @@ async def _apply_book_result(step_id, result: BookResult, source_from) -> None:
             body="Your other bookings are unchanged. Open the journey to see recovery options.",
             is_demo=journey.is_demo,
         )
-    from app.services import due
+        # Same transaction as the failure: a reader never sees a FAILED leg without its recovery case
+        # (otherwise the journey briefly derives as PLANNED; D-022).
+        from app.services import due
 
-    await due.on_leg_failed(saga_id=saga.id, journey_id=journey.id, leg_id=leg.id)
+        await due.on_leg_failed(db, journey, leg_id=leg.id)
 
 
 # ------------------------------------------------------------------ RECONCILE

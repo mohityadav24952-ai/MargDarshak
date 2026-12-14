@@ -22,6 +22,15 @@ from app.repositories import saga as saga_repo
 
 
 async def refresh_status(db: AsyncSession, journey: Journey) -> str:
+    # Serialise derivations on the journey row: without the lock a read that loaded the legs before a step
+    # committed could write its stale status over the step's (lost update; D-022). Pending changes are flushed
+    # first, then the row is reloaded, and the legs read after the lock see everything committed before it.
+    await db.execute(
+        select(Journey)
+        .where(Journey.id == journey.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
     legs = await jrepo.legs(db, journey.id, active_only=True)
     deps = await jrepo.dependencies(db, [x.id for x in legs])
     case = await jrepo.open_case(db, journey.id)
@@ -165,11 +174,9 @@ async def process_due(db: AsyncSession, journey: Journey, registry=None) -> str:
     return st
 
 
-async def on_leg_failed(saga_id: uuid.UUID, journey_id: uuid.UUID, leg_id: uuid.UUID) -> None:
-    """A BOOK step failed: open (or attach to) the journey's recovery case (§6.7, §7)."""
-    from app.db import session_scope
+async def on_leg_failed(db: AsyncSession, journey: Journey, leg_id: uuid.UUID) -> None:
+    """A BOOK step failed: open (or attach to) the journey's recovery case (§6.7, §7), in the caller's
+    transaction (open_case commits the failure and the case together)."""
     from app.services import recovery_service
 
-    async with session_scope() as db:
-        journey = await db.get(Journey, journey_id)
-        await recovery_service.open_case(db, journey, trigger_leg_id=leg_id, reason="booking failed")
+    await recovery_service.open_case(db, journey, trigger_leg_id=leg_id, reason="booking failed")
