@@ -3,6 +3,7 @@
 Resume rule: read this file, then `CLAUDE.md`, `docs/DECISIONS.md` (D-020…D-022) and `USER_ACTION_CHECKLIST.md`.
 
 Tooling:
+- Verification builds: `NEXT_DIST_DIR=.next-verify pnpm build` then `NEXT_DIST_DIR=.next-verify npx playwright test` (never overwrite a running dev server's `.next`).
 - `uv` is at `%APPDATA%\Python\Python314\Scripts`.
 - pnpm 9 and Node 24 are installed; Playwright uses the installed Chrome.
 - Offline config checks: `cd backend && uv run python scripts/check_config.py`; `cd frontend && pnpm check:config`.
@@ -16,8 +17,8 @@ Tooling:
 | Supabase test project | Connected via `TEST_DATABASE_URL`; DB-backed suite runs (D-022) |
 | AI providers | Groq, Cloudflare Workers AI, Gemini configured and verified live; OpenRouter off by choice (no model) |
 | Session 6: agentic backend (D-021, D-022) | Complete and verified; committed locally (not pushed) |
-| UI: cinematic redesign (D-023) | In progress: stages 0–2 built, uncommitted until verified; stages 3–11 to do |
-| Rahii 3D (D-023) | Mandatory deliverable; no matching model yet; production route awaits the user's choice |
+| UI: cinematic redesign (D-023) | In progress: stages 0–5 built and verified (12/12 mocked e2e); 6–11 to do |
+| Rahii 3D (D-023) | Mandatory deliverable; no matching model yet; route: free tier only (user, 2026-12-15), needs the user's browser sign-in |
 | P9 contingency | Not started |
 
 ## Session 6 deliverables (D-021, D-022)
@@ -47,19 +48,19 @@ Tooling:
 | 0 Audit | Done |
 | 1 Design system: Night Route tokens, quality tiers, shell | Built (lint, typecheck, build pass); DESIGN.md Night Route section to add |
 | 2 Home / planner: relief map (SVG + lazy 3D), planner form + chat tabs | Built; browser review by the user done; Rahii below target |
-| 3 Search progress / agent activity | To do |
-| 4 Results / route comparison with map | To do |
-| 5 Option detail / itinerary | To do |
+| 3 Search progress / agent activity | Built: `SearchActivity` (real segments by mode, one coarse combining step, engine counters for what was left out); replaces AgentActivity + SearchProgress |
+| 4 Results / route comparison with map | Built: timetable-style `RouteCard` (times, +day mark, price, strip, chain, risk, reasons), segmented sort, switch, "Shown on map" link to the map |
+| 5 Option detail / itinerary | Built: itinerary rail (legs, changes with engine buffer + risk, arrival), sticky trip summary + route map, "Continue to (demo) booking" |
 | 6 Journeys and booking workspace | To do |
 | 7 Live journey (real events only) | To do |
 | 8 Train / flight / bus leg detail | To do |
 | 9 Recovery | To do |
 | 10 About / Demo | To do |
 | 11 Responsive, a11y, performance pass | To do |
-| **R Rahii 3D (mandatory)** | R1 candidates evaluated: none match (D-023). R2 produce model from the character sheet (route: user decision). R3 rig + clips (idle breathing, blink, head turn, wave, point, excited, think, greet, celebrate, concerned). R4 integrate via existing Companion3D/manifest; pass mascot:check + companion3d e2e. R5 per-screen placement. |
+| **R Rahii 3D (mandatory)** | R1 candidates evaluated: none match (D-023). R2 produce model from the character sheet on a free tier (Meshy free, CC BY 4.0; fallback open-licence image-to-3D). R3 rig + clips (idle breathing, blink, head turn, wave, point, excited, think, greet, celebrate, concerned). R4 integrate via existing Companion3D/manifest; pass mascot:check + companion3d e2e. R5 per-screen placement. |
 
 ## Exact next task
-1. Continue the cinematic stage plan above (next: stage 3), and the Rahii track once the user picks a production route.
+1. Continue the cinematic stage plan above (next: stage 6, journeys and booking workspace), and the Rahii track once the user picks a production route.
 2. Open decisions for the user: GLB mascot models (D1–D6); WebP/AVIF self-hosting; state-protected monument source; CAPTCHA for anonymous sign-in. (Decided: RECOVERING is canonical while a recovery case is open; D-022.)
 
 ## Blockers (all on the user)

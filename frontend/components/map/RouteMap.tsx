@@ -12,9 +12,9 @@ import { MODE_LABEL } from "@/lib/format";
 export type MapLeg = { from: string; to: string; mode: string; label?: string };
 
 const STYLE: Record<string, { stroke: string; dash?: string; width: number }> = {
-  FLIGHT: { stroke: "var(--saffron)", dash: "2 7", width: 3 },
-  TRAIN: { stroke: "var(--marg-teal)", width: 3.5 },
-  BUS: { stroke: "var(--ink)", dash: "10 5", width: 3 },
+  FLIGHT: { stroke: "var(--mode-flight)", dash: "2 7", width: 3 },
+  TRAIN: { stroke: "var(--mode-train)", width: 3.5 },
+  BUS: { stroke: "var(--mode-bus)", dash: "10 5", width: 3 },
   ROAD: { stroke: "var(--ink-muted)", dash: "4 4", width: 2.5 },
 };
 const RENDER_W = 360;

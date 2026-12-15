@@ -42,6 +42,11 @@
   --sim-tint: #221f48;
   --on-accent: #1b1405;      /* text on gold */
 
+  /* Transport modes (journey strips, map legs): distinct hues, always paired with an icon or text */
+  --mode-train: #86b6ea;
+  --mode-flight: #dcb76c;
+  --mode-bus: #6cc3b5;
+
   /* Type: Fraunces (display, editorial), IBM Plex Sans (UI, data), IBM Plex Mono (IDs, codes only) */
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-plex-sans), system-ui, sans-serif;

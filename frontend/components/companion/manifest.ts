@@ -25,3 +25,17 @@ export function useMascotManifest(enabled: boolean): MascotManifest | null {
   }, [enabled]);
   return m;
 }
+
+/** Whether the companion on this screen will render as a 3D model: undefined while the manifest loads. Used by
+ * other 3D scenes on the same screen to keep to one WebGL canvas per screen (D-023): the companion has priority. */
+export function useCompanion3dPlanned(enabled: boolean, id: CompanionId): boolean | undefined {
+  const [v, setV] = useState<boolean | undefined>(undefined);
+  useEffect(() => {
+    if (!enabled) { setV(false); return; }
+    cache ??= fetch("/mascots/manifest.json").then((r) => (r.ok ? (r.json() as Promise<MascotManifest>) : null)).catch(() => null);
+    let live = true;
+    void cache.then((m) => { if (live) setV(Boolean(m?.[id]?.glb)); });
+    return () => { live = false; };
+  }, [enabled, id]);
+  return v;
+}

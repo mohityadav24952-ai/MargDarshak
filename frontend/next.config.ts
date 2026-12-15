@@ -20,6 +20,8 @@ const csp = [
 
 const config: NextConfig = {
   reactStrictMode: true,
+  // Local verification builds use NEXT_DIST_DIR=.next-verify so they never overwrite a running dev server's .next.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   // Content JSON lives in ../resources/content (D-017), shared with docs and tests.
   experimental: { externalDir: true },
