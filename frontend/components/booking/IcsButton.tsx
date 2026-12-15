@@ -1,10 +1,10 @@
 "use client";
 /** Downloads the .ics through the API client (it carries the session token; a plain link would not). */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "react-aria-components";
 import { api } from "@/lib/api/client";
 
-export function IcsButton({ journeyId }: { journeyId: string }) {
+export function IcsButton({ journeyId, icon }: { journeyId: string; icon?: ReactNode }) {
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
   async function download() {
     setState("busy");
@@ -23,10 +23,10 @@ export function IcsButton({ journeyId }: { journeyId: string }) {
   }
   return (
     <>
-      <Button onPress={download} isDisabled={state === "busy"} className="rounded-[var(--radius-sm)] border border-line px-3 py-2">
-        {state === "busy" ? "Preparing…" : "Download calendar (.ics)"}
+      <Button onPress={download} isDisabled={state === "busy"} className="btn btn-secondary justify-center">
+        {icon}{state === "busy" ? "Preparing…" : "Add to calendar (.ics)"}
       </Button>
-      {state === "error" && <span role="alert" className="text-sm text-danger">Could not download the calendar; try again.</span>}
+      {state === "error" && <span role="alert" className="text-sm text-danger">The calendar file could not be prepared. Try again in a moment.</span>}
     </>
   );
 }

@@ -44,3 +44,12 @@ export function legTone(status: string): Tone {
     return "warn";
   return "neutral";
 }
+
+/** Journey status tone (derived by the backend; the UI only words it). */
+export function journeyTone(status: string): Tone {
+  if (status === "FULLY_BOOKED" || status === "COMPLETED") return "ok";
+  if (status === "AT_RISK" || status === "RECOVERING") return "bad";
+  if (status === "IN_PROGRESS") return "busy";
+  if (status === "PARTIALLY_BOOKED") return "warn";
+  return "neutral";
+}

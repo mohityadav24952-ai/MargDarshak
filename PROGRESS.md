@@ -17,8 +17,8 @@ Tooling:
 | Supabase test project | Connected via `TEST_DATABASE_URL`; DB-backed suite runs (D-022) |
 | AI providers | Groq, Cloudflare Workers AI, Gemini configured and verified live; OpenRouter off by choice (no model) |
 | Session 6: agentic backend (D-021, D-022) | Complete and verified; committed locally (not pushed) |
-| UI: cinematic redesign (D-023) | In progress: stages 0–5 built and verified (12/12 mocked e2e); 6–11 to do |
-| Rahii 3D (D-023) | Mandatory deliverable; no matching model yet; route: free tier only (user, 2026-12-15), needs the user's browser sign-in |
+| UI: cinematic redesign (D-023) | Stages 0–11 built and verified (19/19 mocked e2e, lint, typecheck, build). Stages 0–5 committed (806ba18, eb36ae5); stages 6–11 **uncommitted, awaiting the user's approval** |
+| Rahii 3D (D-023) | Mandatory, **on hold by the user (2026-12-15)**. No downloadable free model yet (see Rahii track). SVG fallback in use |
 | P9 contingency | Not started |
 
 ## Session 6 deliverables (D-021, D-022)
@@ -51,17 +51,24 @@ Tooling:
 | 3 Search progress / agent activity | Built: `SearchActivity` (real segments by mode, one coarse combining step, engine counters for what was left out); replaces AgentActivity + SearchProgress |
 | 4 Results / route comparison with map | Built: timetable-style `RouteCard` (times, +day mark, price, strip, chain, risk, reasons), segmented sort, switch, "Shown on map" link to the map |
 | 5 Option detail / itinerary | Built: itinerary rail (legs, changes with engine buffer + risk, arrival), sticky trip summary + route map, "Continue to (demo) booking" |
-| 6 Journeys and booking workspace | To do |
-| 7 Live journey (real events only) | To do |
-| 8 Train / flight / bus leg detail | To do |
-| 9 Recovery | To do |
-| 10 About / Demo | To do |
-| 11 Responsive, a11y, performance pass | To do |
-| **R Rahii 3D (mandatory)** | R1 candidates evaluated: none match (D-023). R2 produce model from the character sheet on a free tier (Meshy free, CC BY 4.0; fallback open-licence image-to-3D). R3 rig + clips (idle breathing, blink, head turn, wave, point, excited, think, greet, celebrate, concerned). R4 integrate via existing Companion3D/manifest; pass mascot:check + companion3d e2e. R5 per-screen placement. |
+| 6 Journeys and booking workspace | Built: journeys list (upcoming / past), workspace header with status and confirmed count, recovery and approval callouts, 3 numbered steps (travellers, bookings, history), ticket-style booking cards with facts and provenance, calendar + return trip card |
+| 7 Live journey (real events only) | Built: `TripProgress` (by schedule and recorded booking events, labelled "Not live vehicle tracking"), per-leg phase, route map |
+| 8 Train / flight / bus leg detail | Built: `LegDetails` disclosure in the itinerary; each attribute with its own provenance badge; lists fields the source did not provide |
+| 9 Recovery | Built: "What happened" from the trigger, options with cost / fees / arrival change, Recommended only from the backend, approval warning for cancellations, resolved / abandoned states |
+| 10 About / Demo | Built: About (how a plan is made, label meanings, Demo vs Live, privacy, sources and licences); Demo centre (scenario cards, two-step confirm before deleting demo journeys) |
+| 11 Responsive, a11y, performance pass | Built: leftover ad-hoc styles moved to Night Route classes (mode switch dialog, policy drawer, chat, return date, hotels, notifications, mode tag, 404, error page); mobile nav wraps instead of hiding items; button glow removed; approval countdown no longer announced every second; desktop 1440 and mobile 390 screenshots reviewed for every screen |
+| **R Rahii 3D (mandatory, on hold)** | R1 candidates rejected (generic). R2 tried 2026-12-15: **Meshy free** produced a very close model (textured, remeshed to 10K tris, humanoid auto-rig, free Idle/Walk/Run clips; wave/cheer/jump clips are paid), but **every download needs a paid plan**, so it cannot be used at ₹0. **Hunyuan3D-2.1 HF Space**: textured run needs ~270 s GPU, over the free ZeroGPU limit; Hunyuan3D-2 Space makes untextured shapes only. **Tripo free**: 15 GLB exports but public + non-commercial only, no free rigging. **Mint Modeler**: no free generation. **Tencent Hunyuan 3D studio** (email/WeChat/QQ login, Chinese UI): not tried, needs the user's sign-in and a read of its terms. User put Rahii on hold. R3–R5 unchanged. Source crops in `frontend/public/mascots/source/`. |
 
 ## Exact next task
-1. Continue the cinematic stage plan above (next: stage 6, journeys and booking workspace), and the Rahii track once the user picks a production route.
-2. Open decisions for the user: GLB mascot models (D1–D6); WebP/AVIF self-hosting; state-protected monument source; CAPTCHA for anonymous sign-in. (Decided: RECOVERING is canonical while a recovery case is open; D-022.)
+1. User review of the full cinematic UI (stages 6–11 are uncommitted; commit only on the user's approval; never push).
+2. Rahii (on hold): pick a free route with a real GLB download (Tencent Hunyuan 3D studio sign-in, or Tripo free with its non-commercial licence), then R3–R5. Code-driven wave/point/think/excited on the humanoid rig's arm and head bones is the plan for clips the free tiers do not include.
+3. Task 2 (latency, scalability, AWS) is a research report only; nothing from it is implemented.
+4. Open decisions for the user: WebP/AVIF self-hosting; state-protected monument source; CAPTCHA for anonymous sign-in. (Decided: RECOVERING is canonical while a recovery case is open; D-022.)
+
+## Verification (cinematic UI, 2026-12-15)
+- `pnpm lint`, `pnpm typecheck`, `NEXT_DIST_DIR=.next-verify pnpm build`: pass. Unit (`pnpm test:unit`): pass.
+- Mocked e2e (no backend): 19/19 passed: showcase (home, search, results, option detail), smoke, companion3d, and the new `e2e/workspace.spec.ts` (journeys list, booking workspace, recovery, About, Demo centre with delete confirm, 404, empty journeys) at 1440×900 and 390×844. Screenshots in `frontend/test-results/showcase/`.
+- Not done: a run against the deployed backend; a screen-reader pass (keyboard and roles checked through the tests' role queries only).
 
 ## Blockers (all on the user)
 No GitHub remote; not deployed.

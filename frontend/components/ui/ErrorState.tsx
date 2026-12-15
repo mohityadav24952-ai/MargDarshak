@@ -5,13 +5,13 @@ import { friendlyError } from "@/lib/api/client";
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const f = friendlyError(error);
   return (
-    <div role="alert" className="rounded-[var(--radius-md)] border border-danger bg-surface p-4">
-      <p className="font-semibold text-danger">{f.title}</p>
+    <div role="alert" className="error-state">
+      <p className="error-state-title">{f.title}</p>
       <p className="text-ink-muted">{f.action}</p>
-      {f.requestId && <p className="mono mt-1 text-xs text-ink-muted">Request ID: {f.requestId}</p>}
+      {f.requestId && <p className="text-xs text-ink-muted">Request ID <span className="mono">{f.requestId}</span></p>}
       {onRetry && (
-        <button className="mt-2 btn btn-primary px-3 py-1" onClick={onRetry}>
-          Retry
+        <button type="button" className="btn btn-secondary w-fit" onClick={onRetry}>
+          Try again
         </button>
       )}
     </div>

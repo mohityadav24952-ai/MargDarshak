@@ -11,31 +11,31 @@ export function TravellerForm({ journeyId, passengers, complete }: { journeyId: 
   const m = useSaveTravellers(journeyId);
   if (!open)
     return (
-      <p className="text-sm">
-        Traveller details saved.{" "}
-        <button className="underline" onClick={() => setOpen(true)}>Edit</button>
+      <p className="flex flex-wrap items-center gap-3 text-sm">
+        <span className="status-pill" data-tone="ok">Saved</span>
+        Traveller details are saved for this journey.
+        <button type="button" className="btn btn-quiet" onClick={() => setOpen(true)}>Edit</button>
       </p>
     );
   const valid = names.every((n) => n.trim().length > 0);
   return (
     <form
-      className="grid gap-2 rounded-[var(--radius-md)] border border-line bg-surface p-3"
+      className="form-card"
       onSubmit={(e) => {
         e.preventDefault();
         if (valid) m.mutate(names.map((n) => ({ full_name: n.trim() })), { onSuccess: () => setOpen(false) });
       }}
     >
-      <p className="font-medium">Traveller details</p>
-      <p className="text-sm text-ink-muted">Names are used only for the booking. They are never shown to an AI model or written to logs.</p>
+            <p className="text-sm text-ink-muted">Names are used only for the booking. They are never shown to an AI model or written to logs.</p>
       {names.map((n, i) => (
         <TextField key={i} value={n} onChange={(v) => setNames((a) => a.map((x, k) => (k === i ? v : x)))} isRequired maxLength={120}>
-          <Label className="text-sm">Traveller {i + 1} full name</Label>
-          <Input className="w-full rounded-[var(--radius-sm)] border border-line px-2 py-1" autoComplete="name" />
+          <Label className="field-label">Traveller {i + 1}: full name, as on the ID</Label>
+          <Input className="field-input" autoComplete={i === 0 ? "name" : "off"} />
         </TextField>
       ))}
       {m.isError && <ErrorState error={m.error} />}
       <div>
-        <Button type="submit" isDisabled={!valid || m.isPending} className="rounded-[var(--radius-sm)] bg-teal px-3 py-1.5 text-surface disabled:opacity-50">
+        <Button type="submit" isDisabled={!valid || m.isPending} className="btn btn-primary">
           {m.isPending ? "Saving…" : "Save travellers"}
         </Button>
       </div>

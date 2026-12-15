@@ -1,4 +1,5 @@
 "use client";
+import { X } from "@phosphor-icons/react";
 /** Policy Q&A grounded in curated documents with citations (§3.7). Never answers fares or availability. */
 import { useState } from "react";
 import { Button, Dialog, DialogTrigger, Heading, Modal, ModalOverlay } from "react-aria-components";
@@ -13,14 +14,14 @@ export function PolicyAssistantDrawer() {
   return (
     <DialogTrigger>
       <Button className="nav-link">Policy help</Button>
-      <ModalOverlay isDismissable className="fixed inset-0 z-50 flex justify-end bg-black/30">
-        <Modal className="h-full w-full max-w-md overflow-auto bg-surface p-4 shadow-lg">
+      <ModalOverlay isDismissable className="modal-overlay drawer-overlay">
+        <Modal className="drawer">
           <Dialog className="grid gap-3 outline-none">
             {({ close }) => (
               <>
                 <div className="flex items-center justify-between">
-                  <Heading slot="title" className="text-lg font-semibold">Refunds, cancellations and rules</Heading>
-                  <Button onPress={close} aria-label="Close" className="px-2">×</Button>
+                  <Heading slot="title" className="summary-title">Refunds, cancellations and rules</Heading>
+                  <Button onPress={close} aria-label="Close policy help" className="btn btn-quiet icon-btn"><X aria-hidden size={18} /></Button>
                 </div>
                 <p className="text-sm text-ink-muted">Answers come only from the policy documents listed under each answer. Always verify with the operator.</p>
                 <ChatComposer busy={q.isPending} placeholder="e.g. 3AC ticket 10 ghante pehle cancel karu to kitna refund?"

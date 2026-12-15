@@ -1,56 +1,80 @@
 "use client";
-/** One deterministic recovery option: what changes, cost/fees, feasibility, provenance, approval need. */
+/** One deterministic recovery option (cinematic stage 9, D-023): what changes, the cost and fee figures the
+ * backend computed, the arrival change, feasibility, provenance and whether approval is needed. "Recommended"
+ * appears only when the backend marked the option. Nothing promises a refund or a successful rebooking. */
 import { Button } from "react-aria-components";
+import { ArrowsClockwise, CalendarX, XCircle } from "@phosphor-icons/react";
 import { ProvenanceBadge } from "@/components/provenance/ProvenanceBadge";
 import { RiskChip } from "@/components/results/RiskChip";
 import type { ProvenanceTagOut } from "@/lib/api/types";
-import { dayDate, rupees, time } from "@/lib/format";
+import { dayDate, duration, rupees, time } from "@/lib/format";
 
 type Opt = Record<string, unknown> & {
   id: string; kind: string; title: string; changes: Record<string, unknown>[]; requires_approval: boolean;
   feasibility: { risk_level: string | null; margin_min: number | null }; recommended?: boolean;
 };
 
+const KIND_ICON = { REBOOK_LEG: ArrowsClockwise, SHIFT_DAY: CalendarX, CANCEL_ALL: XCircle } as const;
+const BOOKING_TEXT: Record<string, string> = {
+  handoff: "You book the new leg on the supplier's site.",
+  simulated: "Demo: the new leg is booked with the simulator; no real ticket.",
+  cancel: "Cancels the bookings listed above.",
+};
+
+function arrival(min: unknown): string | null {
+  if (typeof min !== "number") return null;
+  if (min === 0) return "Same arrival time";
+  return `Arrives ${duration(Math.abs(min))} ${min > 0 ? "later" : "earlier"}`;
+}
+
 export function RecoveryOptionCard({ o, onChoose, disabled }: { o: Opt; onChoose: () => void; disabled: boolean }) {
   const fees = o.fees_minor as number | null | undefined;
   const delta = o.cost_delta_minor as number | null | undefined;
+  const Icon = KIND_ICON[o.kind as keyof typeof KIND_ICON] ?? ArrowsClockwise;
+  const arr = arrival(o.arrival_change_min);
   return (
-    <article aria-labelledby={`ro-${o.id}`} className={`grid gap-2 rounded-[var(--radius-md)] border bg-surface p-3 ${o.recommended ? "border-teal" : "border-line"}`}>
-      <header className="flex flex-wrap items-center gap-2">
-        <h3 id={`ro-${o.id}`} className="font-semibold">{o.title}</h3>
-        {o.recommended && <span className="rounded-[var(--radius-sm)] border border-teal px-1.5 text-xs text-teal">Recommended</span>}
-        {o.feasibility.risk_level && <RiskChip level={o.feasibility.risk_level as "SAFE" | "TIGHT" | "RISKY"} />}
-        <ProvenanceBadge tag={{ label: o.provenance_summary as ProvenanceTagOut["label"] }} />
+    <article aria-labelledby={`ro-${o.id}`} className="route-card recovery-card" data-recommended={o.recommended || undefined} data-sim={o.contains_simulated ? true : undefined}>
+      <header className="route-card-head">
+        <span className="itin-node" aria-hidden><Icon size={16} weight="bold" /></span>
+        <div className="min-w-0 flex-1">
+          {o.recommended && <p className="route-card-label"><span aria-hidden className="route-card-marker" />Recommended</p>}
+          <h3 id={`ro-${o.id}`} className="itin-card-title">{o.title}</h3>
+        </div>
       </header>
-      <table className="w-full text-sm">
-        <caption className="sr-only">Changes</caption>
-        <tbody>
-          {o.changes.map((c, i) => {
-            const snap = (c.offer_snapshot ?? {}) as Record<string, unknown>;
-            return (
-              <tr key={i} className="border-b border-line">
-                <td className="py-1 pr-2">{c.action === "CANCEL_BOOKING" ? "Cancel" : "Book"} leg {String(c.leg_seq)}</td>
-                <td className="py-1">
-                  {c.action === "REPLACE_LEG"
-                    ? `${String(snap.service_name ?? snap.mode ?? "")} · ${dayDate(snap.depart_at as string)} ${time(snap.depart_at as string)}`
-                    : "existing booking"}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      <p className="mono text-sm">
-        {delta != null && `Cost change ${delta >= 0 ? "+" : "−"}${rupees(Math.abs(delta))}`}
-        {fees !== undefined && ` · Fees ${fees == null ? "depend on the supplier" : rupees(fees)}`}
-        {o.feasibility.margin_min != null && ` · ${o.feasibility.margin_min} min spare`}
-      </p>
-      {o.requires_approval && <p className="text-sm text-warning">Cancels confirmed bookings: you will review fees and approve first.</p>}
-      <div>
-        <Button isDisabled={disabled} onPress={onChoose} className="rounded-[var(--radius-sm)] bg-teal px-3 py-1.5 text-surface disabled:opacity-50">
-          Choose this
-        </Button>
+
+      <ul className="recovery-changes" aria-label="What changes">
+        {o.changes.map((c, i) => {
+          const snap = (c.offer_snapshot ?? {}) as Record<string, unknown>;
+          return (
+            <li key={i}>
+              <span className="font-medium">{c.action === "CANCEL_BOOKING" ? "Cancel" : "Book"} leg {String(c.leg_seq)}</span>
+              <span className="text-ink-muted">
+                {c.action === "REPLACE_LEG"
+                  ? `${String(snap.service_name ?? snap.mode ?? "new service")}, ${dayDate(snap.depart_at as string)} ${time(snap.depart_at as string)}`
+                  : "the existing booking"}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+
+      <dl className="booking-facts">
+        {delta != null && <div><dt>Cost change</dt><dd className="mono">{delta >= 0 ? "+" : "−"}{rupees(Math.abs(delta))}</dd></div>}
+        {fees !== undefined && <div><dt>Fees</dt><dd className={fees == null ? "" : "mono"}>{fees == null ? "Set by the supplier" : rupees(fees)}</dd></div>}
+        {arr && <div><dt>Arrival</dt><dd>{arr}</dd></div>}
+      </dl>
+
+      <div className="route-card-facts">
+        <ProvenanceBadge tag={{ label: o.provenance_summary as ProvenanceTagOut["label"] }} />
+        {o.feasibility.risk_level && <RiskChip level={o.feasibility.risk_level} minutes={o.feasibility.margin_min ?? undefined} />}
       </div>
+      {typeof o.booking === "string" && BOOKING_TEXT[o.booking] && <p className="text-sm text-ink-muted">{BOOKING_TEXT[o.booking]}</p>}
+      {o.requires_approval && (
+        <p className="text-sm text-warning">This cancels confirmed bookings. You will see the exact fees and approve before anything happens.</p>
+      )}
+      <Button isDisabled={disabled} onPress={onChoose} className={`btn ${o.recommended ? "btn-primary" : "btn-secondary"} route-card-cta`}>
+        {o.requires_approval ? "Review this option" : "Choose this option"}
+      </Button>
     </article>
   );
 }

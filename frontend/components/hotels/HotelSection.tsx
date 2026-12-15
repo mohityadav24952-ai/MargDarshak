@@ -31,12 +31,12 @@ export function HotelSection({ cityId, arriveDate, onChange }: { cityId: string;
     onChange({ hotel_id: hotelId!, room_offer_ref: ref || null, check_in: arriveDate, check_out: checkOut });
   }
   return (
-    <section aria-labelledby="hotel-h" className="grid gap-2 rounded-[var(--radius-md)] border border-line bg-surface p-3">
-      <h2 id="hotel-h" className="font-semibold">Add a stay (optional)</h2>
+    <section aria-labelledby="hotel-h" className="form-card">
+      <h2 id="hotel-h" className="step-h">Add a stay (optional)</h2>
       <label className="flex items-center gap-2 text-sm">
         Nights
         <input type="number" min={1} max={30} value={nights} onChange={(e) => { setNights(Math.max(1, Number(e.target.value) || 1)); pick("none"); }}
-          className="w-16 rounded-[var(--radius-sm)] border border-line px-2 py-1" />
+          className="field-input w-20" />
       </label>
       {q.isLoading && <p className="text-sm">Loading places to stay…</p>}
       {q.isError && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
@@ -66,7 +66,7 @@ export function HotelSection({ cityId, arriveDate, onChange }: { cityId: string;
               ) : (
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <Radio value={`${p.id}|`}>Add this property (book on its site)</Radio>
-                  <a className="underline" href={p.handoff_url} target="_blank" rel="noopener noreferrer">Property site</a>
+                  <a className="underline" href={p.handoff_url} target="_blank" rel="noopener noreferrer">Property site<span className="sr-only"> (opens in a new tab)</span></a>
                   <ProvenanceBadge tag={{ label: "UNAVAILABLE", note: "price on the property's site" }} />
                 </div>
               )}
