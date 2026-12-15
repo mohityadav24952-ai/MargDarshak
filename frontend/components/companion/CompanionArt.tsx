@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { CompanionId } from "@/lib/store";
 import { POSES, type RahiiState } from "@/components/rahii/poses";
+import { RahiiFigure } from "./RahiiFigure";
 
 /* Illustration palette (art colours, not UI tokens): forest teal, saffron, cream, ink. */
 const C = {
@@ -22,6 +23,19 @@ const C = {
   khakiDeep: "#8f6631",
   pack: "#2f5d50",
   blush: "#f2a28a",
+  // Rahii (D-023, prompts/UI2 character sheet): blue explorer bird, saffron scarf, tan hat, leather pack.
+  blue: "#4a78c2",
+  blueDeep: "#2d528f",
+  blueTip: "#9cc0ee",
+  scarf: "#e8692d",
+  scarfDeep: "#b9481a",
+  hat: "#b98a4a",
+  hatDeep: "#7d5a2c",
+  badge: "#e9c46a",
+  leather: "#8a5a2b",
+  leatherDeep: "#5e3b19",
+  mat: "#c8a06a",
+  beak: "#f2a23a",
 };
 
 export function usePageVisible() {
@@ -55,6 +69,9 @@ function useBlink(enabled: boolean) {
 
 type Props = { kind: CompanionId; state: RahiiState; wave?: boolean; animate: boolean };
 
+/** States in which Rahii points the way with a raised wing (guiding / welcoming / results ready). */
+const GUIDING = new Set<RahiiState>(["idle", "listening", "explaining", "found"]);
+
 export function CompanionArt({ kind, state, wave = false, animate }: Props) {
   const pose = POSES[state];
   const reduce = useReducedMotion() ?? false;
@@ -86,6 +103,20 @@ export function CompanionArt({ kind, state, wave = false, animate }: Props) {
         ? { rotate: [0, -120, -95, -120, -95, -120, 0], transition: { duration: 1.8, ease: "easeInOut" as const } }
         : { rotate: 0 };
   const leftArm = !live ? undefined : celebrating ? { rotate: [20, 150, 130, 150], transition: { duration: 0.9 } } : { rotate: 0 };
+
+  if (kind === "rahii")
+    return (
+      <>
+        <ellipse cx="60" cy="132" rx="30" ry="5" fill="#02060f" opacity="0.4" />
+        <motion.g animate={bob} style={{ originX: "60px", originY: "132px" }}>
+          <RahiiFigure eyes={eyes} brows={pose.brows} mouth={pose.mouth} thinking={thinking && live} cool={cool}
+            guiding={!celebrating && !wave && GUIDING.has(state)} leftWing={leftArm} rightWing={rightArm} />
+        </motion.g>
+        {thinking && <ThinkingDots live={live} />}
+        {sleeping && <Zzz live={live} />}
+        {celebrating && live && <Confetti />}
+      </>
+    );
 
   return (
     <>
@@ -122,9 +153,9 @@ function Body({ kind }: { kind: CompanionId }) {
   if (kind === "rahii")
     return (
       <g>
-        <ellipse cx="60" cy="94" rx="30" ry="32" fill={C.teal} stroke={C.ink} strokeWidth="2.5" />
-        <ellipse cx="60" cy="100" rx="21" ry="24" fill={C.cream} />
-        <path d="M45 96 q15 8 30 0" stroke={C.saffron} strokeWidth="9" strokeLinecap="round" fill="none" opacity="0.85" />
+        <ellipse cx="60" cy="94" rx="30" ry="32" fill={C.blue} stroke={C.ink} strokeWidth="2.5" />
+        <ellipse cx="60" cy="101" rx="21" ry="24" fill={C.cream} />
+        <path d="M48 112 q4 3 8 0 M60 116 q4 3 8 0 M52 102 q4 3 8 0" stroke="#e7d6b8" strokeWidth="1.6" fill="none" strokeLinecap="round" />
       </g>
     );
   if (kind === "panda")
@@ -145,13 +176,13 @@ function Body({ kind }: { kind: CompanionId }) {
 }
 
 function Feet({ kind }: { kind: CompanionId }) {
-  const fill = kind === "rahii" ? C.saffron : kind === "panda" ? C.ink : C.cream;
+  const fill = kind === "rahii" ? C.beak : kind === "panda" ? C.ink : C.cream;
   return (
     <g fill={fill} stroke={C.ink} strokeWidth="2">
       {kind === "rahii" ? (
         <>
-          <path d="M46 124 l-6 6 M46 124 l0 7 M46 124 l6 6" stroke={C.saffronDeep} strokeWidth="3" strokeLinecap="round" />
-          <path d="M74 124 l-6 6 M74 124 l0 7 M74 124 l6 6" stroke={C.saffronDeep} strokeWidth="3" strokeLinecap="round" />
+          <path d="M46 123 l-7 7 M46 123 l0 8 M46 123 l7 7" stroke={C.beak} strokeWidth="3.6" strokeLinecap="round" />
+          <path d="M74 123 l-7 7 M74 123 l0 8 M74 123 l7 7" stroke={C.beak} strokeWidth="3.6" strokeLinecap="round" />
         </>
       ) : (
         <>
@@ -164,11 +195,20 @@ function Feet({ kind }: { kind: CompanionId }) {
 }
 
 function Backpack({ kind }: { kind: CompanionId }) {
-  const fill = kind === "rahii" ? C.saffron : C.pack;
+  if (kind === "rahii")
+    return (
+      <g>
+        <rect x="76" y="72" width="24" height="38" rx="8" fill={C.leather} stroke={C.ink} strokeWidth="2" />
+        <rect x="79" y="92" width="18" height="12" rx="3" fill={C.leatherDeep} stroke={C.ink} strokeWidth="1.5" />
+        <rect x="74" y="62" width="28" height="12" rx="6" fill={C.mat} stroke={C.ink} strokeWidth="1.8" />
+        <path d="M80 62 v12 M96 62 v12" stroke={C.leatherDeep} strokeWidth="1.6" />
+      </g>
+    );
+  const fill = C.pack;
   return (
     <g>
       <rect x="78" y="74" width="20" height="34" rx="7" fill={fill} stroke={C.ink} strokeWidth="2" />
-      <rect x="81" y="92" width="14" height="10" rx="3" fill={kind === "rahii" ? C.saffronDeep : C.tealDeep} stroke={C.ink} strokeWidth="1.5" />
+      <rect x="81" y="92" width="14" height="10" rx="3" fill={C.tealDeep} stroke={C.ink} strokeWidth="1.5" />
       {kind === "panda" && <rect x="80" y="66" width="18" height="10" rx="5" fill={C.khaki} stroke={C.ink} strokeWidth="1.5" />}
     </g>
   );
@@ -179,19 +219,31 @@ function Arm({ kind, side }: { kind: CompanionId; side: "left" | "right" }) {
   const dir = side === "left" ? -1 : 1;
   if (kind === "rahii")
     return (
-      <path d={`M${x} 82 q${dir * 16} 10 ${dir * 10} 30 q${dir * -8} -4 ${dir * -12} -14 Z`} fill={C.teal} stroke={C.ink} strokeWidth="2.2"
-        strokeLinejoin="round" />
+      <g>
+        <path d={`M${x} 82 q${dir * 16} 10 ${dir * 10} 30 q${dir * -8} -4 ${dir * -12} -14 Z`} fill={C.blueDeep} stroke={C.ink} strokeWidth="2.2"
+          strokeLinejoin="round" />
+        <path d={`M${x + dir * 8} 104 q${dir * 4} 4 ${dir * 2} 8 M${x + dir * 4} 101 q${dir * 4} 4 ${dir * 2} 8`} stroke={C.blueTip} strokeWidth="1.8"
+          fill="none" strokeLinecap="round" />
+      </g>
     );
   const fill = kind === "panda" ? C.ink : C.orange;
   return <path d={`M${x} 84 q${dir * 10} 6 ${dir * 8} 22`} stroke={fill} strokeWidth="10" strokeLinecap="round" fill="none" />;
 }
 
 function Neckwear({ kind }: { kind: CompanionId }) {
+  if (kind === "rahii")
+    return (
+      <g>
+        <path d="M38 72 q22 12 44 0 v7 q-22 12 -44 0 Z" fill={C.scarf} stroke={C.ink} strokeWidth="2" />
+        <path d="M64 80 l9 15 l-12 -3 Z" fill={C.scarfDeep} stroke={C.ink} strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M58 81 l-3 13 l9 -6 Z" fill={C.scarf} stroke={C.ink} strokeWidth="1.8" strokeLinejoin="round" />
+      </g>
+    );
   const fill = kind === "panda" ? C.saffron : C.teal;
   return (
     <g>
       <path d="M38 72 q22 12 44 0 v6 q-22 12 -44 0 Z" fill={fill} stroke={C.ink} strokeWidth="2" />
-      {kind !== "panda" && <path d="M66 78 l6 16 l-10 -4 Z" fill={kind === "rahii" ? C.tealDeep : C.teal} stroke={C.ink} strokeWidth="1.8" />}
+      {kind !== "panda" && <path d="M66 78 l6 16 l-10 -4 Z" fill={C.teal} stroke={C.ink} strokeWidth="1.8" />}
       {kind === "panda" && <path d="M44 78 l-4 14 l9 -5 Z" fill={C.saffronDeep} stroke={C.ink} strokeWidth="1.8" />}
     </g>
   );
@@ -211,8 +263,8 @@ function Head({ kind }: { kind: CompanionId }) {
   if (kind === "rahii")
     return (
       <g>
-        <ellipse cx="60" cy="50" rx="27" ry="25" fill={C.teal} stroke={C.ink} strokeWidth="2.5" />
-        <ellipse cx="60" cy="56" rx="19" ry="15" fill={C.cream} />
+        <ellipse cx="60" cy="50" rx="28" ry="26" fill={C.blue} stroke={C.ink} strokeWidth="2.5" />
+        <path d="M37 54 q4 -16 23 -14 q19 -2 23 14 q-2 16 -23 17 q-21 -1 -23 -17 Z" fill={C.cream} />
       </g>
     );
   if (kind === "panda")
@@ -241,8 +293,11 @@ function Headwear({ kind }: { kind: CompanionId }) {
   if (kind === "rahii")
     return (
       <g>
-        <path d="M36 40 q24 -30 48 0 q-24 -10 -48 0 Z" fill={C.tealDeep} stroke={C.ink} strokeWidth="2" />
-        <path d="M58 22 q8 -14 20 -12 q-8 4 -10 14 Z" fill={C.tealDeep} stroke={C.ink} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M26 38 q34 -12 68 0 q-4 6 -34 6 q-30 0 -34 -6 Z" fill={C.hatDeep} stroke={C.ink} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M38 37 q2 -22 22 -23 q20 1 22 23 q-22 6 -44 0 Z" fill={C.hat} stroke={C.ink} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M39 33 q21 6 42 0" stroke={C.leatherDeep} strokeWidth="3" fill="none" />
+        <circle cx="60" cy="27" r="5.2" fill={C.badge} stroke={C.ink} strokeWidth="1.5" />
+        <path d="M60 23 L61.3 27 L60 31 L58.7 27 Z M56 27 L60 25.7 L64 27 L60 28.3 Z" fill={C.ink} />
       </g>
     );
   if (kind === "panda")
@@ -279,7 +334,9 @@ function Face({
             <path key={cx} d={`M${cx - 5} ${ey + 2} q5 -7 10 0`} stroke={lid} strokeWidth="2.6" strokeLinecap="round" fill="none" />
           ) : (
             <g key={cx}>
-              <ellipse cx={cx} cy={ey} rx={eyes === "wide" ? 5 : 4.2} ry={eyes === "wide" ? 6 : 5.2} fill={pupilFill} />
+              {kind === "rahii" && <ellipse cx={cx} cy={ey} rx={eyes === "wide" ? 8 : 7.2} ry={eyes === "wide" ? 9 : 8.2} fill={C.white} stroke={C.ink} strokeWidth="1.4" />}
+              {kind === "rahii" && <ellipse cx={cx + 0.6} cy={ey + 0.6} rx={eyes === "wide" ? 6 : 5.4} ry={eyes === "wide" ? 7 : 6.4} fill="#8a4b1c" />}
+              <ellipse cx={cx + (kind === "rahii" ? 0.6 : 0)} cy={ey + (kind === "rahii" ? 0.6 : 0)} rx={eyes === "wide" ? 5 : 4.2} ry={eyes === "wide" ? 6 : 5.2} fill={pupilFill} />
               <motion.circle cx={cx + 1.4} cy={ey - (eyes === "up" ? 3 : 1.8)} r="1.5" fill={kind === "panda" ? C.ink : C.white}
                 animate={thinking ? { cx: [cx - 0.5, cx + 2, cx - 0.5], transition: { duration: 2.4, repeat: Infinity } } : undefined} />
             </g>
@@ -294,8 +351,8 @@ function Face({
       <circle cx="80" cy="58" r="3.5" fill={C.blush} opacity="0.7" />
       {kind === "rahii" ? (
         <g>
-          <path d="M53 56 L67 56 L60 64 Z" fill={C.saffron} stroke={C.ink} strokeWidth="1.8" strokeLinejoin="round" />
-          {(mouth === "open") && <path d="M55 60 L65 60 L60 67 Z" fill={C.saffronDeep} stroke={C.ink} strokeWidth="1.5" />}
+          <path d="M53 56 Q60 53 67 56 L60 64 Z" fill={C.beak} stroke={C.ink} strokeWidth="1.8" strokeLinejoin="round" />
+          {(mouth === "open") && <path d="M55 60 L65 60 L60 67 Z" fill={C.orangeDeep} stroke={C.ink} strokeWidth="1.5" />}
         </g>
       ) : (
         <g stroke={C.ink} strokeWidth="2" strokeLinecap="round" fill="none">

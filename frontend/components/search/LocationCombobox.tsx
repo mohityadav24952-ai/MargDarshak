@@ -50,7 +50,7 @@ export function LocationCombobox({
     >
       <Label className={planner ? "planner-label" : "text-sm font-medium"}>{label}</Label>
       <Input className={planner ? "planner-input" : "rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-2"} placeholder={placeholder} />
-      <Popover className="w-[--trigger-width] rounded-[var(--radius-md)] border border-line bg-surface shadow-md">
+      <Popover className="combo-pop" offset={10}>
         <ListBox className="max-h-80 overflow-auto p-1" renderEmptyState={() => (
           <p className="p-2 text-sm text-ink-muted">{q.isFetching ? "Searching…" : q.isError ? "Search failed, keep typing to retry." : "No matching places."}</p>
         )}>

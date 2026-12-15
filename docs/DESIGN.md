@@ -2,6 +2,23 @@
 
 # DESIGN.md: "Milestone"
 
+## Night Route (D-023, approved 2026-12-15): overrides §3–§5 below
+The cinematic direction from `prompts/UI2/` replaces the Milestone light palette. Principles §1, provenance (§7), the
+Demo banner, ticket language and accessibility rules are unchanged.
+- **Palette** (`frontend/styles/tokens.css`, one dark theme): night `#050b18 / #0d1a33 / #1a2c52` (scene), page `#0a1324`,
+  panel `#111c33`, inset `#16223d`, control `#1a2945`; ivory ink `#f4ecdc`, muted `#a9b4ca`; antique gold `#dcb76c`
+  (actions, route, brand), champagne `#f0d9a8` (active nav, focus), saffron `#f2a24e` (selected places only);
+  success `#52c48f`, warning `#eab45a`, danger `#f07d6e`, info `#86b6ea`, Simulation lilac `#b7b2ff` + hatch.
+- **Surfaces:** scene → page → panel → inset → control. Panels over a scene use `--panel-scene` (mostly solid, no blur
+  glass). Shadows are cast light (`--shadow-panel`), never grey card shadows.
+- **Type:** Fraunces (hero 40→68 px on home only, display 32→52 px once per page), IBM Plex Sans for UI and data,
+  Plex Mono for IDs/codes only. Sentence case; no all-caps eyebrows.
+- **Shape and motion:** radius by hierarchy (control 8, panel 14, planner 22). One orchestrated entrance per screen
+  (`--dur-scene`); other motion answers an action. Reduced motion and the STATIC tier stop all non-essential motion.
+- **Tiers:** STATIC / 2D / 3D (`lib/visual.ts`); 3D is progressive enhancement, one canvas per screen, lazy, on demand.
+- **Rahii:** the 3D explorer bird of the `prompts/UI2` character sheet is the target and a mandatory deliverable;
+  the shaded SVG (`RahiiFigure.tsx`) is the low-tier fallback only.
+
 ## Implementation map (Phase 6)
 | Spec | Code |
 |---|---|

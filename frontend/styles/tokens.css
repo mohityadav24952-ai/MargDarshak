@@ -1,52 +1,78 @@
-/* MargDarshak "Milestone" tokens — values from docs/DESIGN.md §3 (approved 13 Dec 2026).
-   Components use only these names (via Tailwind @theme aliases in app/globals.css). */
+/* MargDarshak "Night Route" tokens (D-023): the user-approved cinematic direction (prompts/UI2 references, approved
+   2026-12-15), which supersedes the Milestone light palette. Documented in docs/DESIGN.md. One dark theme:
+   midnight navy environment, warm ivory text, antique gold for actions, route highlights and brand, saffron only
+   for selected highlights, green only for success/on-time, coral only for errors/disruption, lilac + hatch only
+   for Simulation. Components use only these names (Tailwind aliases in app/globals.css).
+   Contrast (WCAG): ink on paper 15.6:1 · ink-muted on surface 7.1:1 · gold on paper 9.4:1 · on-accent on gold 9.0:1 ·
+   sim on surface 8.3:1 · danger on surface 6.4:1. */
 :root {
-  --paper: #faf7f2;
-  --surface: #ffffff;
-  --surface-2: #f2eee6;
-  --line: #e3ddd2;
-  --ink: #14201f;
-  --ink-muted: #5e6b69;
-  --marg-teal: #0e6b63;
-  --marg-teal-strong: #0b5751;
-  --saffron: #e8912d;
-  --success: #2e7d4f;
-  --warning: #b7791f;
-  --danger: #c0392b;
-  --info: #2f6fa3;
-  --sim: #4b4fa6;
-  --sim-tint: #ececf8;
-  --on-accent: #ffffff;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --shadow-float: 0 8px 24px rgb(20 32 31 / 0.12);
-  --focus: 2px solid var(--marg-teal);
-  --dur-fast: 120ms;
-  --dur-med: 200ms;
-  --dur-slow: 320ms;
+  color-scheme: dark;
+
+  /* Environment and surfaces, deepest first: scene → page → panel → inset → control */
+  --night-0: #050b18;        /* sky top, behind everything */
+  --night-1: #0d1a33;        /* sky middle */
+  --night-2: #1a2c52;        /* horizon haze */
+  --paper: #0a1324;          /* page */
+  --surface: #111c33;        /* information panel */
+  --surface-2: #16223d;      /* inset, secondary surface, input fill */
+  --surface-3: #1a2945;      /* control, elevated panel */
+  --panel-scene: rgb(9 17 33 / 0.86);  /* panel laid over a scene (map, photo): mostly solid, never frosted glass */
+  --line: #2a3a5c;           /* hairline */
+  --line-gold: #6b5a33;      /* hairline on primary panels and the planner */
+
+  /* Text */
+  --ink: #f4ecdc;            /* warm ivory */
+  --ink-muted: #a9b4ca;      /* blue-grey */
+
+  /* Accents */
+  --gold: #dcb76c;           /* antique gold: primary action, route, brand */
+  --gold-strong: #f0d08d;    /* hover / pressed / highlight */
+  --gold-deep: #a9812f;      /* gold shadow side (brand mark, cliff rim) */
+  --champagne: #f0d9a8;      /* active nav, kicker text */
+  --saffron: #f2a24e;        /* selected place markers, one highlight per region */
+  --marg-teal: var(--gold);  /* legacy alias: every pre-D-023 component follows the primary accent */
+  --marg-teal-strong: var(--gold-strong);
+
+  /* Status (never colour alone: always with text or an icon) */
+  --success: #52c48f;
+  --warning: #eab45a;
+  --danger: #f07d6e;
+  --info: #86b6ea;
+  --sim: #b7b2ff;            /* Simulation: lilac + hatch, distinct from every live status */
+  --sim-tint: #221f48;
+  --on-accent: #1b1405;      /* text on gold */
+
+  /* Type: Fraunces (display, editorial), IBM Plex Sans (UI, data), IBM Plex Mono (IDs, codes only) */
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-plex-sans), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #101716;
-    --surface: #17201f;
-    --surface-2: #1e2928;
-    --line: #2c3a38;
-    --ink: #ecf1ef;
-    --ink-muted: #9fafac;
-    --marg-teal: #3fb3a6;
-    --marg-teal-strong: #62c7bb;
-    --saffron: #f0a64f;
-    --success: #5cb884;
-    --warning: #e0a84a;
-    --danger: #e8766a;
-    --info: #6fa7d6;
-    --sim: #8e92e6;
-    --sim-tint: #23244a;
-    --on-accent: #101716;
-    --shadow-float: 0 8px 24px rgb(0 0 0 / 0.45);
-  }
+  --text-hero: clamp(2.5rem, 1.5rem + 3vw, 4.25rem);   /* 40 → 68 px, home only */
+  --text-display: clamp(2rem, 1.5rem + 1.6vw, 3.25rem); /* 32 → 52 px, one per page */
+  --text-title: 1.375rem;    /* 22 px panel titles */
+  --text-lead: 1.0625rem;    /* 17 px lead copy */
+  --text-body: 0.9375rem;    /* 15 px */
+  --text-small: 0.8125rem;   /* 13 px labels, captions */
+
+  /* Space (4 px base) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 72px;
+  --gutter: 16px;            /* page side padding; 32 px from 768 px (globals.css) */
+  --page-max: 1360px;
+
+  /* Shape: radius follows hierarchy (control < panel < planner), not one value everywhere */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* Depth: shadows are cast light on a night scene, not soft grey cards */
+  --shadow-panel: 0 18px 40px rgb(2 6 16 / 0.55);
+  --shadow-float: 0 12px 32px rgb(2 6 16 / 0.6);
+  --focus: 2px solid var(--champagne);
+
+  /* Motion: one orchestrated entrance per screen; everything else answers an action */
+  --dur-fast: 120ms;
+  --dur-med: 220ms;
+  --dur-slow: 420ms;
+  --dur-scene: 1400ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }

@@ -16,7 +16,8 @@ Tooling:
 | Supabase test project | Connected via `TEST_DATABASE_URL`; DB-backed suite runs (D-022) |
 | AI providers | Groq, Cloudflare Workers AI, Gemini configured and verified live; OpenRouter off by choice (no model) |
 | Session 6: agentic backend (D-021, D-022) | Complete and verified; committed locally (not pushed) |
-| UI / mascot work | Frozen by the user until the backend is approved; then one section at a time |
+| UI: cinematic redesign (D-023) | In progress: stages 0–2 built, uncommitted until verified; stages 3–11 to do |
+| Rahii 3D (D-023) | Mandatory deliverable; no matching model yet; production route awaits the user's choice |
 | P9 contingency | Not started |
 
 ## Session 6 deliverables (D-021, D-022)
@@ -40,8 +41,25 @@ Tooling:
 - DB-backed (test project): 32 passed, 0 failed, 0 skipped (28 original + 4 new). Leftover per-run schemas from interrupted runs dropped.
 - Live (main DB, Demo Mode, synthetic text): Groq chat/JSON/strict schema/tool round-trip; Cloudflare chat/JSON/embeddings; Gemini JSON; planner conversation with memory, search, results Q&A via tools (grounded), policy answers for 4 time bands; fallback with Groq at 0 (Cloudflare + deterministic answers).
 
+## Cinematic UI stage plan (prompts/UI2 §12; D-023)
+| Stage | Status |
+|---|---|
+| 0 Audit | Done |
+| 1 Design system: Night Route tokens, quality tiers, shell | Built (lint, typecheck, build pass); DESIGN.md Night Route section to add |
+| 2 Home / planner: relief map (SVG + lazy 3D), planner form + chat tabs | Built; browser review by the user done; Rahii below target |
+| 3 Search progress / agent activity | To do |
+| 4 Results / route comparison with map | To do |
+| 5 Option detail / itinerary | To do |
+| 6 Journeys and booking workspace | To do |
+| 7 Live journey (real events only) | To do |
+| 8 Train / flight / bus leg detail | To do |
+| 9 Recovery | To do |
+| 10 About / Demo | To do |
+| 11 Responsive, a11y, performance pass | To do |
+| **R Rahii 3D (mandatory)** | R1 candidates evaluated: none match (D-023). R2 produce model from the character sheet (route: user decision). R3 rig + clips (idle breathing, blink, head turn, wave, point, excited, think, greet, celebrate, concerned). R4 integrate via existing Companion3D/manifest; pass mascot:check + companion3d e2e. R5 per-screen placement. |
+
 ## Exact next task
-1. Wait for the user's instruction to start the UI phase: frontend work one section at a time (no full redesign).
+1. Continue the cinematic stage plan above (next: stage 3), and the Rahii track once the user picks a production route.
 2. Open decisions for the user: GLB mascot models (D1–D6); WebP/AVIF self-hosting; state-protected monument source; CAPTCHA for anonymous sign-in. (Decided: RECOVERING is canonical while a recovery case is open; D-022.)
 
 ## Blockers (all on the user)

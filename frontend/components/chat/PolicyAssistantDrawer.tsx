@@ -12,7 +12,7 @@ export function PolicyAssistantDrawer() {
   const [question, setQuestion] = useState("");
   return (
     <DialogTrigger>
-      <Button className="text-sm underline">Policy help</Button>
+      <Button className="nav-link">Policy help</Button>
       <ModalOverlay isDismissable className="fixed inset-0 z-50 flex justify-end bg-black/30">
         <Modal className="h-full w-full max-w-md overflow-auto bg-surface p-4 shadow-lg">
           <Dialog className="grid gap-3 outline-none">

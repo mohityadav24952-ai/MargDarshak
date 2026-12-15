@@ -1,6 +1,8 @@
 "use client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { MotionConfig } from "motion/react";
+import { useAppStore } from "@/lib/store";
 import { ApiError } from "@/lib/api/client";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -15,5 +17,26 @@ export function Providers({ children }: { children: React.ReactNode }) {
         },
       }),
   );
-  return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
+  const still = useStillMotion();
+  return (
+    <QueryClientProvider client={qc}>
+      <MotionConfig reducedMotion={still ? "always" : "user"}>{children}</MotionConfig>
+    </QueryClientProvider>
+  );
+}
+
+/** Motion is off when the user chose "Still" or the browser asks to save data; the OS reduced-motion setting is
+ * honoured separately by MotionConfig("user") and the CSS media query. Mirrored on <html data-motion>. */
+function useStillMotion() {
+  const pref = useAppStore((s) => s.visualPref);
+  const [saveData, setSaveData] = useState(false);
+  useEffect(() => {
+    const c = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    setSaveData(Boolean(c?.saveData));
+  }, []);
+  const still = pref === "still" || saveData;
+  useEffect(() => {
+    document.documentElement.dataset.motion = still ? "still" : "auto";
+  }, [still]);
+  return still;
 }

@@ -15,7 +15,7 @@ export function NotificationBell() {
   const unread = q.data?.unread ?? 0;
   return (
     <DialogTrigger>
-      <Button aria-label={`Notifications, ${unread} unread`} className="relative ml-auto rounded-[var(--radius-sm)] p-1">
+      <Button aria-label={`Notifications, ${unread} unread`} className="icon-btn relative">
         <Bell aria-hidden size={20} />
         {unread > 0 && <span className="mono absolute -right-1 -top-1 rounded-full bg-danger px-1 text-[10px] text-surface">{unread}</span>}
       </Button>

@@ -1,22 +1,35 @@
 "use client";
-/** Home: editorial hero over a journey-aware heritage photograph, the planner bar, the chosen companion with a
- * contextual line, a quiet travel quote; conversational planning below (form always works without AI). */
+/** Home (D-023, cinematic direction approved 2026-12-15): a night scene with India in relief (3D on capable
+ * devices, SVG otherwise) marking only the places the traveller picked, Rahii on a ledge with one contextual
+ * line, the editorial headline, and the planner (form or chat, both real) overlapping the scene. A heritage photo
+ * of the destination replaces the drawn sky once one is chosen. No route, vehicle or price appears before a search. */
 import { useCallback, useEffect, useState } from "react";
+import { Tab, TabList, TabPanel, Tabs } from "react-aria-components";
+import { AirplaneTilt, Bed, Bus, ChatCircleText, Compass, Train } from "@phosphor-icons/react";
 import { SearchForm, type PlannerRoute } from "@/components/search/SearchForm";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { HeritageBackdrop } from "@/components/heritage/HeritageBackdrop";
+import { Ledge } from "@/components/heritage/Ledge";
+import { HeroIndiaMap } from "@/components/map/HeroIndiaMap";
+import { CompassRose } from "@/components/brand/CompassRose";
 import { MascotDialogue } from "@/components/content/MascotDialogue";
 import { TravelQuote } from "@/components/content/TravelQuote";
 import { CompanionPicker } from "@/components/companion/CompanionPicker";
 import { contextFor } from "@/lib/content/selector";
-import { dayPartIST, destinationThemes, greeting, type DayPart } from "@/lib/quotes";
+import { destinationThemes } from "@/lib/quotes";
+
+const FEATURES = [
+  { icon: Train, title: "Trains", note: "Timetables to plan, booking on IRCTC" },
+  { icon: AirplaneTilt, title: "Flights", note: "Fares labelled with their source" },
+  { icon: Bus, title: "Buses", note: "Combined with rail and air" },
+  { icon: Bed, title: "Hotels", note: "Near where you arrive" },
+  { icon: ChatCircleText, title: "Plan by chatting", note: "In English or Hinglish" },
+];
 
 export default function Home() {
   const [route, setRoute] = useState<PlannerRoute>({ from: null, to: null, travellers: 1 });
-  const [part, setPart] = useState<DayPart | null>(null);
   const [firstVisit, setFirstVisit] = useState(false);
   useEffect(() => {
-    setPart(dayPartIST());
     try {
       setFirstVisit(!localStorage.getItem("md.visited"));
       localStorage.setItem("md.visited", "1");
@@ -29,16 +42,30 @@ export default function Home() {
   const party = destId ? route.travellers : null; // the default "1 traveller" is not a choice yet
   const themes = destinationThemes(destId, party);
   const context = contextFor({ hasDestination: Boolean(destId), firstVisit });
+  const chosen = Boolean(route.from && route.to);
 
   return (
-    <div className="grid gap-10">
+    <div className="home">
       <section aria-labelledby="h1" className="hero">
-        <HeritageBackdrop destinationId={destId} originId={originId} destinationName={destName} />
-        <div className="hero-inner">
+        <div className="hero-scene">
+          <HeritageBackdrop destinationId={destId} originId={originId} destinationName={destName} />
+          <div aria-hidden className="cloud cloud-a" />
+          <div aria-hidden className="cloud cloud-b" />
+          <div aria-hidden className="cloud cloud-c" />
+        </div>
+        <HeroIndiaMap originId={originId} destinationId={destId} />
+        <CompassRose className="hero-compass" />
+
+        <div className="hero-stage">
+          <div className="hero-companion">
+            <MascotDialogue context={context} baseState={destId ? "listening" : "idle"} themes={themes} partySize={party}
+              trigger={destId ?? ""} size={180} />
+            <Ledge className="hero-ledge" />
+          </div>
           <div className="hero-copy">
-            {part && <p className="hero-eyebrow">{greeting(part)} · Plan · Explore · Travel</p>}
+            <p className="hero-kicker">{chosen ? "Your journey" : "Not just a journey…"}</p>
             <h1 id="h1" className="hero-title">
-              {route.from && route.to ? (
+              {chosen && route.from && route.to ? (
                 <span className="route-title">
                   <span>{route.from.city_name ?? route.from.name}</span>
                   <span aria-hidden className="route-arrow">→</span>
@@ -46,25 +73,48 @@ export default function Home() {
                   <span>{destName}</span>
                 </span>
               ) : (
-                <>Find your<br />next journey</>
+                <>A deeper exploration of <span className="hero-accent">India</span></>
               )}
             </h1>
-            <p className="hero-sub">Bus, train, flight and hotel across India, combined into one plan. Every price and time shows where it came from.</p>
-            <MascotDialogue context={context} baseState={destId ? "listening" : "idle"} themes={themes} partySize={party}
-              trigger={destId ?? ""} size={120} className="mt-4" />
+            <svg className="hero-rule" viewBox="0 0 240 16" aria-hidden focusable="false">
+              <path d="M2 12 C 70 2, 160 2, 238 9" fill="none" stroke="var(--gold)" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+            <p className="hero-sub">Bus, train, flight and hotel planned as one journey. Every price and time shows where it came from.</p>
           </div>
         </div>
+
         <div className="hero-planner">
-          <SearchForm onRouteChange={onRouteChange} />
+          <Tabs className="planner-tabs" defaultSelectedKey="form">
+            <TabList aria-label="How to plan" className="planner-tablist">
+              <Tab id="form" className="planner-tab"><Compass aria-hidden size={18} />Plan a journey</Tab>
+              <Tab id="chat" className="planner-tab"><ChatCircleText aria-hidden size={18} />Plan by chatting</Tab>
+            </TabList>
+            <TabPanel id="form" shouldForceMount className="planner-panel">
+              <SearchForm onRouteChange={onRouteChange} />
+            </TabPanel>
+            <TabPanel id="chat" shouldForceMount className="planner-panel planner-panel-chat">
+              <ChatPanel />
+            </TabPanel>
+          </Tabs>
+        </div>
+
+        <ul className="hero-features" aria-label="What you can plan">
+          {FEATURES.map(({ icon: Icon, title, note }) => (
+            <li key={title}>
+              <Icon aria-hidden size={26} weight="light" />
+              <span><strong>{title}</strong><span>{note}</span></span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="home-secondary" aria-labelledby="companion-h">
+        <TravelQuote context={destId ? "destination_selected" : firstVisit ? "welcome" : "home"} themes={themes} partySize={party} />
+        <div className="home-companion">
+          <h2 id="companion-h" className="signature">With Rahii, your travel companion</h2>
+          <CompanionPicker />
         </div>
       </section>
-
-      <section className="home-secondary" aria-label="More ways to plan">
-        <TravelQuote context={destId ? "destination_selected" : firstVisit ? "welcome" : "home"} themes={themes} partySize={party} />
-        <CompanionPicker />
-      </section>
-
-      <ChatPanel />
     </div>
   );
 }
