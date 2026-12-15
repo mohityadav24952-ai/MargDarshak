@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 type AuthKind = "token" | "supabase";
 export type CompanionId = "rahii" | "panda" | "meowchu";
+export type VisualPref = "auto" | "3d" | "2d" | "still";
 
 interface AppState {
   sessionToken: string | null;
@@ -19,6 +20,10 @@ interface AppState {
   backdropSitesSeen: string[];
   /** Destination the user is currently planning towards (drives the backdrop). */
   destination: { id: string; name: string } | null;
+  /** Visual quality preference (D-023, lib/visual.ts): "auto" lets the device decide once per session; "3d" asks for
+   * the cinematic WebGL scene where it can run; "2d" keeps SVG scenery; "still" also turns animation off. */
+  visualPref: VisualPref;
+  setVisualPref: (v: VisualPref) => void;
   setCompanion: (c: CompanionId) => void;
   markBackdropSeen: (fileTitle: string, siteId: string) => void;
   setDestination: (d: { id: string; name: string } | null) => void;
@@ -54,6 +59,8 @@ export const useAppStore = create<AppState>()(
       backdropSeen: [],
       backdropSitesSeen: [],
       destination: null,
+      visualPref: "auto",
+      setVisualPref: (visualPref) => set({ visualPref }),
       setCompanion: (companion) => set({ companion }),
       markBackdropSeen: (t, site) =>
         set((s) => ({
@@ -79,6 +86,7 @@ export const useAppStore = create<AppState>()(
         backdropSeen: s.backdropSeen,
         backdropSitesSeen: s.backdropSitesSeen,
         destination: s.destination,
+        visualPref: s.visualPref,
       }),
     },
   ),
