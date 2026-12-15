@@ -79,7 +79,11 @@ async function mockApi(page: Page, opts: { journeys?: unknown[] } = {}) {
       { id: J1, title: journey.title, status: journey.status, is_demo: true, start_at: journey.start_at, end_at: journey.end_at, passengers: 1, parent_journey_id: null, created_at: journey.created_at },
     ]);
     if (p === `/journeys/${J1}`) return json(journey);
-    if (p === `/journeys/${J1}/events`) return json(events);
+    if (p === `/journeys/${J1}/events`) {
+      const after = Number(url.searchParams.get("after") ?? 0);
+      const evs = events.events.filter((e) => e.id > after);
+      return json({ events: evs, next_after: evs.length ? evs[evs.length - 1]!.id : after });
+    }
     if (p === `/recovery/${CASE}`) return json(recovery);
     if (p === "/demo/scenarios") return json([
       { id: "s1", title: "A flight is cancelled after booking", description: "Books a train and a flight, then the airline cancels the flight.", origin_id: "city:dehradun", destination_id: "city:bengaluru" },

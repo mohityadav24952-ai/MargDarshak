@@ -668,3 +668,12 @@ input[type="date"]::-webkit-calendar-picker-indicator, input[type="datetime-loca
   .site-nav { flex-wrap: wrap; justify-content: center; overflow-x: visible; border-radius: var(--radius-lg); row-gap: 2px; }
   .nav-link { padding: 0 12px; min-height: 36px; font-size: 14px; }
 }
+
+/* Backend wake notice (perf, D-025): fixed, so the page underneath renders at once and nothing shifts. */
+.wake-notice {
+  position: fixed; z-index: 40; right: 16px; bottom: 16px; width: min(440px, calc(100vw - 32px));
+  display: flex; align-items: center; gap: 14px; padding: 14px 18px 14px 8px;
+  background: var(--surface-3); border: 1px solid var(--line-gold); border-radius: var(--radius-md); box-shadow: var(--shadow-float);
+}
+.wake-notice .rahii-wake { margin-bottom: 0; flex: none; }
+@media (max-width: 639px) { .wake-notice { right: 8px; bottom: 8px; width: calc(100vw - 16px); } }

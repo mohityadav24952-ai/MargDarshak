@@ -1,5 +1,7 @@
 "use client";
-/** Backend cold-start screen (§12.5): /healthz with 4 s timeout, retry every 3 s up to 90 s. */
+/** Backend cold-start notice (§12.5): /healthz with 4 s timeout, retry every 3 s up to 90 s. The page renders at
+ * once (perf, D-025); API requests wait for the backend and a session in lib/api/ready.ts. The wake card shows as a
+ * fixed panel only when the API is still not ready after NOTICE_DELAY_MS, so a warm start never flashes it. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { API_BASE_URL, WAKE_MAX_MS, WAKE_RETRY_MS, WAKE_TIMEOUT_MS } from "@/lib/constants";
 import { useAppStore } from "@/lib/store";
@@ -19,6 +21,8 @@ async function ping(): Promise<boolean> {
   }
 }
 
+const NOTICE_DELAY_MS = 1200;
+
 export function WakeGate({ children }: { children: React.ReactNode }) {
   const awake = useAppStore((s) => s.backendAwake);
   const hasSession = useAppStore((s) => Boolean(s.sessionToken) || s.authKind === "supabase");
@@ -27,6 +31,7 @@ export function WakeGate({ children }: { children: React.ReactNode }) {
   const [failed, setFailed] = useState(false);
   const [sessionError, setSessionError] = useState<string | null>(null);
   const started = useRef(0);
+  const [showNotice, setShowNotice] = useState(false);
 
   const run = useCallback(async () => {
     setFailed(false);
@@ -53,19 +58,48 @@ export function WakeGate({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (awake && !hasSession) {
-      bootstrapSession().catch((e: unknown) => setSessionError(e instanceof Error ? e.message : "Session failed"));
+      setSessionError(null);
+      bootstrapSession().catch((e: unknown) =>
+        setSessionError(e instanceof DOMException && (e.name === "TimeoutError" || e.name === "AbortError")
+          ? "The server took too long to answer. Retrying…"
+          : e instanceof Error ? e.message : "Session failed"));
     }
   }, [awake, hasSession]);
 
-  if (awake && hasSession) return <>{children}</>;
+  const ready = awake && hasSession;
+  useEffect(() => {
+    if (ready) {
+      setShowNotice(false);
+      return;
+    }
+    const id = setTimeout(() => setShowNotice(true), NOTICE_DELAY_MS);
+    return () => clearTimeout(id);
+  }, [ready]);
+
   return (
-    <div role="status" aria-live="polite" className="mx-auto mt-24 max-w-md rounded-[var(--radius-md)] border border-line bg-surface p-6 text-center">
-      <Companion state={failed || sessionError ? "confused" : "waking"} size={120} className="mx-auto mb-3" />
+    <>
+      {children}
+      {!ready && (showNotice || failed || sessionError) && (
+        <WakeNotice awake={awake} elapsed={elapsed} failed={failed} sessionError={sessionError}
+          onRetry={() => void run()}
+          onRetrySession={() => { setSessionError(null); void bootstrapSession().catch(() => setSessionError("Session failed")); }} />
+      )}
+    </>
+  );
+}
+
+function WakeNotice({ awake, elapsed, failed, sessionError, onRetry, onRetrySession }: {
+  awake: boolean; elapsed: number; failed: boolean; sessionError: string | null; onRetry: () => void; onRetrySession: () => void;
+}) {
+  return (
+    <div role="status" aria-live="polite" className="wake-notice">
+      <Companion state={failed || sessionError ? "confused" : "waking"} size={120} className="rahii-wake" />
+      <div>
       {failed ? (
         <>
           <p className="font-semibold">The server did not wake up in 90 seconds.</p>
           <p className="text-ink-muted mt-1">It may be redeploying. Retry, or try again in a minute.</p>
-          <button className="mt-4 btn btn-primary px-4 py-2" onClick={() => void run()}>
+          <button className="mt-3 btn btn-primary px-4 py-2" onClick={onRetry}>
             Retry
           </button>
         </>
@@ -73,7 +107,7 @@ export function WakeGate({ children }: { children: React.ReactNode }) {
         <>
           <p className="font-semibold">Could not start a session.</p>
           <p className="text-ink-muted mt-1">{sessionError}</p>
-          <button className="mt-4 btn btn-primary px-4 py-2" onClick={() => { setSessionError(null); void bootstrapSession().catch(() => setSessionError("Session failed")); }}>
+          <button className="mt-3 btn btn-primary px-4 py-2" onClick={onRetrySession}>
             Retry
           </button>
         </>
@@ -85,6 +119,7 @@ export function WakeGate({ children }: { children: React.ReactNode }) {
           </p>
         </>
       )}
+      </div>
     </div>
   );
 }

@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import sys
+import time
 from collections.abc import AsyncIterator, Coroutine
 from contextlib import asynccontextmanager
 from typing import Any, TypeVar
 
+from sqlalchemy import Engine, event, exc
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 
 from app.config import get_settings
@@ -35,16 +37,45 @@ def to_async_url(url: str) -> str:
     return url
 
 
+# A pooled connection idle longer than this is pinged before reuse (D-025). Connections used more recently skip the
+# ping: on the laptop → Supabase link every round trip costs ~80 ms, and an unconditional pre-ping was one of the
+# three round trips of a simple read.
+IDLE_PING_AFTER_S = 30.0
+
+
+def install_idle_ping(sync_engine: Engine, idle_s: float = IDLE_PING_AFTER_S) -> None:
+    """Pessimistic disconnect handling, only for idle connections (SQLAlchemy "custom pessimistic ping" pattern).
+    A failed ping raises DisconnectionError, so the pool discards that connection and checks out a fresh one."""
+    pool = sync_engine.pool
+    dialect = sync_engine.dialect
+
+    @event.listens_for(pool, "checkin")
+    def _mark(dbapi_connection, record) -> None:  # noqa: ANN001
+        record.info["md_checkin"] = time.monotonic()
+
+    @event.listens_for(pool, "checkout")
+    def _ping_if_idle(dbapi_connection, record, proxy) -> None:  # noqa: ANN001
+        last = record.info.get("md_checkin")
+        if last is None or time.monotonic() - last < idle_s:
+            return  # brand-new or recently used connection
+        try:
+            dialect.do_ping(dbapi_connection)
+        except Exception as e:  # noqa: BLE001
+            raise exc.DisconnectionError() from e
+
+
 def make_engine(url: str, **kw) -> AsyncEngine:
-    return create_async_engine(
+    engine = create_async_engine(
         to_async_url(url),
         pool_size=kw.pop("pool_size", 5),
         max_overflow=kw.pop("max_overflow", 2),
-        pool_pre_ping=True,
+        pool_pre_ping=False,  # replaced by install_idle_ping (D-025)
         pool_recycle=300,
         connect_args={"prepare_threshold": None, **kw.pop("connect_args", {})},
         **kw,
     )
+    install_idle_ping(engine.sync_engine)
+    return engine
 
 
 def init_engine(url: str | None = None, **kw) -> AsyncEngine | None:

@@ -4,24 +4,28 @@ from __future__ import annotations
 
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.db_models import Location, TransferTime
 
 
 async def candidates(
     db: AsyncSession, q: str, kinds: list[str] | None, limit: int = 60
-) -> list[tuple[Location, float]]:
+) -> list[tuple[Location, float, str | None]]:
+    """Candidates with similarity and their city's name (joined, so search is one round trip; D-025)."""
     qn = q.lower()
     sim = func.word_similarity(qn, Location.search_text)
+    city = aliased(Location)
     stmt = (
-        select(Location, sim.label("sim"))
+        select(Location, sim.label("sim"), city.name)
+        .outerjoin(city, city.id == Location.city_id)
         .where(or_(Location.search_text.like(f"%{qn}%"), sim > 0.3))
         .order_by(sim.desc(), Location.popularity.desc())
         .limit(limit)
     )
     if kinds:
         stmt = stmt.where(Location.kind.in_(kinds))
-    return [(row[0], float(row[1] or 0)) for row in (await db.execute(stmt)).all()]
+    return [(row[0], float(row[1] or 0), row[2]) for row in (await db.execute(stmt)).all()]
 
 
 async def get(db: AsyncSession, location_id: str) -> Location | None:

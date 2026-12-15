@@ -18,25 +18,23 @@ router = APIRouter(prefix="/notifications", tags=["notifications"], responses=ER
 async def list_notifications(
     db: AsyncSession = Depends(get_db), session: AppSession = Depends(require_session)
 ):
-    items = (
-        (
-            await db.execute(
-                select(Notification)
-                .where(Notification.session_id == session.id)
-                .order_by(Notification.created_at.desc())
-                .limit(50)
-            )
-        )
-        .scalars()
-        .all()
+    # One round trip (D-025): the unread count rides along as a scalar subquery of the same statement.
+    unread_sq = (
+        select(func.count())
+        .select_from(Notification)
+        .where(Notification.session_id == session.id, Notification.read_at.is_(None))
+        .scalar_subquery()
     )
-    unread = (
+    rows = (
         await db.execute(
-            select(func.count())
-            .select_from(Notification)
-            .where(Notification.session_id == session.id, Notification.read_at.is_(None))
+            select(Notification, unread_sq)
+            .where(Notification.session_id == session.id)
+            .order_by(Notification.created_at.desc())
+            .limit(50)
         )
-    ).scalar_one()
+    ).all()
+    items = [r[0] for r in rows]
+    unread = int(rows[0][1]) if rows else 0
     return {"items": items, "unread": unread}
 
 

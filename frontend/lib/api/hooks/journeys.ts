@@ -1,9 +1,10 @@
 "use client";
 /** Journeys, booking, approvals, recovery, hotels, notifications, demo (§9.2). Every mutation sends an
  * Idempotency-Key (client middleware). Journey reads poll while a Saga is running. */
+import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "../client";
-import type { FaultIn, HotelChoice, JourneyOut } from "../types";
+import type { EventOut, FaultIn, HotelChoice, JourneyOut } from "../types";
 
 const jKey = (id: string) => ["journey", id];
 
@@ -23,12 +24,45 @@ export function useJourney(id: string) {
   });
 }
 
+type EventsPage = { events: EventOut[]; next_after: number };
+const EVENTS_PAGE = 200; // backend events_after() limit
+
+const isBusy = (j: JourneyOut | undefined) =>
+  j?.active_saga?.status === "RUNNING" || Boolean(j?.legs.some((l) => l.status === "PROCESSING" || l.status === "CANCELLING"));
+const isSettled = (j: JourneyOut | undefined) =>
+  (j?.status === "COMPLETED" || j?.status === "CANCELLED") && !j.active_saga && !j.open_recovery_case_id;
+
+/** The journey's event history, fetched incrementally (perf, D-025): each poll asks only for events after the last
+ * one already held (`next_after`), and appends them. Polls every 4 s while booking work runs, every 15 s otherwise,
+ * and not at all once the journey is completed or cancelled with nothing pending; any change to the journey
+ * (its `version`) or any mutation (invalidation) still fetches new events at once, so nothing is missed. */
 export function useJourneyEvents(id: string) {
-  return useQuery({
-    queryKey: ["journey-events", id],
-    queryFn: () => unwrap(api.GET("/api/v1/journeys/{journey_id}/events", { params: { path: { journey_id: id }, query: { after: 0 } } })),
-    refetchInterval: 4000,
+  const qc = useQueryClient();
+  const key = ["journey-events", id];
+  const journey = useJourney(id).data; // same query as the page: deduplicated, no extra request
+  const q = useQuery({
+    queryKey: key,
+    queryFn: async () => {
+      const held = qc.getQueryData<EventsPage>(key);
+      let after = held?.next_after ?? 0;
+      const events = [...(held?.events ?? [])];
+      for (let i = 0; i < 20; i++) {
+        const page = await unwrap(api.GET("/api/v1/journeys/{journey_id}/events", { params: { path: { journey_id: id }, query: { after } } }));
+        const seen = new Set(events.map((e) => e.id));
+        events.push(...page.events.filter((e) => !seen.has(e.id)));
+        after = page.next_after;
+        if (page.events.length < EVENTS_PAGE) break;
+      }
+      return { events, next_after: after } satisfies EventsPage;
+    },
+    refetchInterval: () => (isBusy(journey) ? 4000 : isSettled(journey) ? false : 15000),
   });
+  const version = journey?.version;
+  const { refetch } = q;
+  useEffect(() => {
+    if (version !== undefined) void refetch();
+  }, [version, refetch]);
+  return q;
 }
 
 export function useCreateJourney() {

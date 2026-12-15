@@ -84,9 +84,9 @@ def to_suggestion(c: Candidate, city_names: dict[str, str]) -> LocationSuggestio
 
 async def search(db: AsyncSession, q: str, kinds: list[str] | None, limit: int) -> list[LocationSuggestion]:
     rows = await repo.candidates(db, q, kinds)
-    ranked = rank(q, [_cand(loc, sim) for loc, sim in rows], limit)
-    cities = await repo.get_many(db, list({c.city_id for c in ranked if c.city_id}))
-    return [to_suggestion(c, {k: v.name for k, v in cities.items()}) for c in ranked]
+    ranked = rank(q, [_cand(loc, sim) for loc, sim, _ in rows], limit)
+    city_names = {loc.city_id: name for loc, _, name in rows if loc.city_id and name}
+    return [to_suggestion(c, city_names) for c in ranked]
 
 
 @dataclass

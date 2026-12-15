@@ -3,6 +3,7 @@ import "./globals.css";
 import { fraunces, plexMono, plexSans } from "./fonts";
 import { Providers } from "./providers";
 import { AppShell } from "@/components/shell/AppShell";
+import { API_BASE_URL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "MargDarshak",
@@ -12,6 +13,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${fraunces.variable} ${plexSans.variable} ${plexMono.variable}`}>
+      <head>
+        {/* Perf (D-025): open the connection to the API while the page is still loading. */}
+        <link rel="preconnect" href={new URL(API_BASE_URL).origin} crossOrigin="anonymous" />
+      </head>
       <body>
         <Providers>
           <AppShell>{children}</AppShell>

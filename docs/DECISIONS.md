@@ -280,3 +280,27 @@ Until verified, model IDs come from `LLM_MODELS_JSON` defaults in config and are
 - **Step 1 implementation detail:** engine files import each other with explicit `.ts` paths so `node --test` runs
   them with built-in type stripping; `frontend/tsconfig.json` gains `allowImportingTsExtensions` (valid with
   `noEmit`; Next resolves these imports). Alternative considered: a bundler or `tsx` for tests (new dependency, rejected).
+
+## D-025 — Performance pass without feature loss (2026-12-16)
+Measured first (production build on :3000, warm local backend, fresh browser profile, median of 5): home LCP 1.78 s,
+hero visible 1.6 s, although the HTML was ready at 0.4 s. Cause: WakeGate replaced the whole page until /healthz and
+POST /sessions had answered, so the server HTML held only the wake card and the hero image was found late.
+- **Page renders at once; requests wait instead.** `lib/api/ready.ts` holds every API request in the client
+  middleware until the backend is awake and a session exists (`POST /sessions` waits only for the backend). Screens
+  show their own loading states meanwhile; nothing is faked. WakeGate always renders its children; the wake card
+  (companion, timer, Retry) is a fixed panel shown only if the API is still not ready after 1.2 s, so a warm start
+  never flashes it and nothing shifts. After: LCP 0.57 s, hero visible 0.9 s (same method).
+- **Hero image preloaded** (`preload()` of the relief texture on the home page) and **API preconnect** in the layout.
+- **Session creation has a 10 s timeout.** A request that never answered left every page waiting forever (seen in
+  e2e at cold start); abort marks the backend asleep, WakeGate pings and retries the session.
+- **Journey events are incremental.** `useJourneyEvents` asks only for events after `next_after` and appends them
+  (deduplicated by id; pages through the backend's 200-event limit, which previously hid newer events on long
+  journeys). Polls every 4 s while booking work runs, 15 s otherwise, and stops for COMPLETED/CANCELLED journeys with
+  no active Saga or open recovery case; any journey `version` change or mutation still fetches new events at once.
+- **Backend round trips:** idle-ping instead of `pool_pre_ping` (`db.py`, tests in `test_idle_ping.py`), notifications
+  in one query, location search joins the city name. Measured locally: notifications 413→250 ms,
+  locations/search 390→227 ms, sessions/me 254→166 ms.
+- **Supabase SDK loaded on demand** (`lib/supabase.ts`): home first-load JS 389→325 kB.
+- Kept as is: the lazily loaded three.js map (loads after the page is visible), every animation and image.
+- Not done: Redis or a queue (the delay is network round trips and Render sleep, not database work); deploying Render
+  in Singapore next to Supabase is the largest remaining gain and happens at deployment.

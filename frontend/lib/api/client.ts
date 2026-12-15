@@ -1,12 +1,14 @@
 "use client";
 /** All HTTP from the browser (§8.4). Adds X-Session-Token / Supabase bearer and Idempotency-Key,
- * maps 401 → session re-creation, network/502/503 → WakeGate, errors → ApiError with request ID. */
+ * maps 401 → session re-creation, network/502/503 → WakeGate, errors → ApiError with request ID. Requests wait
+ * for the backend and a session (ready.ts) instead of the whole page waiting. */
 import createClient, { type Middleware } from "openapi-fetch";
 import type { paths } from "./schema";
 import { API_BASE_URL } from "../constants";
 import { newIdempotencyKey } from "../idempotency";
 import { useAppStore } from "../store";
 import { supabaseAccessToken, supabaseEnabled } from "../supabase";
+import { whenApiReady } from "./ready";
 
 export class ApiError extends Error {
   constructor(
@@ -25,6 +27,7 @@ const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 const authMiddleware: Middleware = {
   async onRequest({ request }) {
+    await whenApiReady(request.method, request.url);
     const { sessionToken, authKind } = useAppStore.getState();
     if (authKind === "supabase" && supabaseEnabled()) {
       const jwt = await supabaseAccessToken();

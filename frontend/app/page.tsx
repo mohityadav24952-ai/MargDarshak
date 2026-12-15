@@ -4,6 +4,7 @@
  * line, the editorial headline, and the planner (form or chat, both real) overlapping the scene. A heritage photo
  * of the destination replaces the drawn sky once one is chosen. No route, vehicle or price appears before a search. */
 import { useCallback, useEffect, useState } from "react";
+import { preload } from "react-dom";
 import { Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import { AirplaneTilt, Bed, Bus, ChatCircleText, Compass, Train } from "@phosphor-icons/react";
 import { SearchForm, type PlannerRoute } from "@/components/search/SearchForm";
@@ -11,6 +12,7 @@ import { ChatPanel } from "@/components/chat/ChatPanel";
 import { HeritageBackdrop } from "@/components/heritage/HeritageBackdrop";
 import { Ledge } from "@/components/heritage/Ledge";
 import { HeroIndiaMap } from "@/components/map/HeroIndiaMap";
+import { RELIEF_TEXTURE } from "@/components/map/IndiaRelief";
 import { CompassRose } from "@/components/brand/CompassRose";
 import { MascotDialogue } from "@/components/content/MascotDialogue";
 import { TravelQuote } from "@/components/content/TravelQuote";
@@ -27,6 +29,8 @@ const FEATURES = [
 ];
 
 export default function Home() {
+  // Perf (D-025): the relief texture is the hero's largest image; fetch it with the HTML, not after hydration.
+  preload(RELIEF_TEXTURE, { as: "image", fetchPriority: "high" });
   const [route, setRoute] = useState<PlannerRoute>({ from: null, to: null, travellers: 1 });
   const [firstVisit, setFirstVisit] = useState(false);
   useEffect(() => {
