@@ -19,6 +19,24 @@ Demo banner, ticket language and accessibility rules are unchanged.
 - **Rahii:** the 3D explorer bird of the `prompts/UI2` character sheet is the target and a mandatory deliverable;
   the shaded SVG (`RahiiFigure.tsx`) is the low-tier fallback only.
 
+## Night Route implementation map (stages 3–11, D-023)
+| Screen / pattern | Code | Classes |
+|---|---|---|
+| Search activity | `components/results/SearchActivity.tsx` | segments grouped by mode, one combining step |
+| Route card | `components/results/RouteCard.tsx`, `RiskChip.tsx`, `JourneyStrip.tsx` | timetable times, +day mark, `--mode-*` tokens |
+| Itinerary rail + leg details | `components/option/LegTimeline.tsx`, `LegDetails.tsx` | `.leg-details` disclosure, badge per attribute |
+| Journeys list | `app/journeys/page.tsx` | `.journey-row`, upcoming / past |
+| Booking workspace | `components/booking/BookingWorkspace.tsx`, `LegBookingCard.tsx`, `TravellerForm.tsx`, `EventTimeline.tsx` | `.journey-head`, `.callout[data-tone]`, `.step`, `.booking-card.ticket`, `.booking-facts`, `.history` |
+| Trip progress | `components/booking/TripProgress.tsx` | `.progress-*`; schedule-based, never live tracking |
+| Status | `components/booking/StatusPill.tsx`, `lib/status.ts` (`journeyTone`) | `.status-pill[data-tone]` + text, never colour alone |
+| Recovery | `app/recovery/[caseId]/page.tsx`, `components/recovery/RecoveryOptionCard.tsx` | recommended marker + label |
+| About / Demo | `app/about/page.tsx`, `app/demo/page.tsx` | `.about-*`, `.scenario-grid`, two-step confirm |
+| Dialogs, drawer, popover | `ApprovalDialog`, `ModeSwitchDialog`, `PolicyAssistantDrawer`, `NotificationBell` | `.modal-overlay`, `.modal`, `.drawer`, `.popover` |
+| Shared states | `components/ui/EmptyState.tsx`, `ErrorState.tsx`, `app/not-found.tsx`, `app/error.tsx` | `.empty-state`, `.error-state` (request ID), `.fallback-page` |
+| Forms | travellers, return date, hotel nights | `.form-card`, `.field-label`, `.field-input` |
+
+Rules kept: one WebGL canvas per screen; Simulation is lilac + hatch + the word; buttons carry no glow; small screens wrap the nav rather than hide items.
+
 ## Implementation map (Phase 6)
 | Spec | Code |
 |---|---|

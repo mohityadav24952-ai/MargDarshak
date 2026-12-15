@@ -3,6 +3,7 @@ import type { LegOut, TransferOut } from "@/lib/api/types";
 import { dayDate, duration, money, MODE_LABEL, placeName, time } from "@/lib/format";
 import { ProvenanceRow } from "@/components/provenance/ProvenanceBadge";
 import { RiskChip } from "@/components/results/RiskChip";
+import { LegDetails } from "./LegDetails";
 
 /** Itinerary (cinematic stage 5, D-023): a vertical rail of stops. Each leg is a card on the rail with its own
  * mode, service, times, classes, price and provenance; each change between legs is a gap on the rail with the
@@ -72,6 +73,7 @@ export function LegRow({ leg, onAlternatives, onHandoff, active }: {
           </ul>
         )}
         <ProvenanceRow provenance={leg.provenance} />
+        <LegDetails leg={leg} />
         {(onAlternatives || (onHandoff && !leg.is_simulated)) && (
           <div className="itin-actions">
             {onAlternatives && (

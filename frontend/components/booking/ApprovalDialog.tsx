@@ -33,7 +33,7 @@ function Summary({ kind, s }: { kind: string; s: Any }) {
     <div className="grid gap-2">
       {kind === "RECOVERY_PLAN" && <p className="font-medium">{String(s.title)}</p>}
       {legs.length > 0 && (
-        <table className="w-full text-sm">
+        <table className="data-table">
           <caption className="text-left font-medium">Cancellations</caption>
           <thead>
             <tr className="text-left text-ink-muted"><th>Leg</th><th>Paid</th><th>Fee</th><th>Refund</th></tr>
@@ -67,10 +67,10 @@ export function ApprovalDialog({ approvalId, journeyId, onClose }: { approvalId:
   const decide = (decision: "approve" | "reject") =>
     a && d.mutate({ approvalId: a.id, decision, payload_hash: a.payload_hash }, { onSuccess: onClose });
   return (
-    <ModalOverlay isOpen onOpenChange={(o) => !o && onClose()} isDismissable className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <Modal className="w-full max-w-lg rounded-[var(--radius-lg)] bg-surface p-6 shadow-lg">
+    <ModalOverlay isOpen onOpenChange={(o) => !o && onClose()} isDismissable className="modal-overlay">
+      <Modal className="modal">
         <Dialog className="grid gap-3 outline-none">
-          <Heading slot="title" className="text-lg font-semibold">
+          <Heading slot="title" className="summary-title">
             {a?.kind === "PRICE_INCREASE" ? "Approve the new price?" : a?.kind === "RECOVERY_PLAN" ? "Approve this recovery plan?" : "Cancel this booking?"}
           </Heading>
           {q.isLoading && <p>Loading…</p>}
@@ -79,18 +79,21 @@ export function ApprovalDialog({ approvalId, journeyId, onClose }: { approvalId:
             <>
               <Summary kind={a.kind} s={a.summary as Any} />
               {a.status === "PENDING" ? (
-                <p className="text-sm text-ink-muted" aria-live="polite">This approval expires in <span className="mono">{left}</span>. Nothing changes until you approve.</p>
+                <p className="text-sm text-ink-muted">
+                  This approval expires in <span className="mono" aria-hidden>{left}</span>
+                  <span className="sr-only">{a.expires_at ? `at ${new Date(a.expires_at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}` : ""}</span>. Nothing changes until you approve.
+                </p>
               ) : (
                 <p role="status" className="text-sm">This approval is {a.status.toLowerCase()}; nothing will change.</p>
               )}
               <p className="mono text-xs text-ink-muted break-all">Approval code {a.payload_hash.slice(0, 12)}…</p>
               {d.isError && <ErrorState error={d.error} />}
               <div className="flex justify-end gap-2">
-                <Button className="rounded-[var(--radius-sm)] px-3 py-2" onPress={() => (a.status === "PENDING" ? decide("reject") : onClose())}>
+                <Button className="btn btn-secondary" onPress={() => (a.status === "PENDING" ? decide("reject") : onClose())}>
                   {a.status === "PENDING" ? "Keep as is" : "Close"}
                 </Button>
                 {a.status === "PENDING" && (
-                  <Button isDisabled={d.isPending} className="rounded-[var(--radius-sm)] bg-teal px-3 py-2 text-surface disabled:opacity-50" onPress={() => decide("approve")}>
+                  <Button isDisabled={d.isPending} className="btn btn-primary" onPress={() => decide("approve")}>
                     {d.isPending ? "Approving…" : "Approve"}
                   </Button>
                 )}

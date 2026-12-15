@@ -2,14 +2,16 @@
 /** One journey leg: facts with provenance, booking state and the actions the server allows. */
 import { useState } from "react";
 import { Button, Input, Label, TextField } from "react-aria-components";
+import { AirplaneTilt, ArrowSquareOut, Bed, Bus, Car, Train } from "@phosphor-icons/react";
 import type { JourneyLegOut, ProvenanceTagOut } from "@/lib/api/types";
 import { ProvenanceBadge, ProvenanceRow } from "@/components/provenance/ProvenanceBadge";
 import { StatusPill } from "./StatusPill";
-import { dayDate, placeName, rupees, time } from "@/lib/format";
+import { dayDate, MODE_LABEL, placeName, rupees, time } from "@/lib/format";
 import { SOURCE } from "@/lib/status";
 
 type Facets = Record<"schedule" | "price" | "availability" | "booking", ProvenanceTagOut>;
 const UNAV: ProvenanceTagOut = { label: "UNAVAILABLE" };
+const MODE_ICON = { FLIGHT: AirplaneTilt, TRAIN: Train, BUS: Bus, CAB: Car } as const;
 
 export function facetsOf(p: Record<string, unknown>): Facets {
   const g = (k: string) => (p[k] as ProvenanceTagOut | undefined) ?? UNAV;
@@ -38,30 +40,36 @@ export function LegBookingCard({
   const stay = leg.kind === "stay";
   const title = stay
     ? `${(leg.property as { name?: string } | null)?.name ?? leg.service_name ?? "Stay"}`
-    : `${placeName(leg.from_city ?? "")} → ${placeName(leg.to_city ?? "")}`;
+    : `${placeName(leg.from_city ?? "")} to ${placeName(leg.to_city ?? "")}`;
+  const Icon = stay ? Bed : MODE_ICON[leg.mode as keyof typeof MODE_ICON] ?? Car;
   const can = (a: string) => leg.actions.includes(a);
   const cancelling = leg.status === "CANCELLING";
   return (
     <article
       aria-labelledby={`leg-${leg.id}`}
-      className={`ticket grid gap-2 rounded-[var(--radius-md)] border bg-surface p-3 px-5 ${leg.is_simulated ? "border-sim" : "border-line"} ${leg.is_active ? "" : "opacity-60"}`}
+      className="booking-card ticket"
+      data-sim={leg.is_simulated || undefined}
+      data-inactive={!leg.is_active || undefined}
     >
-      <header className="flex flex-wrap items-center gap-2">
-        <span className="mono text-xs text-ink-muted">Leg {leg.seq}</span>
-        <h3 id={`leg-${leg.id}`} className="font-semibold">{title}</h3>
-        <span className="text-sm text-ink-muted">{stay ? "Hotel" : leg.mode.toLowerCase()} · {leg.service_name}</span>
+      <header className="booking-card-head">
+        <span className="itin-node" aria-hidden><Icon size={16} weight="bold" /></span>
+        <div className="min-w-0 flex-1">
+          <p className="itin-mode">{stay ? "Stay" : MODE_LABEL[leg.mode] ?? leg.mode}<span className="sr-only">, leg {leg.seq}</span>{leg.service_name ? ` · ${leg.service_name}` : ""}</p>
+          <h3 id={`leg-${leg.id}`} className="itin-card-title">{title}</h3>
+        </div>
         <StatusPill status={leg.status} />
-        {!leg.is_active && leg.replaced_by_leg_id && <span className="text-xs text-ink-muted">(replaced)</span>}
+        {!leg.is_active && leg.replaced_by_leg_id && <span className="text-xs text-ink-muted">Replaced</span>}
       </header>
-      <p className="mono text-sm">
-        {stay ? "Check-in" : "Leaves"} {dayDate(leg.depart_at)} {time(leg.depart_at)} · {stay ? "check-out" : "arrives"} {dayDate(leg.arrive_at)} {time(leg.arrive_at)}
-        {leg.price_min_minor != null && ` · ${rupees(leg.price_min_minor)}${leg.price_max_minor && leg.price_max_minor !== leg.price_min_minor ? `–${rupees(leg.price_max_minor)}` : ""}`}
-      </p>
+      <dl className="booking-facts">
+        <div><dt>{stay ? "Check-in" : "Leaves"}</dt><dd><span className="mono">{time(leg.depart_at)}</span> {dayDate(leg.depart_at)}</dd></div>
+        <div><dt>{stay ? "Check-out" : "Arrives"}</dt><dd><span className="mono">{time(leg.arrive_at)}</span> {dayDate(leg.arrive_at)}</dd></div>
+        <div><dt>Fare</dt><dd className="mono">{leg.price_min_minor != null ? `${rupees(leg.price_min_minor)}${leg.price_max_minor && leg.price_max_minor !== leg.price_min_minor ? `–${rupees(leg.price_max_minor)}` : ""}` : "Not available"}</dd></div>
+      </dl>
       <ProvenanceRow provenance={facetsOf(leg.provenance)} />
       {b && (
-        <div className="rounded-[var(--radius-sm)] border border-line p-2 text-sm">
+        <div className="booking-ref">
           <p>
-            Booking <span className="mono">{b.supplier_ref ?? "pending"}</span> · {b.status.toLowerCase().replaceAll("_", " ")}
+            Booking reference <span className="mono">{b.supplier_ref ?? "pending"}</span>, {b.status.toLowerCase().replaceAll("_", " ")}
             {b.amount_minor != null && ` · ${rupees(b.amount_minor)}`}
           </p>
           {b.confirmation_source && (
@@ -76,36 +84,36 @@ export function LegBookingCard({
         </div>
       )}
       {(can("handoff_open") || can("handoff_confirm")) && leg.handoff_url && (
-        <div className="grid gap-2 rounded-[var(--radius-sm)] border border-line p-2 text-sm">
+        <div className="booking-handoff">
           <p>{cancelling ? "Cancel this booking on the supplier site, then tell us the outcome." : "Book this leg on the supplier site, then enter the reference here."}</p>
-          <a className="underline" href={leg.handoff_url} target="_blank" rel="noopener noreferrer" onClick={() => can("handoff_open") && onHandoffOpened()}>
-            Open supplier site (new tab)
+          <a className="btn btn-secondary w-fit" href={leg.handoff_url} target="_blank" rel="noopener noreferrer" onClick={() => can("handoff_open") && onHandoffOpened()}>
+            <ArrowSquareOut aria-hidden size={16} /> Open the supplier site<span className="sr-only"> (new tab)</span>
           </a>
           {can("handoff_confirm") && (
             <div className="flex flex-wrap items-end gap-2">
               {!cancelling && (
                 <TextField value={ref} onChange={setRef} maxLength={64}>
-                  <Label className="text-xs">Booking reference</Label>
-                  <Input className="rounded-[var(--radius-sm)] border border-line px-2 py-1 mono" />
+                  <Label className="field-label">Booking reference</Label>
+                  <Input className="field-input mono" />
                 </TextField>
               )}
               {cancelling ? (
-                <Button className="btn btn-primary px-2 py-1" onPress={() => onHandoffConfirm("cancelled")}>I cancelled it</Button>
+                <Button className="btn btn-primary" onPress={() => onHandoffConfirm("cancelled")}>I cancelled it</Button>
               ) : (
                 <>
-                  <Button isDisabled={!ref.trim() || busy} className="btn btn-primary px-2 py-1" onPress={() => onHandoffConfirm("booked", ref.trim())}>
+                  <Button isDisabled={!ref.trim() || busy} className="btn btn-primary" onPress={() => onHandoffConfirm("booked", ref.trim())}>
                     I booked it
                   </Button>
-                  <Button className="btn btn-secondary px-2 py-1" onPress={() => onHandoffConfirm("not_booked")}>Couldn’t book</Button>
+                  <Button className="btn btn-secondary" onPress={() => onHandoffConfirm("not_booked")}>Couldn’t book</Button>
                 </>
               )}
             </div>
           )}
         </div>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="booking-actions">
         {can("book") && (
-          <Button isDisabled={busy} onPress={onBook} className="rounded-[var(--radius-sm)] bg-teal px-3 py-1.5 text-surface disabled:opacity-50">
+          <Button isDisabled={busy} onPress={onBook} className="btn btn-primary">
             {leg.status === "FAILED" ? "Retry booking" : leg.booking_mode === "SIMULATED" ? "Book (demo)" : "Book on supplier site"}
           </Button>
         )}

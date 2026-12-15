@@ -11,15 +11,15 @@ export function ModeSwitchDialog() {
   const target = !demo;
   return (
     <DialogTrigger>
-      <Button className="btn btn-primary px-3 py-1 text-sm">
+      <Button className="btn btn-primary">
         {demo ? "Switch to Live Mode" : "Switch to Demo Mode"}
       </Button>
-      <ModalOverlay className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-        <Modal className="w-full max-w-md rounded-[var(--radius-lg)] bg-surface p-6 shadow-lg">
+      <ModalOverlay className="modal-overlay">
+        <Modal className="modal">
           <Dialog className="outline-none">
             {({ close }) => (
               <>
-                <Heading slot="title" className="text-lg font-semibold">
+                <Heading slot="title" className="summary-title">
                   {target ? "Switch to Demo Mode?" : "Switch to Live Mode?"}
                 </Heading>
                 <p className="mt-2 text-ink-muted">
@@ -32,9 +32,9 @@ export function ModeSwitchDialog() {
                 </p>
                 {m.error && <p role="alert" className="mt-2 text-danger">{friendlyError(m.error).title}</p>}
                 <div className="mt-5 flex justify-end gap-2">
-                  <Button className="rounded-[var(--radius-sm)] px-3 py-2" onPress={close}>Cancel</Button>
+                  <Button className="btn btn-secondary" onPress={close}>Cancel</Button>
                   <Button
-                    className="rounded-[var(--radius-sm)] bg-teal px-3 py-2 text-surface"
+                    className="btn btn-primary"
                     isDisabled={m.isPending}
                     onPress={() => m.mutate(target, { onSuccess: close })}
                   >

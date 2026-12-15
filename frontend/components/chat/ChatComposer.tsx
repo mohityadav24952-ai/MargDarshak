@@ -21,7 +21,7 @@ export function ChatComposer({ onSend, busy, placeholder }: { onSend: (t: string
           className="w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-2"
         />
       </TextField>
-      <Button type="submit" isDisabled={busy || !text.trim()} className="rounded-[var(--radius-sm)] bg-teal px-3 py-2 text-surface disabled:opacity-50">
+      <Button type="submit" isDisabled={busy || !text.trim()} className="btn btn-primary">
         {busy ? "Sending…" : "Send"}
       </Button>
     </form>

@@ -17,9 +17,9 @@ export function NotificationBell() {
     <DialogTrigger>
       <Button aria-label={`Notifications, ${unread} unread`} className="icon-btn relative">
         <Bell aria-hidden size={20} />
-        {unread > 0 && <span className="mono absolute -right-1 -top-1 rounded-full bg-danger px-1 text-[10px] text-surface">{unread}</span>}
+        {unread > 0 && <span className="mono absolute -right-1 -top-1 rounded-full bg-danger px-1 text-[10px] text-on-accent">{unread}</span>}
       </Button>
-      <Popover placement="bottom end" className="w-80 rounded-[var(--radius-md)] border border-line bg-surface p-2 shadow-lg">
+      <Popover placement="bottom end" className="popover w-80">
         <Dialog aria-label="Notifications" className="grid max-h-96 gap-1 overflow-auto outline-none">
           {!q.data?.items.length && <p className="p-2 text-sm text-ink-muted">No notifications.</p>}
           {q.data?.items.map((n) => (
