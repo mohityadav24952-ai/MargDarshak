@@ -36,3 +36,9 @@ Thumbs.db
 # Playwright
 frontend/test-results/
 frontend/playwright-report/
+
+# local working material (not for publication)
+prompts/
+frontend/public/mascots/candidates/
+frontend/public/mascots/source/
+*.log
