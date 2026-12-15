@@ -252,3 +252,31 @@ Until verified, model IDs come from `LLM_MODELS_JSON` defaults in config and are
   - Demo centre: deleting demo journeys now needs a second, explicit confirm (it was one click).
   - Primary buttons lose their gold glow shadow (brief: no decorative glows). Below 640 px the main nav wraps to two rows; before, "About" and "Policy help" were off-screen with no scroll cue.
 - **Rahii production attempts (2026-12-15), outcome: on hold by the user.** Meshy free: generation, remesh, auto-rig and three clips work, but every export needs a paid plan, so the free route ends at download. The model stays in the user's Meshy account. Hugging Face Hunyuan3D-2.1: the textured pipeline exceeds the free ZeroGPU duration; Hunyuan3D-2: shape only. Tripo free: exports allowed but non-commercial and public; no free rig. Mint Modeler: paid generation. Tencent Hunyuan 3D studio: needs the user's own login; not tried. No paid plan was bought (user rule: free only). The SVG remains the fallback and is not the final mascot.
+
+## D-024 (2026-12-15): Rahii is one SVG + CSS character driven by a pure engine; supersedes parts of D-016 and D-023
+- **User decisions (2026-12-15), after the Placey audit and the Rahii proposal:**
+  1. **Rahii is the only final mascot.** Panda, explorer cat, the companion picker and the 3D mascot path are retired,
+     but only after the new Rahii has replaced every current mascot use, all relevant tests pass and the user has
+     approved the removal. Nothing is deleted before that. Three.js stays for the map.
+  2. **Placement:** one contextual Rahii slot inside each screen (no fixed corner mascot); size and placement adapt to
+     screen and context. The compact chat version and the larger WakeGate/home presentation stay.
+  3. **Docs:** DESIGN.md §9 is updated and D-016/D-023 are superseded here, keeping the history below them intact.
+- **Supersedes in D-016:** the three selectable companions (Rahii, panda, explorer cat) and the picker. The D-017
+  content library and selector stay; panda and cat lines stay in the repository until the approved removal.
+- **Supersedes in D-023:** "Rahii 3D is a mandatory deliverable" and "the SVG is only the fallback". Rahii is now a
+  modular SVG + CSS character for the current implementation (no 3D mascot; no Blender, paid generation or local
+  models; ₹0). The rest of D-023 (Night Route tokens, tiers, screens, one canvas per screen) is unchanged. The 3D
+  attempts recorded in D-023 remain as history.
+- **Architecture (from the Placey audit; reuse / improve / new):** mood, reaction, expression, motion and speech are
+  separate channels. Pure engine in `frontend/components/rahii/engine/` (no React, no DOM, no clock reads):
+  `events.ts` (typed product events, real state only), `planner.ts` (event → intent: priority 0 critical … 5
+  ambient, scope, dedupe key/window, cooldown, speech context, cancels), `arbiter.ts` (one reducer: duplicate →
+  cooldown → hidden tab → typing → cancels → play / preempt / queue with TTL, max 2; `route`, `visibility`, `typing`,
+  `reset`; `nextDeadline` so a host needs one timer), `context.ts` (mood from stored statuses), `machine.ts`
+  (presentation), `speech.ts` (`canSpeak`, reading time, only priorities 0–1 announced; lines from the unchanged D-017
+  selector), `ambient.ts` + `rng.ts` (seeded). Placey patterns reused: pure rule modules, reading-time formula,
+  speech kinds with a hold, emit after success. Improved: priority arbitration and queue (Placey has one reaction
+  slot and a FIFO motion queue), dedupe, scoped route changes, seeded randomness, tests (Placey has none).
+- **Step 1 implementation detail:** engine files import each other with explicit `.ts` paths so `node --test` runs
+  them with built-in type stripping; `frontend/tsconfig.json` gains `allowImportingTsExtensions` (valid with
+  `noEmit`; Next resolves these imports). Alternative considered: a bundler or `tsx` for tests (new dependency, rejected).

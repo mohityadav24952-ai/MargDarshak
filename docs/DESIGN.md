@@ -16,8 +16,16 @@ Demo banner, ticket language and accessibility rules are unchanged.
 - **Shape and motion:** radius by hierarchy (control 8, panel 14, planner 22). One orchestrated entrance per screen
   (`--dur-scene`); other motion answers an action. Reduced motion and the STATIC tier stop all non-essential motion.
 - **Tiers:** STATIC / 2D / 3D (`lib/visual.ts`); 3D is progressive enhancement, one canvas per screen, lazy, on demand.
-- **Rahii:** the 3D explorer bird of the `prompts/UI2` character sheet is the target and a mandatory deliverable;
-  the shaded SVG (`RahiiFigure.tsx`) is the low-tier fallback only.
+- **Rahii (D-024, replaces the D-023 3D target and §9 below):** Rahii, the blue explorer bird of the `prompts/UI2`
+  character sheet (warm brown eyes, orange beak, explorer hat with compass badge, orange scarf, backpack with
+  bedroll, cream chest), is the only mascot. One modular SVG (viewBox 120×140) whose parts (body, head, eyes with
+  separate pupils and eyelids, brows, two-part beak, wings, feet, hat, scarf, pack) move independently; expressions
+  are data set as CSS custom properties, so a mood never swaps the drawing. Motion is CSS keyframes on transform and
+  opacity, paused when the tab is hidden or Rahii is off screen; reduced motion is scoped to Rahii. No filters, glow
+  or emoji; a thin gold rim light ties it to the night scene. One contextual slot per screen (compact in chat, large
+  on WakeGate and home). Behaviour comes from the pure engine in `components/rahii/engine/` (D-024). Status: engine
+  built (step 1); character, motion, host and screen replacement are later steps. Until then the existing SVG
+  companion (`RahiiFigure.tsx`, `CompanionArt.tsx`) stays in use.
 
 ## Night Route implementation map (stages 3–11, D-023)
 | Screen / pattern | Code | Classes |
@@ -234,6 +242,8 @@ JourneyStrip, LegRow, TransferBlock, RouteCard, BoardingPassCard, ApprovalDialog
 (lists exact actions, amounts, fees, expiry countdown), EventTimeline, Toast, EmptyState, 
 ErrorState (with request ID), Skeletons sized to final content, DemoBanner, ModeTag.
 9. Rahii: original mascot specification
+[Superseded by D-024: Rahii is the explorer bird described in the Night Route section at the top of this file. The
+"living milestone" text below is the original approved proposal, kept unchanged as history.]
 Concept: Rahii is a small, living Indian highway milestone: a rounded white stone body 
 with a saffron cap, two large expressive eyes on the face plate, short legs, and a tiny 
 satchel strap. The face plate shows a three-letter place code and a number (for example 
