@@ -9,8 +9,7 @@ import { useRun, useSearchSession } from "@/lib/api/hooks/search";
 import type { OptionOut } from "@/lib/api/types";
 import { RouteCard } from "@/components/results/RouteCard";
 import { ResultsToolbar, type SortKey } from "@/components/results/ResultsToolbar";
-import { SearchProgress } from "@/components/results/SearchProgress";
-import { AgentActivity } from "@/components/results/AgentActivity";
+import { SearchActivity } from "@/components/results/SearchActivity";
 import { InterruptedRun } from "@/components/results/InterruptedRun";
 import { ReturnDateForm } from "@/components/search/ReturnDateForm";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -103,13 +102,10 @@ export default function PlanPage({ params }: { params: Promise<{ searchId: strin
 
       <div className="plan-grid">
         <div className="grid min-w-0 gap-4">
-          {run.data && (
-            <AgentActivity progress={run.data.progress} running={running} completed={run.data.status === "completed"} hasBudget={Boolean(req.budget_max_minor)} />
-          )}
-          {run.data && run.data.progress.length > 0 && <SearchProgress progress={run.data.progress} running={running} />}
+          {run.data && <SearchActivity run={run.data} />}
           {running && !run.data?.progress.length && <Skeleton className="h-32" />}
 
-          {run.data?.status === "failed" && (
+          {(run.data?.status === "failed" || run.data?.status === "stale") && (
             <InterruptedRun
               searchId={searchId}
               interrupted={run.data.interrupted}
@@ -123,7 +119,7 @@ export default function PlanPage({ params }: { params: Promise<{ searchId: strin
 
           {run.data?.status === "completed" && (
             <>
-              {run.data.explanation && <p className="rounded-[var(--radius-md)] bg-surface-2 p-3 text-sm">{run.data.explanation}</p>}
+              {run.data.explanation && <p className="results-explain">{run.data.explanation}</p>}
               <ResultsToolbar
                 sort={sort}
                 onSort={setSort}
@@ -136,19 +132,19 @@ export default function PlanPage({ params }: { params: Promise<{ searchId: strin
                 <EmptyState title="No route found for these details">Nothing was invented to fill the gap. Try another date, allow more modes, relax the budget or deadline, or pick a nearby city.</EmptyState>
               )}
               {real.length > 0 && (
-                <ol className="grid gap-3" aria-label="Routes">
+                <ol className="results-list" aria-label="Routes">
                   {real.map((o) => (
-                    <li key={o.id} onMouseEnter={() => setFocusId(o.id)} onFocus={() => setFocusId(o.id)}><RouteCard option={o} searchId={searchId} /></li>
+                    <li key={o.id} onMouseEnter={() => setFocusId(o.id)} onFocus={() => setFocusId(o.id)}><RouteCard option={o} searchId={searchId} onMap={o.id === mapOption?.id} /></li>
                   ))}
                 </ol>
               )}
               {sim.length > 0 && !hideSim && (
-                <section aria-labelledby="sim-h" className="sim-hatch grid gap-3 rounded-[var(--radius-md)] border border-sim p-3">
-                  <h2 id="sim-h" className="font-semibold text-sim">Demo inventory, not real buses</h2>
+                <section aria-labelledby="sim-h" className="sim-group sim-hatch">
+                  <h2 id="sim-h" className="sim-group-h">Demo inventory, not real buses</h2>
                   <p className="text-sm">These routes include simulated listings. Booking them issues no ticket.</p>
-                  <ol className="grid gap-3">
+                  <ol className="results-list">
                     {sim.map((o) => (
-                      <li key={o.id} onMouseEnter={() => setFocusId(o.id)} onFocus={() => setFocusId(o.id)}><RouteCard option={o} searchId={searchId} /></li>
+                      <li key={o.id} onMouseEnter={() => setFocusId(o.id)} onFocus={() => setFocusId(o.id)}><RouteCard option={o} searchId={searchId} onMap={o.id === mapOption?.id} /></li>
                     ))}
                   </ol>
                 </section>
@@ -158,7 +154,7 @@ export default function PlanPage({ params }: { params: Promise<{ searchId: strin
         </div>
         <aside className="plan-aside grid gap-4" aria-label="Map and notes">
           <RouteMap originId={req.origin_id ?? null} destinationId={req.destination_id ?? null} legs={mapLegs} />
-          {mapOption && <p className="text-xs text-ink-muted">Map shows: option {mapOption.rank}{mapOption.contains_simulated ? " (demo inventory)" : ""}. Hover or focus a route to see it.</p>}
+          {mapOption && <p className="map-caption" aria-live="polite">Map shows option {mapOption.rank}{mapOption.contains_simulated ? " (demo inventory)" : ""}. Point at or tab to a route to show it here.</p>}
           {run.data?.status === "completed" && (
             <TravelQuote context={real.length + sim.length > 0 ? "route_comparison" : "no_results"} themes={themes} partySize={travellers || null} />
           )}

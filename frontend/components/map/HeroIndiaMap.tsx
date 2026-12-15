@@ -10,6 +10,8 @@ import { useLocationPoints } from "@/lib/api/hooks/locations";
 import { mark3dFailed, useVisualTier } from "@/lib/visual";
 import { ReliefBase } from "./IndiaRelief";
 import type { MapMark } from "./IndiaMap3D";
+import { useCompanion3dPlanned } from "@/components/companion/manifest";
+import { useAppStore } from "@/lib/store";
 
 const IndiaMap3D = lazy(() => import("./IndiaMap3D"));
 
@@ -25,7 +27,11 @@ export function HeroIndiaMap({ originId, destinationId }: { originId: string | n
     destinationId && points[destinationId] ? { ...points[destinationId], role: "To" as const } : null,
   ].filter((m): m is MapMark => Boolean(m));
   const described = marks.map((m) => `${m.role} ${m.name}`).join(", ");
-  const use3d = tier === "3d" && !failed;
+  // One WebGL canvas per screen: a 3D companion on the home screen takes the canvas and the map stays SVG until
+  // Rahii is composed into this scene (Rahii track R5, D-023). Wait for the manifest before starting the scene.
+  const companion = useAppStore((s) => s.companion);
+  const companion3d = useCompanion3dPlanned(tier === "3d", companion);
+  const use3d = tier === "3d" && !failed && companion3d === false;
 
   return (
     <figure className="hero-map" data-tier={use3d ? "3d" : tier} aria-label={described ? `Map of India marking ${described}` : "Map of India"}>

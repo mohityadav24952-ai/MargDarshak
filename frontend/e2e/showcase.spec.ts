@@ -20,22 +20,24 @@ const cities: Record<string, City> = Object.fromEntries(
     .map(([id, name, state, lat, lon]) => [id, { id, kind: "city", name, state, lat: Number(lat), lon: Number(lon), city_id: null, city_name: name, members: [] }]),
 );
 
-const sim = { primary: "SIMULATED", secondary: [], note: "Test fixture" };
+const simTag = { label: "SIMULATED", note: "Test fixture" };
 const leg = (seq: number, mode: string, from: string, to: string, dep: string, arr: string, min: number, name: string) => ({
   seq, mode, from_loc: from, to_loc: to, from_city: from, to_city: to, depart_at: dep, arrive_at: arr, duration_min: min,
   service_name: name, summary: name, option_ref: `x${seq}`, offer_provider_id: "sim", booking_mode: "SIMULATED", is_simulated: true,
   flexible_timing: false, overnight: false, classes: [], price: { min_minor: 300000, max_minor: 300000, currency: "INR", basis: "fixed" },
-  provenance: sim, attributes: {},
+  provenance: { schedule: simTag, price: simTag, availability: simTag, booking: simTag }, attributes: {},
 });
 const option = {
-  id: "opt-1", rank: 1, label: "recommended", contains_simulated: true, provenance_summary: "SIMULATED", risk_level: "low",
+  id: "opt-1", rank: 1, label: "recommended", contains_simulated: true, provenance_summary: "SIMULATED", risk_level: "SAFE",
   depart_at: "2026-12-21T06:10:00+05:30", arrive_at: "2026-12-21T14:40:00+05:30", duration_min: 510, transfers: 1,
   cost: { min_minor: 900000, max_minor: 900000, currency: "INR", basis: "fixed" },
   legs: [
     leg(1, "TRAIN", "city:dehradun", "city:delhi", "2026-12-21T06:10:00+05:30", "2026-12-21T11:55:00+05:30", 345, "Demo train"),
     leg(2, "FLIGHT", "city:delhi", "city:bengaluru", "2026-12-21T14:00:00+05:30", "2026-12-21T16:50:00+05:30", 170, "Demo flight"),
   ],
-  connections: [{ at: "city:delhi", margin_min: 125 }], reasons: [{ code: "CONTAINS_SIMULATED_LEG", params: {} }],
+  connections: [{ hub: "city:delhi", gap_min: 125, required_buffer_min: 150, transfer_min: 75, margin_min: 125, risk: "SAFE",
+    transfer_provenance: "ESTIMATED", overnight_layover: false }],
+  reasons: [{ code: "CONTAINS_SIMULATED_LEG", params: {} }], last_mile: [], is_demo: true, arrive_city_centre_at: null,
 };
 const progress = [
   { mode: "TRAIN", segment: "city:dehradun>city:delhi@2026-12-21", state: "done", count: 4, simulated_count: 0, provenance: "STATIC", notes: [] },
@@ -68,6 +70,9 @@ async function mockApi(page: Page, runStatus: "running" | "completed") {
     if (p === `/planner/runs/${RUN}` || p.includes(RUN))
       return json({ id: RUN, status: runStatus, progress: runStatus === "running" ? progress : progress.map((x) => ({ ...x, state: "done" })),
         options: runStatus === "completed" ? [option] : [], interrupted: false, error: null, explanation: null });
+    if (p === "/options/opt-1") return json(option);
+    if (p === "/hotels/search")
+      return json({ city_id: "city:bengaluru", check_in: "2026-12-21", check_out: "2026-12-22", is_demo: true, attribution: "", properties: [], note: null });
     return json({ error: { code: "NOT_FOUND", message: "Not mocked", request_id: "e2e" } }, 404);
   });
 }
@@ -79,7 +84,7 @@ for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile
     await page.setViewportSize(vp);
     await mockApi(page, "completed");
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/next journey/i);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/exploration of India/i);
     await expect(page.locator("[data-companion]").first()).toBeVisible();
     await expect(page.getByTestId("travel-quote").locator("blockquote")).toBeVisible();
     await shot(page, `01-home-${vp.name}`);
@@ -107,7 +112,7 @@ test("plan: agent activity from the run, route header, map", async ({ page }) =>
   await mockApi(page, "running");
   await page.goto(`/plan/${SS}?run=${RUN}`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/Dehradun/i);
-  await expect(page.getByRole("region", { name: "Agent activity" })).toContainText("Exploring trains");
+  await expect(page.getByRole("region", { name: "Planning your journey" })).toContainText(/route segments checked/);
   await page.waitForTimeout(1500);
   await shot(page, "04-plan-running");
 });
@@ -120,7 +125,25 @@ test("plan: completed run, simulated option labelled, map draws the legs", async
   await expect(page.getByRole("img", { name: /Flight: Delhi to Bengaluru/ })).toBeAttached();
   await page.waitForTimeout(1500);
   await shot(page, "05-plan-results");
+  await page.locator(".route-card").first().screenshot({ path: "test-results/showcase/05b-route-card.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator(".route-card").first().scrollIntoViewIfNeeded();
+  await page.locator(".route-card").first().screenshot({ path: "test-results/showcase/05c-route-card-mobile.png" });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("radio", { name: "All India" }).click();
   await page.waitForTimeout(600);
   await page.locator(".route-map").screenshot({ path: "test-results/showcase/06-map-all-india.png" });
+});
+
+test("option detail: itinerary rail, change, summary and booking step", async ({ page }) => {
+  for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844 }]) {
+    await page.setViewportSize(vp);
+    await mockApi(page, "completed");
+    await page.goto(`/plan/${SS}/option/opt-1`);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Dehradun.*Bengaluru/);
+    await expect(page.getByRole("list", { name: "Journey legs" })).toContainText("Change at Delhi");
+    await expect(page.getByRole("button", { name: "Continue to demo booking" })).toBeVisible();
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `test-results/showcase/08-option-${vp.name}.png`, fullPage: true });
+  }
 });

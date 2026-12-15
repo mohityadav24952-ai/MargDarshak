@@ -4,9 +4,9 @@ import { duration, placeName } from "@/lib/format";
 /** Time-scaled journey strip (DESIGN.md §6, principle 4): mode segments sized by duration, transfer gaps
  * hatched, night hours shaded. Decorative summary: the same facts are in text beside it (aria-hidden). */
 const MODE_COLOR: Record<string, string> = {
-  FLIGHT: "var(--marg-teal)",
-  TRAIN: "var(--info)",
-  BUS: "var(--saffron)",
+  FLIGHT: "var(--mode-flight)",
+  TRAIN: "var(--mode-train)",
+  BUS: "var(--mode-bus)",
   CAB: "var(--ink-muted)",
 };
 
@@ -36,7 +36,7 @@ export function JourneyStrip({ legs }: { legs: LegOut[] }) {
   const t0 = segs[0]!.start;
   const total = Math.max(1, segs[segs.length - 1]!.end - t0);
   return (
-    <div aria-hidden className="relative flex h-3 w-full overflow-hidden rounded-full bg-surface-2">
+    <div aria-hidden className="journey-strip">
       {segs.map((sg, i) => {
         const left = ((sg.start - t0) / total) * 100;
         const width = Math.max(1.5, ((sg.end - sg.start) / total) * 100);

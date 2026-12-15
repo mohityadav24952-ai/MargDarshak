@@ -19,15 +19,15 @@ export function ResultsToolbar({
   count: number;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <p aria-live="polite" className="text-sm text-ink-muted">{count} options</p>
+    <div className="results-toolbar">
+      <p aria-live="polite" className="results-count">{count} {count === 1 ? "route" : "routes"}</p>
       <ToggleButtonGroup
-        aria-label="Sort options"
+        aria-label="Sort routes"
         selectionMode="single"
         disallowEmptySelection
         selectedKeys={[sort]}
         onSelectionChange={(k) => onSort([...k][0] as SortKey)}
-        className="flex gap-1"
+        className="segmented"
       >
         {([
           ["rank", "Best"],
@@ -38,15 +38,15 @@ export function ResultsToolbar({
           <ToggleButton
             key={id}
             id={id}
-            className="rounded-[var(--radius-sm)] border border-line px-2 py-1 text-sm data-[selected]:border-teal data-[selected]:text-teal data-[selected]:font-semibold"
+            className="segmented-item"
           >
             {label}
           </ToggleButton>
         ))}
       </ToggleButtonGroup>
       {showSimToggle && (
-        <Switch isSelected={hideSimulated} onChange={onHideSimulated} className="flex items-center gap-2 text-sm">
-          <span aria-hidden className="inline-block h-4 w-7 rounded-full border border-teal data-[selected]:bg-teal" />
+        <Switch isSelected={hideSimulated} onChange={onHideSimulated} className="switch">
+          <span aria-hidden className="switch-track"><span className="switch-thumb" /></span>
           Hide simulated
         </Switch>
       )}

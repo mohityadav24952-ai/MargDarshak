@@ -10,6 +10,7 @@ import { POSES, type RahiiState } from "@/components/rahii/poses";
 import { COMPANION_INFO } from "@/lib/quotes";
 import { CompanionArt } from "./CompanionArt";
 import { useMascotManifest } from "./manifest";
+import { useVisualTier } from "@/lib/visual";
 
 const Companion3D = lazy(() => import("./Companion3D"));
 
@@ -38,7 +39,8 @@ export function Companion({
     const t = setTimeout(() => setWave(false), 2000);
     return () => clearTimeout(t);
   }, [greet, id]);
-  const manifest = useMascotManifest(size >= 72 && !reduce); // one small canvas per screen; 40 px stays SVG
+  const still = useVisualTier() === "static";
+  const manifest = useMascotManifest(size >= 72 && !reduce && !still); // one small canvas per screen; 40 px stays SVG
   const model = manifest?.[id];
   const label = `${COMPANION_INFO[id].name}: ${POSES[state].label.replace(/^Rahii /, "")}`;
   const svg = (

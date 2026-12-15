@@ -1,19 +1,27 @@
+import { AirplaneTilt, ArrowSquareOut, Bus, Car, ListMagnifyingGlass, Train } from "@phosphor-icons/react/dist/ssr";
 import type { LegOut, TransferOut } from "@/lib/api/types";
 import { dayDate, duration, money, MODE_LABEL, placeName, time } from "@/lib/format";
 import { ProvenanceRow } from "@/components/provenance/ProvenanceBadge";
 import { RiskChip } from "@/components/results/RiskChip";
 
+/** Itinerary (cinematic stage 5, D-023): a vertical rail of stops. Each leg is a card on the rail with its own
+ * mode, service, times, classes, price and provenance; each change between legs is a gap on the rail with the
+ * wait, the buffer the engine required and the risk it computed (TransferOut). Nothing here is computed by the UI
+ * except IST formatting. */
+const MODE_ICON = { FLIGHT: AirplaneTilt, TRAIN: Train, BUS: Bus, CAB: Car } as const;
+
 export function TransferGap({ t }: { t: TransferOut }) {
   return (
-    <li className="ml-4 border-l-2 border-dashed border-line py-2 pl-4 text-sm">
-      <p className="flex flex-wrap items-center gap-2">
-        <span>Change at {placeName(t.hub)}: {duration(t.gap_min)} between legs</span>
+    <li className="itin-gap" data-risk={t.risk}>
+      <div className="itin-gap-body">
+        <p className="itin-gap-title">
+          Change at {placeName(t.hub)}: {duration(t.gap_min)} between legs{t.overnight_layover ? ", overnight" : ""}
+        </p>
+        <p className="itin-gap-meta">
+          Needs {duration(t.required_buffer_min)}, including {t.transfer_min} min to transfer ({t.transfer_provenance === "ESTIMATED" ? "estimated" : "from reference data"})
+        </p>
         <RiskChip level={t.risk} minutes={t.margin_min} />
-      </p>
-      <p className="text-ink-muted">
-        Needs {duration(t.required_buffer_min)} (incl. {t.transfer_min} min transfer, {t.transfer_provenance === "ESTIMATED" ? "estimated" : "from reference data"})
-        {t.overnight_layover ? " · overnight wait" : ""}
-      </p>
+      </div>
     </li>
   );
 }
@@ -24,37 +32,61 @@ export function LegRow({ leg, onAlternatives, onHandoff, active }: {
   onHandoff?: () => void;
   active?: boolean;
 }) {
+  const Icon = MODE_ICON[leg.mode as keyof typeof MODE_ICON] ?? Car;
+  const mode = MODE_LABEL[leg.mode] ?? leg.mode;
   return (
-    <li className={`rounded-[var(--radius-md)] border p-3 ${leg.is_simulated ? "sim-hatch border-sim" : "border-line"} ${active ? "outline outline-2 outline-ink" : ""} bg-surface`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-semibold">
-          {leg.seq}. {MODE_LABEL[leg.mode] ?? leg.mode}: {placeName(leg.from_city)} → {placeName(leg.to_city)}
-        </h3>
-        <span className="mono">{money(leg.price)}</span>
-      </div>
-      <p className="text-sm">{leg.summary}</p>
-      <p className="mono text-sm">
+    <li className="itin-leg" data-mode={leg.mode} data-active={active || undefined} data-sim={leg.is_simulated || undefined}>
+      <span className="itin-node" aria-hidden><Icon size={16} weight="bold" /></span>
+      <article className={`itin-card ${leg.is_simulated ? "sim-hatch" : ""}`} aria-labelledby={`leg-${leg.seq}`}>
+        <header className="itin-card-head">
+          <h3 id={`leg-${leg.seq}`} className="itin-card-title">
+            <span className="itin-mode">{mode}</span>
+            <span className="sr-only">, leg {leg.seq}: </span>
+            {placeName(leg.from_city)} to {placeName(leg.to_city)}
+          </h3>
+          <p className="itin-price mono">{money(leg.price)}</p>
+        </header>
+        {leg.summary && <p className="itin-service">{leg.summary}</p>}
+
         {leg.flexible_timing ? (
-          <>Timing flexible · about {duration(leg.duration_min)}{leg.depart_at ? ` · planned ${time(leg.depart_at)}–${time(leg.arrive_at)}` : ""}</>
+          <p className="itin-flex">
+            Timing is flexible, about {duration(leg.duration_min)}
+            {leg.depart_at ? `; planned ${time(leg.depart_at)} to ${time(leg.arrive_at)}` : ""}
+          </p>
         ) : (
-          <>{dayDate(leg.depart_at)} {time(leg.depart_at)} → {dayDate(leg.arrive_at)} {time(leg.arrive_at)} · {duration(leg.duration_min)}</>
+          <div className="itin-times">
+            <p><span className="sr-only">Departs </span><span className="mono itin-time">{time(leg.depart_at)}</span><span className="itin-day">{dayDate(leg.depart_at)}</span></p>
+            <p className="itin-dur" aria-label={`Takes ${duration(leg.duration_min)}`}>{duration(leg.duration_min)}</p>
+            <p className="text-right"><span className="sr-only">Arrives </span><span className="mono itin-time">{time(leg.arrive_at)}</span><span className="itin-day">{dayDate(leg.arrive_at)}</span></p>
+          </div>
         )}
-      </p>
-      <p className="text-xs text-ink-muted">{leg.from_loc} → {leg.to_loc}{leg.distance_km ? ` · ${Math.round(leg.distance_km)} km` : ""}</p>
-      {leg.classes.length > 0 && (
-        <ul className="mt-1 flex flex-wrap gap-2 text-xs" aria-label="Classes">
-          {leg.classes.map((c) => (
-            <li key={c.code} className="rounded-[var(--radius-sm)] border border-line px-1.5">
-              {c.code} <span className="mono">{money(c.price)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="mt-2"><ProvenanceRow provenance={leg.provenance} /></div>
-      <div className="mt-2 flex flex-wrap gap-3 text-sm">
-        {onAlternatives && <button className="underline" onClick={onAlternatives}>Other options for this leg</button>}
-        {onHandoff && !leg.is_simulated && <button className="underline" onClick={onHandoff}>Book on supplier site</button>}
-      </div>
+        <p className="itin-stops">
+          {placeName(leg.from_loc)} to {placeName(leg.to_loc)}{leg.distance_km ? `, ${Math.round(leg.distance_km)} km` : ""}
+        </p>
+
+        {leg.classes.length > 0 && (
+          <ul className="itin-classes" aria-label="Classes and fares">
+            {leg.classes.map((c) => (
+              <li key={c.code}><span>{c.code}</span> <span className="mono">{money(c.price)}</span></li>
+            ))}
+          </ul>
+        )}
+        <ProvenanceRow provenance={leg.provenance} />
+        {(onAlternatives || (onHandoff && !leg.is_simulated)) && (
+          <div className="itin-actions">
+            {onAlternatives && (
+              <button type="button" className="btn btn-quiet" onClick={onAlternatives} aria-expanded={active}>
+                <ListMagnifyingGlass aria-hidden size={16} /> Other options for this leg
+              </button>
+            )}
+            {onHandoff && !leg.is_simulated && (
+              <button type="button" className="btn btn-quiet" onClick={onHandoff}>
+                <ArrowSquareOut aria-hidden size={16} /> Get the supplier link
+              </button>
+            )}
+          </div>
+        )}
+      </article>
     </li>
   );
 }
@@ -66,11 +98,18 @@ export function LegTimeline({ legs, connections, ...h }: {
   onHandoff: (seq: number) => void;
   activeSeq: number | null;
 }) {
+  const last = legs[legs.length - 1];
   return (
-    <ol className="grid gap-2" aria-label="Journey legs">
+    <ol className="itin" aria-label="Journey legs">
       {legs.map((l, i) => (
         <LegFragment key={l.seq} leg={l} transfer={i < connections.length ? connections[i] : undefined} {...h} />
       ))}
+      {last && (
+        <li className="itin-end">
+          <span className="itin-node itin-node-end" aria-hidden />
+          <p><span className="font-medium">Arrive {placeName(last.to_city)}</span>{last.arrive_at && <span className="itin-day"> {dayDate(last.arrive_at)}, {time(last.arrive_at)}</span>}</p>
+        </li>
+      )}
     </ol>
   );
 }
