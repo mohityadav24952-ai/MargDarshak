@@ -4,7 +4,7 @@
 import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "../client";
-import type { EventOut, FaultIn, HotelChoice, JourneyOut } from "../types";
+import type { CalendarOut, EventOut, FaultIn, FlightPositionOut, HotelChoice, JourneyOut } from "../types";
 
 const jKey = (id: string) => ["journey", id];
 
@@ -160,7 +160,8 @@ export function useRecovery(caseId: string) {
     queryFn: () => unwrap(api.GET("/api/v1/recovery/{case_id}", { params: { path: { case_id: caseId } } })),
     refetchInterval: (q) => {
       const s = (q.state.data as { status?: string } | undefined)?.status;
-      return s === "EXECUTING" ? 2000 : false;
+      // OPEN: options are still being prepared; keep polling so the page leaves its loading state (D-026).
+      return s === "EXECUTING" || s === "OPEN" ? 2000 : false;
     },
   });
 }
@@ -227,5 +228,32 @@ export function useDemoReset() {
   return useMutation({
     mutationFn: () => unwrap(api.POST("/api/v1/demo/reset")),
     onSettled: () => qc.invalidateQueries({ queryKey: ["journeys"] }),
+  });
+}
+
+/** Confirmed tickets as calendar events (D-027). Refetched whenever the journey version changes. */
+export function useCalendar(journeyId: string, version: number) {
+  return useQuery({
+    queryKey: ["calendar", journeyId, version],
+    queryFn: () => unwrap(api.GET("/api/v1/journeys/{journey_id}/calendar", { params: { path: { journey_id: journeyId } } })) as Promise<CalendarOut>,
+  });
+}
+
+/** Live aircraft position for a flight leg (D-027): polls at the server's pace while the page is visible. */
+export function useFlightPosition(journeyId: string, legId: string | null) {
+  return useQuery({
+    queryKey: ["flight-position", journeyId, legId],
+    enabled: !!legId,
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/journeys/{journey_id}/legs/{leg_id}/flight-position", {
+        params: { path: { journey_id: journeyId, leg_id: legId! } },
+      })) as Promise<FlightPositionOut>,
+    refetchInterval: (q) => {
+      const d = q.state.data as FlightPositionOut | undefined;
+      if (!d || d.status === "unsupported") return false;
+      return Math.max(30, d.next_check_s) * 1000;
+    },
+    refetchIntervalInBackground: false,
+    retry: 0,
   });
 }

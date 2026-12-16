@@ -250,3 +250,64 @@ async def test_status_derivation_is_serialised_on_the_journey_row(client, sessio
         await a.commit()
         assert await asyncio.wait_for(waiting, timeout=30)
         await b.commit()
+
+
+async def test_calendar_offers_only_confirmed_tickets_demo(client, session_headers):
+    """D-027: nothing before booking; the simulator-confirmed demo leg is an event labelled Demo; .ics has the
+    chosen reminders and the leg id as UID; no traveller name anywhere."""
+    h = session_headers
+    j = await _journey(client, h)
+    cal = (await client.get(f"/api/v1/journeys/{j['id']}/calendar", headers=h)).json()
+    assert cal["events"] == [] and cal["whole_journey"] is None
+    assert {x["reason"] for x in cal["left_out"]} == {"Not booked yet."}
+    r = await client.get(f"/api/v1/journeys/{j['id']}/calendar.ics", headers=h)
+    assert r.status_code == 404
+
+    leg = j["legs"][0]
+    await client.post(f"/api/v1/journeys/{j['id']}/legs/{leg['id']}/book", headers={**h, **ik()})
+    await _settle(client, h, j["id"])
+    cal = (await client.get(f"/api/v1/journeys/{j['id']}/calendar", headers=h)).json()
+    assert [e["leg_id"] for e in cal["events"]] == [leg["id"]]
+    ev = cal["events"][0]
+    assert ev["title"].startswith("[Demo] ") and ev["is_demo_booking"]
+    assert "No ticket was issued." in ev["details"]
+    assert ev["google_url"].startswith("https://calendar.google.com/calendar/render?action=TEMPLATE")
+    assert cal["whole_journey"]["title"].startswith("[Demo] ")
+
+    r = await client.get(
+        f"/api/v1/journeys/{j['id']}/calendar.ics?reminder=180&reminder=1440&leg={leg['id']}", headers=h
+    )
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/calendar")
+    assert f"UID:{leg['id']}@margdarshak" in r.text and r.text.count("BEGIN:VALARM") == 2
+    assert "Test Person" not in r.text and "Test Person" not in str(cal)
+    bad = await client.get(f"/api/v1/journeys/{j['id']}/calendar.ics?reminder=7", headers=h)
+    assert bad.status_code in (400, 422)
+
+
+async def test_calendar_handoff_counts_only_after_the_traveller_reports_it_booked(client, session_headers):
+    h = session_headers
+    j = await _journey(client, h, demo=False)
+    leg = j["legs"][0]
+    base = f"/api/v1/journeys/{j['id']}/legs/{leg['id']}"
+    await client.post(f"{base}/book", headers={**h, **ik()})
+    await client.post(f"{base}/handoff/opened", headers={**h, **ik()})
+    cal = (await client.get(f"/api/v1/journeys/{j['id']}/calendar", headers=h)).json()
+    assert cal["events"] == []
+    assert any(x["reason"].startswith("Not confirmed yet") for x in cal["left_out"])
+
+    r = await client.post(
+        f"{base}/handoff/confirm", json={"outcome": "booked", "reference": "PNR4412"}, headers={**h, **ik()}
+    )
+    assert r.status_code == 200, r.text
+    cal = (await client.get(f"/api/v1/journeys/{j['id']}/calendar", headers=h)).json()
+    ev = next(e for e in cal["events"] if e["leg_id"] == leg["id"])
+    assert not ev["title"].startswith("[Demo]") and ev["booking_ref"] == "PNR4412"
+    assert "booked by you on the provider's site" in ev["details"]
+
+
+async def test_flight_position_for_a_non_flight_leg_is_unsupported(client, session_headers):
+    h = session_headers
+    j = await _journey(client, h)
+    leg = next(x for x in j["legs"] if x["mode"] != "FLIGHT")
+    r = await client.get(f"/api/v1/journeys/{j['id']}/legs/{leg['id']}/flight-position", headers=h)
+    assert r.status_code == 200 and r.json()["status"] == "unsupported" and r.json()["position"] is None

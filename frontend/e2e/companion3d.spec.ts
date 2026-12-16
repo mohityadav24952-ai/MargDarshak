@@ -2,6 +2,10 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+// D-024: the home page now uses the SVG Rahii slot, so the 3D companion path is no longer mounted anywhere.
+// Kept (skipped) until the user approves removing the 3D/multi-companion code; delete with that code.
+test.skip(true, "3D companion retired by D-024; pending approved removal");
+
 /** Proves the 3D companion path with a real rigged, animated GLB (CC0 test model, not a mascot): lazy load,
  * WebGL render, clip mapping, one-shot wave → idle hand-back, crossfade to a new state, SVG fallback on a
  * broken file, and no 3D under reduced motion. API calls are mocked; no backend needed. */

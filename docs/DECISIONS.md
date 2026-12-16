@@ -280,6 +280,30 @@ Until verified, model IDs come from `LLM_MODELS_JSON` defaults in config and are
 - **Step 1 implementation detail:** engine files import each other with explicit `.ts` paths so `node --test` runs
   them with built-in type stripping; `frontend/tsconfig.json` gains `allowImportingTsExtensions` (valid with
   `noEmit`; Next resolves these imports). Alternative considered: a bundler or `tsx` for tests (new dependency, rejected).
+- **Steps 2–6 implementation (2026-12-15):**
+  - Character: `components/rahii/character/RahiiSvg.tsx` (one memoised SVG; parts named `rh-*`; per-eye clip
+    paths via `useId`) and `expressions.ts` (11 expressions as data → CSS custom properties). The old
+    `RahiiFigure`/`poses.ts` artwork is untouched and no longer rendered.
+  - Motion: `app/rahii.css` (blink, breathing, head bob, scarf sway; one-shot wave, greet, farewell, point, wing
+    raise, flutter, think, hop, happy bounce, celebrate, nod, land). Transform/opacity only; paused when the tab is
+    hidden or Rahii is off screen (IntersectionObserver); stopped by `prefers-reduced-motion`, the STATIC tier and
+    the user's "Movement" setting.
+  - Runtime: `store.ts` (pure factory: injected clock, RNG and storage), `runtime.tsx` (singleton, one timer aimed at
+    the next deadline, route/visibility/typing listeners), `bridges.ts` (emit only on observed transitions of stored
+    statuses), `Rahii.tsx` (slot: primary or compact), `RahiiSettings.tsx` (footer: Show / Speech / Movement, key
+    `rahii:v1`). No new dependency; no provider component was needed because the store is an external store read with
+    `useSyncExternalStore` (simpler than Placey's provider; same effect).
+  - Lines: `resources/content/mascot_dialogues/rahii_events.json`, 25 original lines (RE001–RE025). The 50 verbatim
+    lines in `rahii.json` are unchanged (its source test still checks them). Every speaking event has at least one
+    line (unit test).
+  - Screens: home (180, planner bridge; the companion picker is no longer rendered), plan (72, search bridge, sort
+    event), journey (72, journey bridge; context from stored journey/leg status), recovery (72, recovery bridge), chat
+    (40, compact), WakeGate (120; greets only after a real cold start of more than 3 s).
+  - Lab: `/rahii-preview` (character, motion, behaviour with a fake clock, speech). Returns 404 in production unless
+    `NEXT_PUBLIC_RAHII_LAB=1` is set at build time; `noindex`.
+  - Not yet removed (awaiting the user's approval, decision 1): `components/companion/*` (Companion, CompanionArt,
+    Companion3D, CompanionPicker), `components/content/MascotDialogue.tsx`, `components/rahii/{RahiiFigure,poses,
+    useRahiiState}`, panda/cat lines, `public/mascots/manifest.json`; `e2e/companion3d.spec.ts` is skipped with a reason.
 
 ## D-025 — Performance pass without feature loss (2026-12-16)
 Measured first (production build on :3000, warm local backend, fresh browser profile, median of 5): home LCP 1.78 s,
@@ -304,3 +328,77 @@ POST /sessions had answered, so the server HTML held only the wake card and the 
 - Kept as is: the lazily loaded three.js map (loads after the page is visible), every animation and image.
 - Not done: Redis or a queue (the delay is network round trips and Render sleep, not database work); deploying Render
   in Singapore next to Supabase is the largest remaining gain and happens at deployment.
+
+## D-026 (2026-12-16): Work-in-progress panel; Render in Singapore; per-request timing
+User feedback: the app felt slow and silent while planning or booking. Decisions:
+- **Work-in-progress panel** (`components/shell/BusyNotice.tsx`, `lib/busy.ts`). Screens register real work with
+  `useBusyNotice`: starting a search (from the click until the plan page opens), a queued or running search (detail
+  = the run's own segment counts, clock from `started_at`), a booking Saga or PROCESSING leg, a return-trip setup, a
+  recovery case that is OPEN or EXECUTING. One panel, highest priority first (booking > recovery > return > starting
+  > planning); appears after 500 ms so quick actions never flash it; the traveller can hide it; carries the Demo tag
+  for demo work. It never shows a percentage or time estimate it does not have. Hidden while the backend is waking
+  (the wake notice already explains that wait, and now says started work continues on its own). One always-mounted
+  `role="status"` region announces phase changes, not the ticking clock. Bottom-right, same surface as the wake
+  notice (DESIGN.md Night Route tokens); the route glyph's marker stops under reduced motion and the STATIC tier.
+  Alternatives: a modal (blocks the page for work that does not need it); per-screen banners only (easy to miss).
+- **Polling gaps fixed:** a `queued` search run (MAX_CONCURRENT_SEARCHES reached) and an `OPEN` recovery case were
+  not polled, so the page could wait forever.
+- **Render region = Singapore** (`render.yaml`), next to the Supabase project (ap-southeast-1). Measured from the
+  laptop in India with the new timing: one simple query costs 170–400 ms of database time and the app's own work
+  ~5 ms, so the latency is network distance; the same query from Singapore is a few ms. Render cannot move a
+  service, so an existing one must be recreated. Supabase stays where it is (Render has no India region; a Mumbai
+  database would add ~60 ms per query from a Singapore backend).
+- **Per-request timing:** a SQLAlchemy cursor-event timer (`app/db.py`, contextvar per request) feeds a
+  `Server-Timing: app;dur=…, db;dur=…;desc="N queries"` header (with `Timing-Allow-Origin` for allowed origins only)
+  and `db_ms` / `db_queries` in the request log. No SQL text or parameters are recorded.
+- **Keep-warm (operator action, no code):** an external pinger hitting `/api/v1/healthz` every 10 minutes avoids the
+  free plan's 30–60 s cold start. Speed only; nothing depends on it for correctness (rule 6).
+
+## D-027 (2026-12-16): Live tracking (OpenSky flights, opt-in phone location) and calendar for confirmed tickets
+User brief: real tracking instead of schedule-only progress, and Google Calendar for confirmed tickets, with no
+fake LIVE data, no OAuth or paid service, and no traveller location on the server. Provider approval: the user
+named OpenSky Network in the brief.
+- **Flights: OpenSky Network** (`app/providers/flights/opensky.py`, `app/services/tracking_service.py`,
+  `GET /journeys/{id}/legs/{leg_id}/flight-position`). `/states/all` with the route's bounding box (airports ±1°),
+  anonymous by default (400 credits/day; ≤25 sq° costs 1 credit); optional OAuth2 client credentials
+  (`OPENSKY_CLIENT_ID/SECRET`, 4,000 credits/day). Strict match: the flight number's airline must be in a verified
+  IATA→ICAO callsign table, the callsign must match exactly, exactly one aircraft may carry it, and its last
+  contact must be ≤120 s old; otherwise `not_matched` with the reason and no position. Connecting flights are
+  `unsupported`. Called only from 45 min before departure to 45 min after arrival, at most once per box per 30 s
+  (in-process cache, speed only) and within `OPENSKY_DAILY_CAP` (150, usage_counters). LIVE badge with source
+  "OpenSky", last report time and attribution. Only the bounding box is sent to OpenSky.
+  Unverified: OpenSky's terms-of-use page returned 403 to our fetch, so its conditions for this kind of use and
+  any attribution wording must be read by the user before production use. Alternatives: AviationStack (100
+  calls/month, status not position), AeroDataBox (paid tiers) — not chosen.
+- **Trains and buses: the traveller's own phone, opt-in** (`components/booking/usePhoneLocation.ts`,
+  `LiveTracking.tsx`, `lib/tracking.ts`). Browser Geolocation `watchPosition` starts only on "Share my location";
+  stops on "Stop sharing", when the journey page unmounts, or when permission is revoked (Permissions API
+  `onchange`); denied/unsupported/unavailable/timeout and stale (>2 min) fixes are explained. The position lives in
+  component state only: never stored, sent, logged or given to Rahii; an e2e test asserts no request carries it.
+  Labelled "Your phone's location … not where the train is". No route geometry exists, so distances are
+  straight-line and say so. Estimates (ESTIMATED badge) assume the leg keeps its own scheduled average pace from
+  where the phone is; connection risk compares that estimate with the next leg's departure and the stored
+  `min_buffer_min` (ok ≥15 min slack, tight 0–15, at risk <0); before departure, distance to the departure stop
+  at an assumed 20 km/h. Off-route (outside an ellipse around the two stops), coarse (>3 km) or stale fixes give
+  no estimate. Risk alerts link the open recovery case if there is one and the next booking's site; nothing
+  changes booking state.
+- **Calendar** (`app/services/calendar_service.py`, `GET /journeys/{id}/calendar`, `GET /journeys/{id}/calendar.ics`,
+  `components/booking/CalendarPanel.tsx`, replacing the old "Add to calendar (.ics)" button; the itinerary
+  endpoint is unchanged). An event only when the leg and its active booking are CONFIRMED by SUPPLIER, SANDBOX,
+  USER_REPORTED (handoff reported booked, with the reference), or SIMULATED in a Demo journey (titles say
+  "[Demo]", descriptions "No ticket was issued"). Handoffs not reported back, pending, failed, disrupted or
+  cancelling legs are listed with the reason. Google Calendar "TEMPLATE" links (UTC instants, `ctz=Asia/Kolkata`)
+  per leg and one whole-journey event (first departure → last arrival, legs in the description); the traveller
+  reviews and saves (no OAuth). The .ics carries up to 3 chosen reminders (VALARM), UID = leg id and SEQUENCE =
+  leg version, so re-import updates instead of duplicating; Google links cannot de-duplicate, so the device
+  remembers which links were opened (localStorage, ids and dates only). Overnight legs end on the next day.
+  The booking reference goes into the event (it is the traveller's own ticket data; rule 8 covers names, phones,
+  emails and ID numbers, none of which are included).
+- Folder structure: new files sit in the existing `providers/flights`, `services`, `components/booking` and `lib`
+  folders; routes are added to `api/routes/journeys.py`. No new dependency.
+
+## D-028 (2026-12-16): Footer "Visuals" control removed
+The user found that the Automatic / Cinematic 3D / Standard / Still selector made no visible difference and asked
+for it to go. The tier logic (D-023, `lib/visual.ts`) stays and always runs on "auto": the device decides, the OS
+reduced-motion and save-data settings still turn motion off, and Rahii keeps its own settings. A previously stored
+choice is dropped on load (store `merge`). Deviation from DESIGN.md "Tiers" (user-requested).

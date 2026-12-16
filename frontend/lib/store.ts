@@ -20,8 +20,8 @@ interface AppState {
   backdropSitesSeen: string[];
   /** Destination the user is currently planning towards (drives the backdrop). */
   destination: { id: string; name: string } | null;
-  /** Visual quality preference (D-023, lib/visual.ts): "auto" lets the device decide once per session; "3d" asks for
-   * the cinematic WebGL scene where it can run; "2d" keeps SVG scenery; "still" also turns animation off. */
+  /** Visual quality preference (D-023, lib/visual.ts). Always "auto" since D-028 (no user control): the device and
+   * the OS reduced-motion / save-data settings decide. The other values stay for the tier logic and its tests. */
   visualPref: VisualPref;
   setVisualPref: (v: VisualPref) => void;
   setCompanion: (c: CompanionId) => void;
@@ -77,6 +77,8 @@ export const useAppStore = create<AppState>()(
     {
       name: "margdarshak",
       storage: safeStorage,
+      // The footer Visuals control was removed (D-028): the device decides, so an old stored choice is dropped.
+      merge: (persisted, current) => ({ ...current, ...(persisted as Partial<AppState>), visualPref: "auto" }),
       partialize: (s) => ({
         sessionToken: s.sessionToken,
         authKind: s.authKind,
@@ -86,7 +88,6 @@ export const useAppStore = create<AppState>()(
         backdropSeen: s.backdropSeen,
         backdropSitesSeen: s.backdropSitesSeen,
         destination: s.destination,
-        visualPref: s.visualPref,
       }),
     },
   ),

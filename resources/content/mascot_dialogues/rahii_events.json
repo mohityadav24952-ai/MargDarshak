@@ -1,0 +1,428 @@
+[
+ {
+  "id": "RE001",
+  "text": "Namaste! Chalo, safar shuru karein.",
+  "language": "hinglish",
+  "category": "welcome",
+  "mood": "cheerful",
+  "contexts": [
+   "welcome"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "wave",
+  "expression": "happy",
+  "priority": 2
+ },
+ {
+  "id": "RE002",
+  "text": "Hello again. Where shall we go next?",
+  "language": "en",
+  "category": "welcome",
+  "mood": "cheerful",
+  "contexts": [
+   "welcome",
+   "home"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "wave",
+  "expression": "happy",
+  "priority": 2
+ },
+ {
+  "id": "RE003",
+  "text": "Kahaan chalna hai? Bas shehar chuno, baaki hum dekh lenge.",
+  "language": "hinglish",
+  "category": "home",
+  "mood": "calm",
+  "contexts": [
+   "home"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "idle",
+  "expression": "neutral",
+  "priority": 2
+ },
+ {
+  "id": "RE004",
+  "text": "Arre wah, kya jagah chuni hai!",
+  "language": "hinglish",
+  "category": "destination_selected",
+  "mood": "excited",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "excited",
+  "expression": "excited",
+  "priority": 2
+ },
+ {
+  "id": "RE005",
+  "text": "Good choice. Let's see how to get there.",
+  "language": "en",
+  "category": "destination_selected",
+  "mood": "curious",
+  "contexts": [
+   "destination_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "excited",
+  "expression": "curious",
+  "priority": 2
+ },
+ {
+  "id": "RE006",
+  "text": "Theek hai, ab sab raaste dhoondte hain.",
+  "language": "hinglish",
+  "category": "journey_planning",
+  "mood": "focused",
+  "contexts": [
+   "journey_planning"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "confident",
+  "priority": 2
+ },
+ {
+  "id": "RE007",
+  "text": "Thoda sabr, trains, flights aur buses sab dekh rahe hain.",
+  "language": "hinglish",
+  "category": "route_research",
+  "mood": "patient",
+  "contexts": [
+   "route_research"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "thinking",
+  "priority": 2
+ },
+ {
+  "id": "RE008",
+  "text": "Still checking. Good routes take a moment.",
+  "language": "en",
+  "category": "route_research",
+  "mood": "patient",
+  "contexts": [
+   "route_research"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "thinking",
+  "priority": 2
+ },
+ {
+  "id": "RE009",
+  "text": "Hmm... chalo in routes ko compare karte hain.",
+  "language": "hinglish",
+  "category": "route_comparison",
+  "mood": "thoughtful",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "thinking",
+  "priority": 2
+ },
+ {
+  "id": "RE010",
+  "text": "Here are the options. The top one is my pick for you.",
+  "language": "en",
+  "category": "route_comparison",
+  "mood": "pleased",
+  "contexts": [
+   "route_comparison"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "excited",
+  "expression": "excited",
+  "priority": 2
+ },
+ {
+  "id": "RE011",
+  "text": "Is baar koi raasta nahi mila. Date ya budget badal ke dekhein?",
+  "language": "hinglish",
+  "category": "no_results",
+  "mood": "concerned",
+  "contexts": [
+   "no_results"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 2
+ },
+ {
+  "id": "RE012",
+  "text": "Nothing fits this time. A different date or a bigger budget may help.",
+  "language": "en",
+  "category": "no_results",
+  "mood": "concerned",
+  "contexts": [
+   "no_results"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 2
+ },
+ {
+  "id": "RE013",
+  "text": "Ek minute, is connection mein thoda risk hai.",
+  "language": "hinglish",
+  "category": "risky_connection",
+  "mood": "concerned",
+  "contexts": [
+   "risky_connection"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 2
+ },
+ {
+  "id": "RE014",
+  "text": "Careful: this change of trains or flights is tight. Check the buffer first.",
+  "language": "en",
+  "category": "risky_connection",
+  "mood": "concerned",
+  "contexts": [
+   "risky_connection"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 2
+ },
+ {
+  "id": "RE015",
+  "text": "Every leg is below. Open one to see its details.",
+  "language": "en",
+  "category": "route_selected",
+  "mood": "curious",
+  "contexts": [
+   "route_selected"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "idle",
+  "expression": "curious",
+  "priority": 2
+ },
+ {
+  "id": "RE016",
+  "text": "Booking chal rahi hai, bas ek pal.",
+  "language": "hinglish",
+  "category": "booking_progress",
+  "mood": "focused",
+  "contexts": [
+   "booking_progress"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "focused",
+  "priority": 2
+ },
+ {
+  "id": "RE017",
+  "text": "Working on it. Each leg shows its own status.",
+  "language": "en",
+  "category": "booking_progress",
+  "mood": "focused",
+  "contexts": [
+   "booking_progress"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "think",
+  "expression": "focused",
+  "priority": 2
+ },
+ {
+  "id": "RE018",
+  "text": "Ek leg confirm ho gaya. Details booking card par hain.",
+  "language": "hinglish",
+  "category": "booking_success",
+  "mood": "happy",
+  "contexts": [
+   "booking_success"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "excited",
+  "expression": "happy",
+  "priority": 2
+ },
+ {
+  "id": "RE019",
+  "text": "One more leg confirmed. You can see where the confirmation came from on its card.",
+  "language": "en",
+  "category": "booking_success",
+  "mood": "happy",
+  "contexts": [
+   "booking_success"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "excited",
+  "expression": "happy",
+  "priority": 2
+ },
+ {
+  "id": "RE020",
+  "text": "Saare legs confirm ho gaye! Ab bas packing baaki hai.",
+  "language": "hinglish",
+  "category": "journey_confirmed",
+  "mood": "celebrating",
+  "contexts": [
+   "journey_confirmed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "celebrate",
+  "expression": "excited",
+  "priority": 2
+ },
+ {
+  "id": "RE021",
+  "text": "Koi baat nahi, doosra raasta dhoondte hain.",
+  "language": "hinglish",
+  "category": "booking_failure",
+  "mood": "concerned",
+  "contexts": [
+   "booking_failure"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "concerned",
+  "expression": "sad",
+  "priority": 2
+ },
+ {
+  "id": "RE022",
+  "text": "That leg did not go through. The options below show what we can do next.",
+  "language": "en",
+  "category": "booking_failure",
+  "mood": "concerned",
+  "contexts": [
+   "booking_failure"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "concerned",
+  "expression": "sad",
+  "priority": 2
+ },
+ {
+  "id": "RE023",
+  "text": "Ek dikkat aayi hai, par options taiyaar hain. Dhyaan se dekhein.",
+  "language": "hinglish",
+  "category": "recovery",
+  "mood": "serious",
+  "contexts": [
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 2
+ },
+ {
+  "id": "RE024",
+  "text": "Something changed on this trip. Compare the options before you choose.",
+  "language": "en",
+  "category": "recovery",
+  "mood": "serious",
+  "contexts": [
+   "recovery"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "concerned",
+  "expression": "concerned",
+  "priority": 2
+ },
+ {
+  "id": "RE025",
+  "text": "Safar poora hua. Phir milenge, agle safar par!",
+  "language": "hinglish",
+  "category": "journey_completed",
+  "mood": "warm",
+  "contexts": [
+   "journey_completed"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "wave",
+  "expression": "happy",
+  "priority": 2
+ }
+]

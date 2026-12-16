@@ -64,6 +64,18 @@ const recovery = {
   ],
 };
 
+// GET /journeys/{id}/calendar (D-027): the confirmed demo leg is an event; the disrupted leg is left out.
+const calendar = {
+  journey_id: J1, is_demo: true, all_confirmed: false, reminder_choices: [15, 30, 60, 120, 180, 360, 1440, 2880], default_reminders: [180, 1440],
+  events: [{
+    leg_id: "leg-1", seq: 1, mode: "TRAIN", title: "[Demo] Train Demo train 1: city:dehradun to city:delhi", start: day(6), end: day(12),
+    location: "Dehradun", details: "Demo Mode: simulated booking. No ticket was issued.", overnight: false, is_demo_booking: true,
+    booking_ref: "SIM-101", google_url: "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Demo",
+  }],
+  left_out: [{ leg_id: "leg-2", seq: 2, title: "Demo flight 2, city:delhi to city:bengaluru", reason: "This leg needs attention; it is not a valid ticket right now." }],
+  whole_journey: { title: "[Demo] Dehradun to Bengaluru", start: day(6), end: day(12), location: "Dehradun", details: "1 confirmed leg", google_url: "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Whole" },
+};
+
 async function mockApi(page: Page, opts: { journeys?: unknown[] } = {}) {
   await page.route(/\/api\/v1\//, async (route) => {
     const url = new URL(route.request().url());
@@ -84,6 +96,7 @@ async function mockApi(page: Page, opts: { journeys?: unknown[] } = {}) {
       const evs = events.events.filter((e) => e.id > after);
       return json({ events: evs, next_after: evs.length ? evs[evs.length - 1]!.id : after });
     }
+    if (p === `/journeys/${J1}/calendar`) return json(calendar);
     if (p === `/recovery/${CASE}`) return json(recovery);
     if (p === "/demo/scenarios") return json([
       { id: "s1", title: "A flight is cancelled after booking", description: "Books a train and a flight, then the airline cancels the flight.", origin_id: "city:dehradun", destination_id: "city:bengaluru" },
@@ -106,9 +119,9 @@ for (const vp of VPS) {
     await page.getByRole("link", { name: /Dehradun to Bengaluru/ }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Dehradun to Bengaluru" })).toBeVisible();
     await expect(page.getByRole("alert").filter({ hasText: "needs attention" })).toBeVisible();
-    await expect(page.getByText("Not live vehicle tracking.")).toBeVisible();
+    await expect(page.getByText(/Progress is by scheduled times/)).toBeVisible();
     await expect(page.getByRole("list", { name: "Journey history" })).toContainText("Leg disrupted");
-    await expect(page.getByText("SIM-101")).toBeVisible();
+    await expect(page.getByText("SIM-101", { exact: true })).toBeVisible();
     await page.waitForTimeout(800);
     await shot(page, `11-journey-${vp.name}`);
   });

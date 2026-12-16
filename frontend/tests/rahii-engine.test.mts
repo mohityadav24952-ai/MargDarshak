@@ -306,6 +306,8 @@ test("mood follows real statuses with a fixed precedence", () => {
   assert.equal(resolveMood({ idleMs: RAHII_CONFIG.restAfterMs }), "resting");
   assert.equal(resolveMood({ idleMs: RAHII_CONFIG.restAfterMs, critical: true }), "calm", "critical screens never rest");
   assert.equal(resolveMood({}), "calm");
+  assert.equal(resolveMood({ working: true }), "busy");
+  assert.equal(resolveMood({ error: true, working: true }), "concerned");
 });
 
 test("presentation: reaction look overrides mood, mood look otherwise", () => {

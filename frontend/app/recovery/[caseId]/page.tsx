@@ -5,9 +5,8 @@
 import { use, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Lifebuoy } from "@phosphor-icons/react";
-import { MascotDialogue } from "@/components/content/MascotDialogue";
-import { contextFor } from "@/lib/content/selector";
-import { useRahiiState } from "@/components/rahii/useRahiiState";
+import { Rahii } from "@/components/rahii/Rahii";
+import { useRecoveryBridge } from "@/components/rahii/bridges";
 import { useChooseRecovery, useRecovery } from "@/lib/api/hooks/journeys";
 import { RecoveryOptionCard } from "@/components/recovery/RecoveryOptionCard";
 import { ApprovalDialog } from "@/components/booking/ApprovalDialog";
@@ -16,6 +15,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ModeTag } from "@/components/ui/ModeTag";
 import { dayDate, time } from "@/lib/format";
+import { useBusyNotice } from "@/lib/busy";
 
 const STATUS: Record<string, string> = {
   OPEN: "Looking for alternatives…",
@@ -31,7 +31,19 @@ export default function RecoveryPage({ params }: { params: Promise<{ caseId: str
   const q = useRecovery(caseId);
   const choose = useChooseRecovery(caseId);
   const [approvalId, setApprovalId] = useState<string | null>(null);
-  const rahii = useRahiiState({ loading: q.isLoading, error: q.isError, recoveryStatus: q.data?.status });
+  useRecoveryBridge(q.data);
+  const rs = q.data?.status;
+  useBusyNotice(`recovery-${caseId}`, rs === "OPEN" ? {
+    kind: "recovery",
+    title: "Finding other ways to continue",
+    body: "Looking for alternatives for the affected part of your trip. Nothing changes until you choose.",
+    demo: q.data?.is_demo,
+  } : rs === "EXECUTING" || choose.isPending ? {
+    kind: "recovery",
+    title: "Applying your choice",
+    body: "Updating your trip with the option you picked. Progress is saved, so leaving this page loses nothing.",
+    demo: q.data?.is_demo,
+  } : null);
   if (q.isLoading) return <div className="grid gap-4" aria-busy="true"><Skeleton className="h-28" /><Skeleton className="h-64" /></div>;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
   const c = q.data!;
@@ -54,7 +66,8 @@ export default function RecoveryPage({ params }: { params: Promise<{ caseId: str
           </p>
         </div>
         {/* Encouraging line while recovery is open; silent once resolved or closed. */}
-        <MascotDialogue context={closed ? null : contextFor({ recoveryStatus: c.status })} baseState={rahii} size={72} side="left" />
+        <Rahii size={72} side="left" context={closed ? null : "recovery"} contextKey={c.status}
+          facts={{ recoveryStatus: c.status, critical: true }} />
       </header>
 
       <div className="callout" data-tone={closed ? undefined : "bad"}>

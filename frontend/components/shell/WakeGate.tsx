@@ -5,7 +5,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { API_BASE_URL, WAKE_MAX_MS, WAKE_RETRY_MS, WAKE_TIMEOUT_MS } from "@/lib/constants";
 import { useAppStore } from "@/lib/store";
-import { Companion } from "@/components/companion/Companion";
+import { Rahii } from "@/components/rahii/Rahii";
+import { emitRahii } from "@/components/rahii/runtime";
 import { bootstrapSession } from "@/lib/api/hooks/session";
 
 async function ping(): Promise<boolean> {
@@ -38,6 +39,8 @@ export function WakeGate({ children }: { children: React.ReactNode }) {
     started.current = Date.now();
     while (Date.now() - started.current < WAKE_MAX_MS) {
       if (await ping()) {
+        // A real cold start (the gate waited): Rahii greets once the app appears.
+        if (Date.now() - started.current > 3000) emitRahii({ type: "app.awake" });
         setAwake(true);
         return;
       }
@@ -93,7 +96,7 @@ function WakeNotice({ awake, elapsed, failed, sessionError, onRetry, onRetrySess
 }) {
   return (
     <div role="status" aria-live="polite" className="wake-notice">
-      <Companion state={failed || sessionError ? "confused" : "waking"} size={120} className="rahii-wake" />
+      <Rahii size={120} variant="compact" className="rahii-wake" facts={failed || sessionError ? { error: true } : { waking: true }} />
       <div>
       {failed ? (
         <>
@@ -115,7 +118,8 @@ function WakeNotice({ awake, elapsed, failed, sessionError, onRetry, onRetrySess
         <>
           <p className="font-semibold">{awake ? "Starting your session…" : "Waking up the server…"}</p>
           <p className="text-ink-muted mt-1">
-            The free server sleeps when idle and takes about a minute to wake. <span className="mono">{elapsed}s</span>
+            The free server sleeps when idle and takes about a minute to wake. Keep this page open: anything you
+            started carries on by itself once it is awake. <span className="mono">{elapsed}s</span>
           </p>
         </>
       )}

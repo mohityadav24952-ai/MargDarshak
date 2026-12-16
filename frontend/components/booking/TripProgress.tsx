@@ -1,23 +1,29 @@
 "use client";
-/** Trip progress (cinematic stage 7, D-023). Where the journey stands, from what MargDarshak actually knows:
- * each leg's scheduled times against the clock, and the leg statuses and events the backend recorded. There is
- * no live vehicle position in the API, so nothing here moves on a map or claims to be tracked; the copy says the
- * phase is by schedule. A disrupted or failed leg is shown from its real status, not inferred from the clock. */
+/** Trip progress (cinematic stage 7, D-023; live sources D-027). Where the journey stands, from what MargDarshak
+ * actually knows: each leg's scheduled times against the clock, and the leg statuses and events the backend
+ * recorded; the copy says the phase is by schedule. A disrupted or failed leg is shown from its real status.
+ * Live sources sit below, each labelled: a flight's aircraft position from OpenSky (LIVE, or the reason there is
+ * none) and, opt-in, the traveller's own phone location for a train or bus leg (never called the vehicle's). */
 import { useEffect, useState } from "react";
 import { AirplaneTilt, Bed, Bus, Car, CheckCircle, Circle, Train, WarningOctagon } from "@phosphor-icons/react";
 import type { JourneyOut } from "@/lib/api/types";
 import { dayDate, duration, placeName, time } from "@/lib/format";
-import { RouteMap, type MapLeg } from "@/components/map/RouteMap";
+import { RouteMap, type MapLeg, type MapMarker } from "@/components/map/RouteMap";
+import { legToTrack } from "@/lib/tracking";
+import { useFlightPosition } from "@/lib/api/hooks/journeys";
+import { FlightTracker, PhoneTracker, inFlightWindow } from "./LiveTracking";
+import { usePhoneLocation } from "./usePhoneLocation";
 
 const MODE_ICON = { FLIGHT: AirplaneTilt, TRAIN: Train, BUS: Bus, CAB: Car } as const;
 type Phase = "done" | "now" | "next" | "unknown" | "problem";
 
-function useMinuteClock(): number {
+function useClock(everyMs: number): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 60_000);
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), everyMs);
     return () => clearInterval(t);
-  }, []);
+  }, [everyMs]);
   return now;
 }
 
@@ -46,8 +52,19 @@ const PHASE_TEXT: Record<Phase, string> = {
 };
 
 export function TripProgress({ j }: { j: JourneyOut }) {
-  const now = useMinuteClock();
+  const phone = usePhoneLocation();
   const legs = j.legs.filter((l) => l.is_active).sort((a, b) => a.seq - b.seq);
+  const minuteNow = useClock(60_000);
+  const groundLeg = legToTrack(legs, minuteNow, ["TRAIN", "BUS"]);
+  const flightLeg = legToTrack(legs, minuteNow, ["FLIGHT"], 2, 1);
+  // A faster clock only while something live is on screen ("updated 20 s ago").
+  const now = useClock(phone.fix || flightLeg ? 10_000 : 60_000);
+  const flightInWindow = flightLeg ? inFlightWindow(flightLeg, minuteNow) : false;
+  const flight = useFlightPosition(j.id, flightLeg && flightInWindow ? flightLeg.id : null);
+  const markers: MapMarker[] = [];
+  if (phone.fix) markers.push({ id: "phone", kind: "phone", lat: phone.fix.lat, lon: phone.fix.lon, label: "Your phone’s location" });
+  const fp = flight.data?.status === "live" ? flight.data.position : null;
+  if (fp) markers.push({ id: "aircraft", kind: "aircraft", lat: fp.lat, lon: fp.lon, trackDeg: fp.track_deg, label: `${flight.data?.callsign ?? "Aircraft"}: live aircraft position` });
   const travel = legs.filter((l) => l.kind !== "stay");
   const start = j.start_at ? Date.parse(j.start_at) : null;
   const end = j.end_at ? Date.parse(j.end_at) : null;
@@ -66,7 +83,7 @@ export function TripProgress({ j }: { j: JourneyOut }) {
     <section aria-labelledby="progress-h" className="progress-card">
       <h2 id="progress-h" className="summary-title">Trip progress</h2>
       <p className="progress-headline">{headline}</p>
-      <p className="progress-note">Based on scheduled times and the booking events MargDarshak recorded. Not live vehicle tracking.</p>
+      <p className="progress-note">Progress is by scheduled times and the booking events MargDarshak recorded. Live sources, when there are any, are shown below with their labels.</p>
       <ol className="progress-list">
         {legs.map((l) => {
           const ph = phaseOf(l.depart_at, l.arrive_at, now, l.status);
@@ -90,8 +107,14 @@ export function TripProgress({ j }: { j: JourneyOut }) {
           );
         })}
       </ol>
+      {(flightLeg || groundLeg) && (
+        <div className="grid gap-3">
+          {flightLeg && <FlightTracker leg={flightLeg} now={now} inWindow={flightInWindow} q={flight} />}
+          {groundLeg && <PhoneTracker j={j} leg={groundLeg} now={now} phone={phone} />}
+        </div>
+      )}
       {mapLegs.length > 0 && first && last && (
-        <RouteMap originId={first.from_location_id ?? null} destinationId={last.to_location_id ?? null} legs={mapLegs} />
+        <RouteMap originId={first.from_location_id ?? null} destinationId={last.to_location_id ?? null} legs={mapLegs} markers={markers} />
       )}
     </section>
   );

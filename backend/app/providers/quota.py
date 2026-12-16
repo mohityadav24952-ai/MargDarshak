@@ -35,8 +35,13 @@ def serpapi_limits(now: datetime | None = None) -> list[tuple[datetime, int]]:
     return [(_month(now), s.serpapi_monthly_cap), (_hour(now), s.serpapi_hourly_cap)]
 
 
+def opensky_limits(now: datetime | None = None) -> list[tuple[datetime, int]]:
+    s, now = get_settings(), (now or clock.now()).astimezone(UTC)
+    return [(_day(now), s.opensky_daily_cap)]
+
+
 async def consume(store: QuotaStore, provider: str) -> bool:
-    limits = {"ignav": ignav_limits, "serpapi_flights": serpapi_limits}[provider]()
+    limits = {"ignav": ignav_limits, "serpapi_flights": serpapi_limits, "opensky": opensky_limits}[provider]()
     return await store.try_consume(f"quota:{provider}", "global", limits)
 
 

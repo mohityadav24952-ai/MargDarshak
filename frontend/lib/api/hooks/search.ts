@@ -37,7 +37,11 @@ export function useRun(runId: string | null | undefined) {
     queryKey: ["run", runId],
     enabled: !!runId,
     queryFn: () => unwrap(api.GET("/api/v1/searches/{run_id}", { params: { path: { run_id: runId! } } })),
-    refetchInterval: (q) => ((q.state.data as RunOut | undefined)?.status === "running" ? 1000 : false),
+    // A queued run (MAX_CONCURRENT_SEARCHES busy) must keep polling too, or the page would wait forever (D-026).
+    refetchInterval: (q) => {
+      const st = (q.state.data as RunOut | undefined)?.status;
+      return st === "running" || st === "queued" ? 1000 : false;
+    },
   });
 }
 

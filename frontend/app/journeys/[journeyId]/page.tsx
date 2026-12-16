@@ -1,10 +1,9 @@
 "use client";
-/** Journey workspace route: the companion mirrors the journey's real status (one line per status change; never a
+/** Journey workspace route: Rahii mirrors the journey's real status (one line per status change; never a
  * "confirmed" line before the journey is confirmed). */
 import { use } from "react";
-import { MascotDialogue } from "@/components/content/MascotDialogue";
-import { contextFor } from "@/lib/content/selector";
-import { useRahiiState } from "@/components/rahii/useRahiiState";
+import { Rahii } from "@/components/rahii/Rahii";
+import { journeyContext, journeyFacts, useJourneyBridge } from "@/components/rahii/bridges";
 import { useJourney } from "@/lib/api/hooks/journeys";
 import { BookingWorkspace } from "@/components/booking/BookingWorkspace";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -13,13 +12,13 @@ import { Skeleton } from "@/components/ui/Skeleton";
 export default function JourneyPage({ params }: { params: Promise<{ journeyId: string }> }) {
   const { journeyId } = use(params);
   const q = useJourney(journeyId);
-  const rahii = useRahiiState({ loading: q.isLoading, error: q.isError, journeyStatus: q.data?.status });
+  useJourneyBridge(q.data);
   if (q.isLoading) return <div className="grid gap-4" aria-busy="true"><Skeleton className="h-28" /><Skeleton className="h-64" /></div>;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
   return (
     <BookingWorkspace
       j={q.data!}
-      companion={<MascotDialogue context={contextFor({ journeyStatus: q.data!.status })} baseState={rahii} size={72} side="left" />}
+      companion={<Rahii size={72} side="left" context={journeyContext(q.data!)} contextKey={q.data!.status} facts={journeyFacts(q.data!)} />}
     />
   );
 }

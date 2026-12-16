@@ -1,6 +1,65 @@
 {
   "components": {
     "schemas": {
+      "AircraftPositionOut": {
+        "properties": {
+          "altitude_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Altitude M"
+          },
+          "ground_speed_kmh": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ground Speed Kmh"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "on_ground": {
+            "title": "On Ground",
+            "type": "boolean"
+          },
+          "track_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track Deg"
+          }
+        },
+        "required": [
+          "lat",
+          "lon",
+          "altitude_m",
+          "ground_speed_kmh",
+          "track_deg",
+          "on_ground"
+        ],
+        "title": "AircraftPositionOut",
+        "type": "object"
+      },
       "AlternativeGroup": {
         "properties": {
           "kind": {
@@ -440,6 +499,181 @@
           "map_url"
         ],
         "title": "CabSuggestionOut",
+        "type": "object"
+      },
+      "CalendarEventOut": {
+        "description": "One confirmed ticket as a calendar event (D-027).",
+        "properties": {
+          "booking_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Ref"
+          },
+          "details": {
+            "title": "Details",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "google_url": {
+            "title": "Google Url",
+            "type": "string"
+          },
+          "is_demo_booking": {
+            "title": "Is Demo Booking",
+            "type": "boolean"
+          },
+          "leg_id": {
+            "format": "uuid",
+            "title": "Leg Id",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "overnight": {
+            "title": "Overnight",
+            "type": "boolean"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leg_id",
+          "seq",
+          "mode",
+          "title",
+          "start",
+          "end",
+          "location",
+          "details",
+          "overnight",
+          "is_demo_booking",
+          "booking_ref",
+          "google_url"
+        ],
+        "title": "CalendarEventOut",
+        "type": "object"
+      },
+      "CalendarLeftOut": {
+        "properties": {
+          "leg_id": {
+            "format": "uuid",
+            "title": "Leg Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leg_id",
+          "seq",
+          "title",
+          "reason"
+        ],
+        "title": "CalendarLeftOut",
+        "type": "object"
+      },
+      "CalendarOut": {
+        "properties": {
+          "all_confirmed": {
+            "title": "All Confirmed",
+            "type": "boolean"
+          },
+          "default_reminders": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Default Reminders",
+            "type": "array"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/CalendarEventOut"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "journey_id": {
+            "format": "uuid",
+            "title": "Journey Id",
+            "type": "string"
+          },
+          "left_out": {
+            "items": {
+              "$ref": "#/components/schemas/CalendarLeftOut"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "reminder_choices": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Reminder Choices",
+            "type": "array"
+          },
+          "whole_journey": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WholeJourneyEventOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "journey_id",
+          "is_demo",
+          "events",
+          "left_out",
+          "whole_journey",
+          "all_confirmed",
+          "reminder_choices",
+          "default_reminders"
+        ],
+        "title": "CalendarOut",
         "type": "object"
       },
       "ChatTurnOut": {
@@ -984,6 +1218,108 @@
           "leg_seq"
         ],
         "title": "FaultIn",
+        "type": "object"
+      },
+      "FlightPositionOut": {
+        "description": "Live aircraft position for a flight leg, or the honest reason there is none (D-027).",
+        "properties": {
+          "attribution": {
+            "title": "Attribution",
+            "type": "string"
+          },
+          "callsign": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callsign"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "flight_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flight Number"
+          },
+          "last_contact": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Contact"
+          },
+          "leg_id": {
+            "format": "uuid",
+            "title": "Leg Id",
+            "type": "string"
+          },
+          "next_check_s": {
+            "title": "Next Check S",
+            "type": "integer"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AircraftPositionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "additionalProperties": true,
+            "title": "Provenance",
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "live",
+              "not_matched",
+              "outside_window",
+              "unavailable",
+              "unsupported"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leg_id",
+          "status",
+          "flight_number",
+          "callsign",
+          "position",
+          "last_contact",
+          "checked_at",
+          "next_check_s",
+          "provenance",
+          "note",
+          "attribution"
+        ],
+        "title": "FlightPositionOut",
         "type": "object"
       },
       "HandoffConfirm": {
@@ -3822,6 +4158,46 @@
         ],
         "title": "ViolationOut",
         "type": "object"
+      },
+      "WholeJourneyEventOut": {
+        "properties": {
+          "details": {
+            "title": "Details",
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "google_url": {
+            "title": "Google Url",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "start",
+          "end",
+          "location",
+          "details",
+          "google_url"
+        ],
+        "title": "WholeJourneyEventOut",
+        "type": "object"
       }
     }
   },
@@ -5713,6 +6089,281 @@
         ]
       }
     },
+    "/api/v1/journeys/{journey_id}/calendar": {
+      "get": {
+        "description": "Confirmed tickets as calendar events (Google Calendar links) and the legs left out, with reasons (D-027).",
+        "operationId": "calendar_api_v1_journeys__journey_id__calendar_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "journey_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Journey Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Calendar",
+        "tags": [
+          "journeys"
+        ]
+      }
+    },
+    "/api/v1/journeys/{journey_id}/calendar.ics": {
+      "get": {
+        "description": ".ics of confirmed tickets only, with the chosen reminders. Re-importing updates events (UID = leg id).",
+        "operationId": "calendar_ics_api_v1_journeys__journey_id__calendar_ics_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "journey_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Journey Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "One confirmed leg; omit for every confirmed leg.",
+            "in": "query",
+            "name": "leg",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One confirmed leg; omit for every confirmed leg.",
+              "title": "Leg"
+            }
+          },
+          {
+            "description": "Minutes before departure; up to 3 allowed values.",
+            "in": "query",
+            "name": "reminder",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Minutes before departure; up to 3 allowed values.",
+              "items": {
+                "type": "integer"
+              },
+              "title": "Reminder",
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Calendar Ics",
+        "tags": [
+          "journeys"
+        ]
+      }
+    },
     "/api/v1/journeys/{journey_id}/events": {
       "get": {
         "operationId": "events_api_v1_journeys__journey_id__events_get",
@@ -6240,6 +6891,140 @@
           }
         },
         "summary": "Cancel Leg",
+        "tags": [
+          "journeys"
+        ]
+      }
+    },
+    "/api/v1/journeys/{journey_id}/legs/{leg_id}/flight-position": {
+      "get": {
+        "description": "Live aircraft position from OpenSky for a flight leg, inside its flight window only (D-027).",
+        "operationId": "flight_position_api_v1_journeys__journey_id__legs__leg_id__flight_position_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "journey_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Journey Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "leg_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Leg Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlightPositionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Flight Position",
         "tags": [
           "journeys"
         ]

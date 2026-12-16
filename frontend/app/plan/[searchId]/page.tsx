@@ -4,7 +4,9 @@
 import { use, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useRahiiState } from "@/components/rahii/useRahiiState";
+import { Rahii } from "@/components/rahii/Rahii";
+import { useSearchBridge } from "@/components/rahii/bridges";
+import { emitRahii } from "@/components/rahii/runtime";
 import { useRun, useSearchSession } from "@/lib/api/hooks/search";
 import type { OptionOut } from "@/lib/api/types";
 import { RouteCard } from "@/components/results/RouteCard";
@@ -17,12 +19,13 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ModeTag } from "@/components/ui/ModeTag";
 import { HeritageBackdrop } from "@/components/heritage/HeritageBackdrop";
-import { MascotDialogue } from "@/components/content/MascotDialogue";
 import { TravelQuote } from "@/components/content/TravelQuote";
 import { RouteMap, type MapLeg } from "@/components/map/RouteMap";
 import { contextFor } from "@/lib/content/selector";
 import { destinationThemes } from "@/lib/quotes";
 import { placeName } from "@/lib/format";
+import { useBusyNotice, type BusyInfo } from "@/lib/busy";
+import type { RunOut } from "@/lib/api/types";
 
 const SORTERS: Record<SortKey, (a: OptionOut, b: OptionOut) => number> = {
   rank: (a, b) => a.rank - b.rank,
@@ -30,6 +33,16 @@ const SORTERS: Record<SortKey, (a: OptionOut, b: OptionOut) => number> = {
   duration: (a, b) => a.duration_min - b.duration_min,
   depart: (a, b) => (a.depart_at ?? "").localeCompare(b.depart_at ?? ""),
 };
+
+/** What the run is doing now, from the server's own progress (same wording as SearchActivity). */
+function runDetail(run: RunOut | undefined): string | undefined {
+  if (!run) return undefined;
+  if (run.status === "queued") return "Waiting for the search to start.";
+  const n = run.progress.length;
+  if (n === 0) return "Starting the search…";
+  const resolved = run.progress.filter((p) => p.state !== "running").length;
+  return resolved < n ? `${resolved} of ${n} route segments checked` : "All segments checked. Combining legs into journeys…";
+}
 
 function dateLabel(iso?: string | null): string {
   if (!iso) return "";
@@ -60,13 +73,26 @@ export default function PlanPage({ params }: { params: Promise<{ searchId: strin
   }, [real, sim, hideSim, focusId]);
   const mapLegs: MapLeg[] = (mapOption?.legs ?? []).map((l) => ({ from: l.from_loc, to: l.to_loc, mode: l.mode, label: l.service_name }));
 
-  // Companion mirrors the run (hooks must run before early returns).
-  const companionState = useRahiiState({ loading: ss.isLoading, error: ss.isError || run.isError, searchStatus: run.data?.status, resultCount: run.data?.options.length });
+  // Rahii mirrors the run (hooks must run before early returns).
+  useSearchBridge(run.data);
+  const working = run.data ? run.data.status === "running" || run.data.status === "queued" : run.isLoading && !!runId;
+  const planReq = ss.data?.state.requirements;
+  const route = planReq?.origin_id && planReq?.destination_id ? ` from ${placeName(planReq.origin_id)} to ${placeName(planReq.destination_id)}` : "";
+  const startedAt = run.data?.started_at ? Date.parse(run.data.started_at) : NaN;
+  const planning: BusyInfo | null = working ? {
+    kind: "planning",
+    title: "Planning your journey",
+    body: `Checking routes${route} and fitting them together. Results appear on this page as soon as they are ready.`,
+    detail: runDetail(run.data),
+    demo: ss.data?.is_demo,
+    since: Number.isFinite(startedAt) ? startedAt : undefined,
+  } : null;
+  useBusyNotice(`plan-${runId ?? searchId}`, planning);
   if (ss.isLoading) return <Skeleton className="h-40" />;
   if (ss.isError) return <ErrorState error={ss.error} onRetry={() => ss.refetch()} />;
   const s = ss.data!;
   const req = s.state.requirements;
-  const running = run.data?.status === "running" || (run.isLoading && !!runId);
+  const running = working;
   const travellers = (req.passengers?.adults ?? 0) + (req.passengers?.children ?? 0);
   const themes = destinationThemes(req.destination_id, travellers || null);
   const context = contextFor({ hasDestination: true, searchStatus: run.data?.status ?? null, resultCount: run.data?.options.length });
@@ -90,7 +116,8 @@ export default function PlanPage({ params }: { params: Promise<{ searchId: strin
               <Link href="/" className="underline">New search</Link>
             </div>
           </div>
-          <MascotDialogue context={context} baseState={companionState} themes={themes} partySize={travellers || null} size={72} side="left" />
+          <Rahii size={72} side="left" context={context} themes={themes} partySize={travellers || null}
+            facts={{ searchStatus: run.data?.status ?? (running ? "running" : null), error: ss.isError || run.isError }} />
         </div>
       </header>
 
@@ -122,7 +149,7 @@ export default function PlanPage({ params }: { params: Promise<{ searchId: strin
               {run.data.explanation && <p className="results-explain">{run.data.explanation}</p>}
               <ResultsToolbar
                 sort={sort}
-                onSort={setSort}
+                onSort={(k) => { setSort(k); emitRahii({ type: "results.sorted", by: k }); }}
                 hideSimulated={hideSim}
                 onHideSimulated={setHideSim}
                 showSimToggle={sim.length > 0}

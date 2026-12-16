@@ -1,8 +1,8 @@
 "use client";
 /** Visual quality tiers (D-023). STATIC: no animation, static SVG scenery. 2D: SVG scenery with Motion. 3D: the
  * WebGL scene (lazy) on capable devices. The automatic choice is made once per page session from device signals
- * and never flips mid-use; the user's choice in the footer (store.visualPref) overrides it, except that 3D is
- * never forced where WebGL is missing. A failed 3D load falls back to 2D for the rest of the session. */
+ * and never flips mid-use. The footer choice was removed (D-028); store.visualPref stays "auto", and 3D is never
+ * forced where WebGL is missing. A failed 3D load falls back to 2D for the rest of the session. */
 import { useEffect, useState } from "react";
 import { useAppStore, type VisualPref } from "./store";
 

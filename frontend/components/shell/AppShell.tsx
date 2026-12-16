@@ -1,12 +1,14 @@
 "use client";
 /** App shell (D-023): brand, primary navigation (only destinations that work), notifications, the Demo/Live
- * notice, the backend wake gate and a quiet footer with the visuals setting and data-honesty note. */
+ * notice, the backend wake gate, the work-in-progress panel (D-026) and a quiet footer with the visuals setting and data-honesty note. */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DemoBanner } from "./DemoBanner";
 import { WakeGate } from "./WakeGate";
+import { BusyNotice } from "./BusyNotice";
 import { NotificationBell } from "./NotificationBell";
-import { VisualSetting } from "./VisualSetting";
+import { RahiiRuntime } from "@/components/rahii/runtime";
+import { RahiiSettings } from "@/components/rahii/RahiiSettings";
 import { PolicyAssistantDrawer } from "@/components/chat/PolicyAssistantDrawer";
 import { CompassMark } from "@/components/brand/CompassMark";
 import { useAppStore } from "@/lib/store";
@@ -48,12 +50,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
       <DemoBanner />
       <SessionSync />
+      <RahiiRuntime />
       <main id="main" className="site-main">
         <WakeGate>{children}</WakeGate>
       </main>
+      <BusyNotice />
       <footer className="site-footer">
         <p>Every price and time is labelled with where it came from. Simulated data appears only in Demo Mode.</p>
-        <VisualSetting />
+        <RahiiSettings />
       </footer>
       <div aria-live="polite" id="status-live" className="sr-only" />
     </>

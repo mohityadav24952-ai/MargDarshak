@@ -15,7 +15,7 @@ Demo banner, ticket language and accessibility rules are unchanged.
   Plex Mono for IDs/codes only. Sentence case; no all-caps eyebrows.
 - **Shape and motion:** radius by hierarchy (control 8, panel 14, planner 22). One orchestrated entrance per screen
   (`--dur-scene`); other motion answers an action. Reduced motion and the STATIC tier stop all non-essential motion.
-- **Tiers:** STATIC / 2D / 3D (`lib/visual.ts`); 3D is progressive enhancement, one canvas per screen, lazy, on demand.
+- **Tiers:** STATIC / 2D / 3D (`lib/visual.ts`); 3D is progressive enhancement, one canvas per screen, lazy, on demand. Chosen automatically (no user control since D-028).
 - **Rahii (D-024, replaces the D-023 3D target and §9 below):** Rahii, the blue explorer bird of the `prompts/UI2`
   character sheet (warm brown eyes, orange beak, explorer hat with compass badge, orange scarf, backpack with
   bedroll, cream chest), is the only mascot. One modular SVG (viewBox 120×140) whose parts (body, head, eyes with
@@ -35,13 +35,16 @@ Demo banner, ticket language and accessibility rules are unchanged.
 | Itinerary rail + leg details | `components/option/LegTimeline.tsx`, `LegDetails.tsx` | `.leg-details` disclosure, badge per attribute |
 | Journeys list | `app/journeys/page.tsx` | `.journey-row`, upcoming / past |
 | Booking workspace | `components/booking/BookingWorkspace.tsx`, `LegBookingCard.tsx`, `TravellerForm.tsx`, `EventTimeline.tsx` | `.journey-head`, `.callout[data-tone]`, `.step`, `.booking-card.ticket`, `.booking-facts`, `.history` |
-| Trip progress | `components/booking/TripProgress.tsx` | `.progress-*`; schedule-based, never live tracking |
+| Trip progress | `components/booking/TripProgress.tsx` | `.progress-*`; phases by schedule; live sources below it, each labelled (D-027) |
 | Status | `components/booking/StatusPill.tsx`, `lib/status.ts` (`journeyTone`) | `.status-pill[data-tone]` + text, never colour alone |
 | Recovery | `app/recovery/[caseId]/page.tsx`, `components/recovery/RecoveryOptionCard.tsx` | recommended marker + label |
 | About / Demo | `app/about/page.tsx`, `app/demo/page.tsx` | `.about-*`, `.scenario-grid`, two-step confirm |
 | Dialogs, drawer, popover | `ApprovalDialog`, `ModeSwitchDialog`, `PolicyAssistantDrawer`, `NotificationBell` | `.modal-overlay`, `.modal`, `.drawer`, `.popover` |
 | Shared states | `components/ui/EmptyState.tsx`, `ErrorState.tsx`, `app/not-found.tsx`, `app/error.tsx` | `.empty-state`, `.error-state` (request ID), `.fallback-page` |
 | Forms | travellers, return date, hotel nights | `.form-card`, `.field-label`, `.field-input` |
+| Live tracking (D-027) | `components/booking/LiveTracking.tsx`, `usePhoneLocation.ts`, `lib/tracking.ts`; markers in `RouteMap` (`markers` prop) | `.track-block`, `.track-line`, `.track-risk` (`.callout[data-tone]`); phone = champagne ring "Your phone", aircraft = gold arrow by track |
+| Calendar (D-027) | `components/booking/CalendarPanel.tsx` | `.cal-panel`, `.cal-item`, `.cal-actions`, `.cal-reminders` |
+| Work in progress (D-026) | `components/shell/BusyNotice.tsx`, `lib/busy.ts` (`useBusyNotice`) | `.busy-notice`, `.busy-glyph`; same place and surface as `.wake-notice`, never shown with it |
 
 Rules kept: one WebGL canvas per screen; Simulation is lilac + hatch + the word; buttons carry no glow; small screens wrap the nav rather than hide items.
 
@@ -56,7 +59,7 @@ Rules kept: one WebGL canvas per screen; Simulation is lilac + hatch + the word;
 | §6 journey strip | `components/results/JourneyStrip.tsx` (duration-scaled, gaps hatched, overnight shaded, aria-hidden; facts are in text) |
 | §7 provenance badges, Simulation hatch | `components/provenance/ProvenanceBadge.tsx` (only renderer), `.sim-hatch` |
 | §7 Demo banner | `components/shell/DemoBanner.tsx` |
-| §9 Rahii | `components/rahii/{Rahii.tsx,poses.ts,useRahiiState.ts}`: one SVG (viewBox 0 0 120 140, named groups), 4 core poses + 8 variant states, Motion transforms/opacity only, blink + float paused when tab hidden, static under reduced motion, sizes 40/72/120. Screens: landing chat (72), plan (40), journey (40), recovery (40), WakeGate (120) |
+| §9 Rahii (D-024) | `components/rahii/character/{RahiiSvg.tsx,expressions.ts}` + `app/rahii.css`: one modular SVG (viewBox 0 0 120 140), 11 expressions as CSS variables, CSS keyframe motions on transform/opacity, paused when hidden or off screen, still under reduced motion / STATIC tier / user setting. Engine `components/rahii/engine/*`, store + runtime + bridges, slot `Rahii.tsx`. Screens: home (180), plan (72), journey (72), recovery (72), chat (40, compact), WakeGate (120). Dev lab `/rahii-preview`. *Earlier row (Phase 6): `Rahii.tsx`/`poses.ts`/`useRahiiState.ts`, 4 poses + 8 states, Motion library; superseded.* |
 
 Contrast rule applied: saffron is never used for text (≈2.4:1 on paper); the Recommended card uses a saffron border and marker plus the text label.
 No UI/UX, frontend-design, accessibility or design-system skill is installed in this Claude Code environment (checked at Phase 6); DESIGN.md is the sole design authority (DECISIONS D-014).

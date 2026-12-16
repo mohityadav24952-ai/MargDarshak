@@ -267,3 +267,72 @@ class FaultIn(StrictModel):
 
 class ReturnPlanned(BaseModel):
     search_session_id: uuid.UUID
+
+
+class CalendarEventOut(BaseModel):
+    """One confirmed ticket as a calendar event (D-027)."""
+
+    leg_id: uuid.UUID
+    seq: int
+    mode: str
+    title: str
+    start: datetime
+    end: datetime
+    location: str
+    details: str
+    overnight: bool
+    is_demo_booking: bool
+    booking_ref: str | None
+    google_url: str
+
+
+class CalendarLeftOut(BaseModel):
+    leg_id: uuid.UUID
+    seq: int
+    title: str
+    reason: str
+
+
+class WholeJourneyEventOut(BaseModel):
+    title: str
+    start: datetime
+    end: datetime
+    location: str
+    details: str
+    google_url: str
+
+
+class CalendarOut(BaseModel):
+    journey_id: uuid.UUID
+    is_demo: bool
+    events: list[CalendarEventOut]
+    left_out: list[CalendarLeftOut]
+    whole_journey: WholeJourneyEventOut | None
+    all_confirmed: bool
+    reminder_choices: list[int]
+    default_reminders: list[int]
+
+
+class AircraftPositionOut(BaseModel):
+    lat: float
+    lon: float
+    altitude_m: float | None
+    ground_speed_kmh: int | None
+    track_deg: float | None
+    on_ground: bool
+
+
+class FlightPositionOut(BaseModel):
+    """Live aircraft position for a flight leg, or the honest reason there is none (D-027)."""
+
+    leg_id: uuid.UUID
+    status: Literal["live", "not_matched", "outside_window", "unavailable", "unsupported"]
+    flight_number: str | None
+    callsign: str | None
+    position: AircraftPositionOut | None
+    last_contact: datetime | None
+    checked_at: datetime
+    next_check_s: int
+    provenance: dict[str, Any]
+    note: str
+    attribution: str

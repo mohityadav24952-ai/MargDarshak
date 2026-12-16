@@ -1,6 +1,6 @@
-# PROGRESS.md: resume checkpoint (2026-12-15, session 6)
+# PROGRESS.md: resume checkpoint (2026-12-16, session 7)
 
-Resume rule: read this file, then `CLAUDE.md`, `docs/DECISIONS.md` (D-020…D-022) and `USER_ACTION_CHECKLIST.md`.
+Resume rule: read this file, then `CLAUDE.md`, `docs/DECISIONS.md` (D-020…D-028) and `USER_ACTION_CHECKLIST.md`.
 
 Tooling:
 - Verification builds: `NEXT_DIST_DIR=.next-verify pnpm build` then `NEXT_DIST_DIR=.next-verify npx playwright test` (never overwrite a running dev server's `.next`).
@@ -20,6 +20,18 @@ Tooling:
 | UI: cinematic redesign (D-023) | Stages 0–11 built and verified (19/19 mocked e2e, lint, typecheck, build). Stages 0–5 committed (806ba18, eb36ae5); stages 6–11 **uncommitted, awaiting the user's approval** |
 | Rahii 3D (D-023) | Mandatory, **on hold by the user (2026-12-15)**. No downloadable free model yet (see Rahii track). SVG fallback in use |
 | P9 contingency | Not started |
+
+## Session 7 (2026-12-16): all uncommitted, nothing pushed
+- **D-026 waiting UX + latency:** `BusyNotice` work-in-progress panel (starting search, planning with real segment
+  counts, booking, return trip, recovery); polling fixed for queued runs and OPEN recovery cases; `render.yaml`
+  region Singapore; `Server-Timing` (app/db time, query count) + `db_ms`/`db_queries` in the request log. Measured
+  from the laptop: one query costs 170-400 ms of database time and the app's own work ~5 ms (network distance).
+- **D-027 live tracking + calendar:** OpenSky flight positions (anonymous; optional OAuth client), opt-in phone
+  location for train/bus legs (client-only), connection-risk estimates, calendar panel (Google Calendar links,
+  .ics with reminders) for genuinely confirmed tickets only.
+- **D-028:** footer "Visuals" selector removed at the user's request.
+- Still open from the user's questions: "exact ticket" handoff improvements (bus route pages, train ticket card)
+  were proposed, not built; awaiting the user's go-ahead.
 
 ## Session 6 deliverables (D-021, D-022)
 - Reasoning-model budgets; Cloudflare gpt-oss default; OpenRouter off without a model (D-021).
@@ -59,7 +71,16 @@ Tooling:
 | 11 Responsive, a11y, performance pass | Built: leftover ad-hoc styles moved to Night Route classes (mode switch dialog, policy drawer, chat, return date, hotels, notifications, mode tag, 404, error page); mobile nav wraps instead of hiding items; button glow removed; approval countdown no longer announced every second; desktop 1440 and mobile 390 screenshots reviewed for every screen |
 | **R Rahii (D-024: SVG + CSS, pure engine; 3D dropped for now)** | **Step 1 done (2026-12-15):** pure engine in `frontend/components/rahii/engine/` (types, config, events, planner, arbiter, context, machine, speech, ambient, rng, index) + `frontend/tests/rahii-engine.test.mts` (25 tests, fake clock, seeded RNG) in `pnpm test:unit`. No screen, artwork or API changed; the current SVG companion is still what users see. Steps 2–8 to do: (2) character SVG parts + expression table, (3) CSS motion library + actor layers, (4) provider/store, slot, bubble, settings + `/rahii-preview` lab (dev only), (5) event lines added to `rahii.json` (existing 50 kept), (6) replace `MascotDialogue`/`Companion` per screen with bridges + e2e, (7) on user approval: remove panda/cat/picker/3D mascot code, (8) a11y + performance pass. Earlier 3D attempts (Meshy, Hunyuan, Tripo, Mint) are history in D-023. |
 
-## Exact next task
+## Exact next task (session 7)
+1. User review of D-026/D-027/D-028 in the browser; commit only on approval; never push.
+2. User actions: read OpenSky's terms of use (our fetch got 403) before production; optionally create an OpenSky
+   API client and set `OPENSKY_CLIENT_ID/SECRET`; on deploy, create the Render service from the Blueprint
+   (Singapore) and set up an external keep-warm ping on `/api/v1/healthz`.
+3. Not verified against the real OpenSky API (tests use a doc-shaped fixture and respx). First live check: a
+   real IndiGo/Air India flight inside its window, compare with a public flight map.
+4. Optional next feature (proposed, not approved): exact-ticket handoff (bus route search pages, train ticket card).
+
+## Earlier next-task list (session 6)
 1. Rahii step 2 (character SVG parts + expression table), only after the user approves moving on from step 1. Step 1 (engine + tests) is uncommitted; commit only on approval; never push.
 2. Performance task (user brief received 2026-12-15): diagnosis had just started (git state checked; Supabase pooler is in ap-southeast-1; a dev server was on port 3000) when the user redirected to Rahii step 1. Not resumed; no performance change made.
 3. Task 2 (latency, scalability, AWS) is a research report only; nothing from it is implemented.

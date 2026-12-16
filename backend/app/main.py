@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -11,7 +12,7 @@ from fastapi import APIRouter, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.db import dispose_engine, get_engine, init_engine
+from app.db import dispose_engine, get_engine, init_engine, start_query_timer
 from app.errors import install_handlers
 from app.logging import configure_logging
 from app.security.rate_limit import check_bucket, ip_key
@@ -80,6 +81,10 @@ def create_app() -> FastAPI:
         redoc_url=None,
     )
     install_handlers(app)
+    origin_re = re.compile(s.cors_origin_regex) if s.cors_origin_regex else None
+
+    def _origin_allowed(origin: str) -> bool:
+        return origin in s.cors_origin_list or bool(origin_re and origin_re.fullmatch(origin))
 
     @app.middleware("http")
     async def request_context(request: Request, call_next):
@@ -87,6 +92,7 @@ def create_app() -> FastAPI:
         request.state.request_id = rid
         structlog.contextvars.bind_contextvars(request_id=rid, route=request.url.path)
         start = time.perf_counter()
+        queries = start_query_timer()
         try:
             if not request.url.path.endswith("/healthz"):
                 check_bucket("ip:any", ip_key(request), s.rl_ip_per_minute)
@@ -113,12 +119,23 @@ def create_app() -> FastAPI:
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+        latency_ms = round((time.perf_counter() - start) * 1000, 1)
+        db_ms = round(queries.seconds * 1000, 1)
+        # Where the time went (D-026): visible in the browser's Network > Timing tab and in the log line below.
+        response.headers["Server-Timing"] = (
+            f'app;dur={latency_ms}, db;dur={db_ms};desc="{queries.count} queries"'
+        )
+        origin = request.headers.get("origin")
+        if origin and _origin_allowed(origin):
+            response.headers["Timing-Allow-Origin"] = origin
         sid = getattr(request.state, "session_id", None)
         log.info(
             "request",
             method=request.method,
             status=response.status_code,
-            latency_ms=round((time.perf_counter() - start) * 1000, 1),
+            latency_ms=latency_ms,
+            db_ms=db_ms,
+            db_queries=queries.count,
             session_id_hash=(str(sid)[:8] if sid else None),
         )
         structlog.contextvars.clear_contextvars()

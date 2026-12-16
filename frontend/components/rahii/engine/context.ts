@@ -23,6 +23,10 @@ export type AppFacts = {
   idleMs?: number;
   /** Critical screens (booking, recovery) never rest. */
   critical?: boolean;
+  /** Something Rahii's screen asked for is in flight (e.g. a chat reply). */
+  working?: boolean;
+  /** The screen's own request failed (its error state is shown). */
+  error?: boolean;
 };
 
 const OPEN_RECOVERY = new Set(["OPEN", "OPTIONS_READY", "AWAITING_APPROVAL"]);
@@ -33,7 +37,8 @@ export function resolveMood(f: AppFacts): Mood {
   if (f.recoveryStatus === "EXECUTING" || f.bookingBusy) return "busy";
   if ((f.recoveryStatus && OPEN_RECOVERY.has(f.recoveryStatus)) || (f.journeyStatus && TROUBLE_JOURNEY.has(f.journeyStatus)) || f.legTrouble)
     return "concerned";
-  if (f.searchStatus === "queued" || f.searchStatus === "running") return "busy";
+  if (f.error) return "concerned";
+  if (f.searchStatus === "queued" || f.searchStatus === "running" || f.working) return "busy";
   if (f.typing) return "attentive";
   if (!f.critical && (f.idleMs ?? 0) >= RAHII_CONFIG.restAfterMs) return "resting";
   return "calm";

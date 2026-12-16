@@ -249,6 +249,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/journeys/{journey_id}/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calendar
+         * @description Confirmed tickets as calendar events (Google Calendar links) and the legs left out, with reasons (D-027).
+         */
+        get: operations["calendar_api_v1_journeys__journey_id__calendar_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/journeys/{journey_id}/calendar.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calendar Ics
+         * @description .ics of confirmed tickets only, with the chosen reminders. Re-importing updates events (UID = leg id).
+         */
+        get: operations["calendar_ics_api_v1_journeys__journey_id__calendar_ics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/journeys/{journey_id}/events": {
         parameters: {
             query?: never;
@@ -311,6 +351,26 @@ export interface paths {
         put?: never;
         /** Cancel Leg */
         post: operations["cancel_leg_api_v1_journeys__journey_id__legs__leg_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/journeys/{journey_id}/legs/{leg_id}/flight-position": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Flight Position
+         * @description Live aircraft position from OpenSky for a flight leg, inside its flight window only (D-027).
+         */
+        get: operations["flight_position_api_v1_journeys__journey_id__legs__leg_id__flight_position_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -713,6 +773,21 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AircraftPositionOut */
+        AircraftPositionOut: {
+            /** Altitude M */
+            altitude_m: number | null;
+            /** Ground Speed Kmh */
+            ground_speed_kmh: number | null;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** On Ground */
+            on_ground: boolean;
+            /** Track Deg */
+            track_deg: number | null;
+        };
         /** AlternativeGroup */
         AlternativeGroup: {
             /**
@@ -876,6 +951,80 @@ export interface components {
              * @enum {string}
              */
             where: "start" | "transfer" | "end";
+        };
+        /**
+         * CalendarEventOut
+         * @description One confirmed ticket as a calendar event (D-027).
+         */
+        CalendarEventOut: {
+            /** Booking Ref */
+            booking_ref: string | null;
+            /** Details */
+            details: string;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Google Url */
+            google_url: string;
+            /** Is Demo Booking */
+            is_demo_booking: boolean;
+            /**
+             * Leg Id
+             * Format: uuid
+             */
+            leg_id: string;
+            /** Location */
+            location: string;
+            /** Mode */
+            mode: string;
+            /** Overnight */
+            overnight: boolean;
+            /** Seq */
+            seq: number;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /** Title */
+            title: string;
+        };
+        /** CalendarLeftOut */
+        CalendarLeftOut: {
+            /**
+             * Leg Id
+             * Format: uuid
+             */
+            leg_id: string;
+            /** Reason */
+            reason: string;
+            /** Seq */
+            seq: number;
+            /** Title */
+            title: string;
+        };
+        /** CalendarOut */
+        CalendarOut: {
+            /** All Confirmed */
+            all_confirmed: boolean;
+            /** Default Reminders */
+            default_reminders: number[];
+            /** Events */
+            events: components["schemas"]["CalendarEventOut"][];
+            /** Is Demo */
+            is_demo: boolean;
+            /**
+             * Journey Id
+             * Format: uuid
+             */
+            journey_id: string;
+            /** Left Out */
+            left_out: components["schemas"]["CalendarLeftOut"][];
+            /** Reminder Choices */
+            reminder_choices: number[];
+            whole_journey: components["schemas"]["WholeJourneyEventOut"] | null;
         };
         /** ChatTurnOut */
         ChatTurnOut: {
@@ -1076,6 +1225,44 @@ export interface components {
              * @default 1
              */
             uses: number;
+        };
+        /**
+         * FlightPositionOut
+         * @description Live aircraft position for a flight leg, or the honest reason there is none (D-027).
+         */
+        FlightPositionOut: {
+            /** Attribution */
+            attribution: string;
+            /** Callsign */
+            callsign: string | null;
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Flight Number */
+            flight_number: string | null;
+            /** Last Contact */
+            last_contact: string | null;
+            /**
+             * Leg Id
+             * Format: uuid
+             */
+            leg_id: string;
+            /** Next Check S */
+            next_check_s: number;
+            /** Note */
+            note: string;
+            position: components["schemas"]["AircraftPositionOut"] | null;
+            /** Provenance */
+            provenance: {
+                [key: string]: unknown;
+            };
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "live" | "not_matched" | "outside_window" | "unavailable" | "unsupported";
         };
         /** HandoffConfirm */
         HandoffConfirm: {
@@ -2096,6 +2283,27 @@ export interface components {
             params: {
                 [key: string]: unknown;
             };
+        };
+        /** WholeJourneyEventOut */
+        WholeJourneyEventOut: {
+            /** Details */
+            details: string;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Google Url */
+            google_url: string;
+            /** Location */
+            location: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /** Title */
+            title: string;
         };
     };
     responses: never;
@@ -3586,6 +3794,215 @@ export interface operations {
             };
         };
     };
+    calendar_api_v1_journeys__journey_id__calendar_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                journey_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_ics_api_v1_journeys__journey_id__calendar_ics_get: {
+        parameters: {
+            query?: {
+                /** @description One confirmed leg; omit for every confirmed leg. */
+                leg?: string | null;
+                /** @description Minutes before departure; up to 3 allowed values. */
+                reminder?: number[];
+            };
+            header?: never;
+            path: {
+                journey_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     events_api_v1_journeys__journey_id__events_get: {
         parameters: {
             query?: {
@@ -3919,6 +4336,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApprovalOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Precondition Failed */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    flight_position_api_v1_journeys__journey_id__legs__leg_id__flight_position_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                journey_id: string;
+                leg_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlightPositionOut"];
                 };
             };
             /** @description Bad Request */

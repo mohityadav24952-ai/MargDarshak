@@ -7,6 +7,7 @@ import sys
 import time
 from collections.abc import AsyncIterator, Coroutine
 from contextlib import asynccontextmanager
+from contextvars import ContextVar
 from typing import Any, TypeVar
 
 from sqlalchemy import Engine, event, exc
@@ -64,6 +65,46 @@ def install_idle_ping(sync_engine: Engine, idle_s: float = IDLE_PING_AFTER_S) ->
             raise exc.DisconnectionError() from e
 
 
+class QueryTimer:
+    """Database time and query count for one request (D-026). Read by the request middleware."""
+
+    __slots__ = ("count", "seconds")
+
+    def __init__(self) -> None:
+        self.seconds = 0.0
+        self.count = 0
+
+
+_query_timer: ContextVar[QueryTimer | None] = ContextVar("query_timer", default=None)
+
+
+def start_query_timer() -> QueryTimer:
+    """Starts counting queries for the current request; tasks it spawns share the same timer."""
+    timer = QueryTimer()
+    _query_timer.set(timer)
+    return timer
+
+
+def install_query_timer(sync_engine: Engine) -> None:
+    """Adds each statement's execution time to the current request's QueryTimer, if one is running. SQLAlchemy's
+    async greenlets carry contextvars, so this works for the async engine too."""
+
+    @event.listens_for(sync_engine, "before_cursor_execute")
+    def _start(conn, cursor, statement, parameters, context, executemany) -> None:  # noqa: ANN001
+        conn.info.setdefault("query_t0", []).append(time.perf_counter())
+
+    @event.listens_for(sync_engine, "after_cursor_execute")
+    def _stop(conn, cursor, statement, parameters, context, executemany) -> None:  # noqa: ANN001
+        starts = conn.info.get("query_t0")
+        if not starts:
+            return
+        took = time.perf_counter() - starts.pop()
+        timer = _query_timer.get()
+        if timer is not None:
+            timer.seconds += took
+            timer.count += 1
+
+
 def make_engine(url: str, **kw) -> AsyncEngine:
     engine = create_async_engine(
         to_async_url(url),
@@ -75,6 +116,7 @@ def make_engine(url: str, **kw) -> AsyncEngine:
         **kw,
     )
     install_idle_ping(engine.sync_engine)
+    install_query_timer(engine.sync_engine)
     return engine
 
 

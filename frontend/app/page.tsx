@@ -14,9 +14,9 @@ import { Ledge } from "@/components/heritage/Ledge";
 import { HeroIndiaMap } from "@/components/map/HeroIndiaMap";
 import { RELIEF_TEXTURE } from "@/components/map/IndiaRelief";
 import { CompassRose } from "@/components/brand/CompassRose";
-import { MascotDialogue } from "@/components/content/MascotDialogue";
+import { Rahii } from "@/components/rahii/Rahii";
+import { usePlannerBridge } from "@/components/rahii/bridges";
 import { TravelQuote } from "@/components/content/TravelQuote";
-import { CompanionPicker } from "@/components/companion/CompanionPicker";
 import { contextFor } from "@/lib/content/selector";
 import { destinationThemes } from "@/lib/quotes";
 
@@ -47,6 +47,7 @@ export default function Home() {
   const themes = destinationThemes(destId, party);
   const context = contextFor({ hasDestination: Boolean(destId), firstVisit });
   const chosen = Boolean(route.from && route.to);
+  usePlannerBridge(originId, destId);
 
   return (
     <div className="home">
@@ -62,8 +63,7 @@ export default function Home() {
 
         <div className="hero-stage">
           <div className="hero-companion">
-            <MascotDialogue context={context} baseState={destId ? "listening" : "idle"} themes={themes} partySize={party}
-              trigger={destId ?? ""} size={180} />
+            <Rahii size={180} context={context} contextKey={destId ?? ""} themes={themes} partySize={party} />
             <Ledge className="hero-ledge" />
           </div>
           <div className="hero-copy">
@@ -116,7 +116,7 @@ export default function Home() {
         <TravelQuote context={destId ? "destination_selected" : firstVisit ? "welcome" : "home"} themes={themes} partySize={party} />
         <div className="home-companion">
           <h2 id="companion-h" className="signature">With Rahii, your travel companion</h2>
-          <CompanionPicker />
+          <p className="text-ink-muted">Rahii reacts to what happens on each screen: searches, bookings and anything that needs your attention. You can hide Rahii or turn off its speech and movement at the bottom of the page.</p>
         </div>
       </section>
     </div>

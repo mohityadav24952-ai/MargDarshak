@@ -10,6 +10,8 @@ import { useLocationPoints } from "@/lib/api/hooks/locations";
 import { MODE_LABEL } from "@/lib/format";
 
 export type MapLeg = { from: string; to: string; mode: string; label?: string };
+/** A live point on the map (D-027): the traveller's phone (never sent anywhere) or a matched aircraft. */
+export type MapMarker = { id: string; kind: "phone" | "aircraft"; lat: number; lon: number; label: string; trackDeg?: number | null };
 
 const STYLE: Record<string, { stroke: string; dash?: string; width: number }> = {
   FLIGHT: { stroke: "var(--mode-flight)", dash: "2 7", width: 3 },
@@ -28,8 +30,8 @@ function arc(a: [number, number], b: [number, number], curved: boolean): string 
   return `M${a[0]},${a[1]} Q${mx - dy * k},${my + dx * k} ${b[0]},${b[1]}`;
 }
 
-export function RouteMap({ originId, destinationId, legs, className = "" }: {
-  originId: string | null; destinationId: string | null; legs: MapLeg[]; className?: string;
+export function RouteMap({ originId, destinationId, legs, markers = [], className = "" }: {
+  originId: string | null; destinationId: string | null; legs: MapLeg[]; markers?: MapMarker[]; className?: string;
 }) {
   const ids = [originId, destinationId, ...legs.flatMap((l) => [l.from, l.to])].filter((x): x is string => Boolean(x));
   const { points, loading } = useLocationPoints(ids);
@@ -50,8 +52,9 @@ export function RouteMap({ originId, destinationId, legs, className = "" }: {
     return m;
   }, [drawn, ends]);
 
+  const live = markers.map((m) => ({ ...m, xy: project(m.lat, m.lon) }));
   const view = useMemo(() => {
-    const xy = [...stops.values()].map((s) => s.xy);
+    const xy = [...[...stops.values()].map((s) => s.xy), ...live.map((m) => m.xy)];
     if (zoom === "india" || xy.length < 2) return `0 0 ${MAP_W} ${MAP_H}`;
     const xs = xy.map((p) => p[0]), ys = xy.map((p) => p[1]);
     let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -61,7 +64,7 @@ export function RouteMap({ originId, destinationId, legs, className = "" }: {
     const w = x1 - x0, h = y1 - y0, r = MAP_W / MAP_H;
     if (w / h > r) { const nh = w / r; y0 -= (nh - h) / 2; y1 = y0 + nh; } else { const nw = h * r; x0 -= (nw - w) / 2; x1 = x0 + nw; }
     return `${x0} ${y0} ${x1 - x0} ${y1 - y0}`;
-  }, [stops, zoom]);
+  }, [stops, zoom, live]);
   // Sizes below are in screen pixels: the panel renders ~360px wide, so one px = viewBox width / 360 units.
   const scale = Number(view.split(" ")[2]) / RENDER_W;
 
@@ -100,6 +103,22 @@ export function RouteMap({ originId, destinationId, legs, className = "" }: {
               <text x={s.xy[0] + 10 * scale} y={s.xy[1] + 4 * scale} fontSize={13 * scale} fontWeight={s.end ? 600 : 500} fill="var(--ink)"
                 paintOrder="stroke" stroke="var(--surface)" strokeWidth={3 * scale}>{s.name}</text>
             )}
+          </g>
+        ))}
+        {live.map((m) => (
+          <g key={m.id} role="img" aria-label={m.label} className={`map-marker map-marker-${m.kind}`}>
+            {m.kind === "phone" ? (
+              <>
+                <circle cx={m.xy[0]} cy={m.xy[1]} r={11 * scale} fill="none" stroke="var(--champagne)" strokeWidth={2 * scale} />
+                <circle cx={m.xy[0]} cy={m.xy[1]} r={4.5 * scale} fill="var(--champagne)" />
+              </>
+            ) : (
+              <path d={`M0,-10 L6,8 L0,4 L-6,8 Z`} fill="var(--gold)" stroke="var(--night-0)" strokeWidth={1}
+                transform={`translate(${m.xy[0]} ${m.xy[1]}) scale(${scale}) rotate(${m.trackDeg ?? 0})`} />
+            )}
+            <text x={m.kind === "phone" ? m.xy[0] : m.xy[0] + 14 * scale} y={m.kind === "phone" ? m.xy[1] + 26 * scale : m.xy[1] - 10 * scale}
+              textAnchor={m.kind === "phone" ? "middle" : "start"} fontSize={12 * scale} fontWeight={600} fill="var(--champagne)"
+              paintOrder="stroke" stroke="var(--surface)" strokeWidth={3 * scale}>{m.kind === "phone" ? "Your phone" : m.label.split(":")[0]}</text>
           </g>
         ))}
       </svg>

@@ -13,6 +13,7 @@ import {
 import { LocationCombobox } from "./LocationCombobox";
 import type { LocationSuggestion } from "@/lib/api/hooks/locations";
 import { useStartSearch } from "@/lib/api/hooks/search";
+import { useBusyNotice } from "@/lib/busy";
 import type { TripRequirementsInput } from "@/lib/api/types";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useAppStore } from "@/lib/store";
@@ -88,6 +89,13 @@ function Stepper({ label, value, min, onChange }: { label: string; value: number
 export function SearchForm({ onRouteChange }: { onRouteChange?: (r: PlannerRoute) => void }) {
   const router = useRouter();
   const start = useStartSearch();
+  // Stays up from the click until the plan page replaces this form (the route change can take a moment).
+  const [opening, setOpening] = useState(false);
+  useBusyNotice("search-start", start.isPending || opening ? {
+    kind: "starting",
+    title: "Starting your search",
+    body: "Saving your trip details. Your journey plan opens in a moment.",
+  } : null);
   const setLast = useAppStore((s) => s.setLastSearchId);
   const setDestination = useAppStore((s) => s.setDestination);
   const [from, setFrom] = useState<LocationSuggestion | null>(null);
@@ -146,6 +154,7 @@ export function SearchForm({ onRouteChange }: { onRouteChange?: (r: PlannerRoute
             ]);
             return;
           }
+          setOpening(true);
           router.push(`/plan/${searchId}?run=${runId}`);
         },
       },

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import httpx
 
-TIMEOUTS = {"ignav": 8.0, "serpapi_flights": 8.0, "cloudflare": 10.0, "default": 8.0}
+TIMEOUTS = {"opensky": 6.0, "ignav": 8.0, "serpapi_flights": 8.0, "cloudflare": 10.0, "default": 8.0}
 _client: httpx.AsyncClient | None = None
 
 

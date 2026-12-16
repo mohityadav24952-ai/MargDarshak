@@ -62,6 +62,13 @@ class Settings(BaseSettings):
     serpapi_monthly_cap: int = 200
     serpapi_hourly_cap: int = 40
 
+    # Flight positions (D-027). Anonymous OpenSky access needs no credentials (400 credits/day); an API client
+    # from the OpenSky account page raises it to 4,000. Each call costs 1-4 credits by bounding-box area.
+    opensky_enabled: bool = True
+    opensky_client_id: str | None = None
+    opensky_client_secret: str | None = None
+    opensky_daily_cap: int = 150
+
     # LLMs
     groq_api_key: str | None = None
     cloudflare_account_id: str | None = None

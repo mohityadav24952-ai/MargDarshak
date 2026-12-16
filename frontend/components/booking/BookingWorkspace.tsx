@@ -5,7 +5,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowsClockwise, CalendarPlus, ShieldWarning, Stamp } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowsClockwise, ShieldWarning, Stamp } from "@phosphor-icons/react";
 import { Button } from "react-aria-components";
 import type { JourneyOut } from "@/lib/api/types";
 import {
@@ -25,8 +25,9 @@ import { StatusPill } from "./StatusPill";
 import { TripProgress } from "./TripProgress";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { ModeTag } from "@/components/ui/ModeTag";
-import { IcsButton } from "./IcsButton";
+import { CalendarPanel } from "./CalendarPanel";
 import { dayDate, time } from "@/lib/format";
+import { useBusyNotice } from "@/lib/busy";
 
 export function BookingWorkspace({ j, companion }: { j: JourneyOut; companion?: ReactNode }) {
   const router = useRouter();
@@ -44,6 +45,22 @@ export function BookingWorkspace({ j, companion }: { j: JourneyOut; companion?: 
   const active = j.legs.filter((l) => l.is_active).sort((a, b) => a.seq - b.seq);
   const replaced = j.legs.filter((l) => !l.is_active);
   const confirmed = active.filter((l) => l.status === "CONFIRMED").length;
+  const processing = j.legs.some((l) => l.is_active && l.status === "PROCESSING");
+  const booking = busy || processing || all.isPending || book.isPending;
+  useBusyNotice(`booking-${j.id}`, booking ? {
+    kind: "booking",
+    title: "Booking in progress",
+    body: j.is_demo
+      ? "Working through each leg of this demo trip. No real ticket is issued. Progress is saved, so leaving this page loses nothing."
+      : "Working through each leg with its provider. Each result shows on this page once it is known. Progress is saved, so leaving this page loses nothing.",
+    detail: `${confirmed} of ${active.length} ${active.length === 1 ? "booking" : "bookings"} confirmed`,
+    demo: j.is_demo,
+  } : null);
+  useBusyNotice(`return-${j.id}`, ret.isPending ? {
+    kind: "return",
+    title: "Setting up your return trip",
+    body: "Creating a new search for the way back. It opens in a moment.",
+  } : null);
 
   return (
     <section aria-labelledby="jh" className="journey-page">
@@ -149,7 +166,7 @@ export function BookingWorkspace({ j, companion }: { j: JourneyOut; companion?: 
           <section aria-labelledby="tools-h" className="summary-card">
             <h2 id="tools-h" className="summary-title">Take it with you</h2>
             <div className="grid gap-2">
-              <IcsButton journeyId={j.id} icon={<CalendarPlus aria-hidden size={18} />} />
+              <CalendarPanel j={j} />
               {!j.parent_journey_id && (
                 <Button className="btn btn-secondary justify-center" isDisabled={ret.isPending}
                   onPress={() => ret.mutate(undefined, { onSuccess: (r) => router.push(`/plan/${r.search_session_id}`) })}>

@@ -8,12 +8,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import Idem, get_db, require_session
 from app.booking import orchestrator
 from app.db_models import AppSession
+from app.errors import NotFound, ValidationFailed
 from app.repositories import booking as brepo
 from app.schemas.common import ERROR_RESPONSES
 from app.schemas.journeys import (
     ApprovalOut,
     BookAccepted,
+    CalendarOut,
     EventsOut,
+    FlightPositionOut,
     HandoffConfirm,
     JourneyCreate,
     JourneyOut,
@@ -21,7 +24,13 @@ from app.schemas.journeys import (
     ReturnPlanned,
     TravellersIn,
 )
-from app.services import approval_service, itinerary_service, journey_service
+from app.services import (
+    approval_service,
+    calendar_service,
+    itinerary_service,
+    journey_service,
+    tracking_service,
+)
 
 router = APIRouter(prefix="/journeys", tags=["journeys"], responses=ERROR_RESPONSES)
 
@@ -189,3 +198,53 @@ async def itinerary(
             headers={"Content-Disposition": f'attachment; filename="margdarshak-{j.id}.ics"'},
         )
     return data
+
+
+@router.get("/{journey_id}/calendar", response_model=CalendarOut)
+async def calendar(
+    journey_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    session: AppSession = Depends(require_session),
+):
+    """Confirmed tickets as calendar events (Google Calendar links) and the legs left out, with reasons (D-027)."""
+    j = await journey_service.owned(db, session, journey_id)
+    return await calendar_service.calendar(db, j)
+
+
+@router.get("/{journey_id}/calendar.ics", response_class=Response)
+async def calendar_ics(
+    journey_id: uuid.UUID,
+    leg: uuid.UUID | None = Query(None, description="One confirmed leg; omit for every confirmed leg."),
+    reminder: list[int] = Query(default=[], description="Minutes before departure; up to 3 allowed values."),
+    db: AsyncSession = Depends(get_db),
+    session: AppSession = Depends(require_session),
+):
+    """.ics of confirmed tickets only, with the chosen reminders. Re-importing updates events (UID = leg id)."""
+    if len(reminder) > 3 or any(m not in calendar_service.ALLOWED_REMINDERS for m in reminder):
+        raise ValidationFailed("Choose up to 3 reminders from the offered times.")
+    j = await journey_service.owned(db, session, journey_id)
+    evs = (await calendar_service.events(db, j))["events"]
+    if leg is not None:
+        evs = [e for e in evs if e["leg_id"] == leg]
+        if not evs:
+            raise NotFound("That leg is not a confirmed ticket.")
+    if not evs:
+        raise NotFound("No confirmed tickets to add yet.")
+    name = f"margdarshak-{j.id}{'-leg-' + str(evs[0]['seq']) if leg else ''}.ics"
+    return Response(
+        calendar_service.to_ics(evs, reminder),
+        media_type="text/calendar",
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
+
+
+@router.get("/{journey_id}/legs/{leg_id}/flight-position", response_model=FlightPositionOut)
+async def flight_position(
+    journey_id: uuid.UUID,
+    leg_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    session: AppSession = Depends(require_session),
+):
+    """Live aircraft position from OpenSky for a flight leg, inside its flight window only (D-027)."""
+    j = await journey_service.owned(db, session, journey_id)
+    return await tracking_service.flight_position(db, j, leg_id)

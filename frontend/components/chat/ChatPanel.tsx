@@ -1,8 +1,7 @@
 "use client";
 /** Conversational planning (§3.2). Degrades to "Rahii is resting; use the form" when no LLM is available;
  * the deterministic extractor still fills requirements, so typing a trip keeps working. */
-import { Companion } from "@/components/companion/Companion";
-import { useRahiiState } from "@/components/rahii/useRahiiState";
+import { Rahii } from "@/components/rahii/Rahii";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useChatTurn } from "@/lib/api/hooks/chat";
@@ -25,11 +24,10 @@ export function ChatPanel() {
     content: m.content as string,
     citations: ((m.meta as { citations?: Citation[] } | undefined)?.citations ?? []) as Citation[],
   }));
-  const rahii = useRahiiState({ loading: turn.isPending, error: turn.isError, llmAvailable: last ? last.llm_available : undefined, needsInput: last?.state.status === "collecting" });
   return (
     <section aria-labelledby="chat-h" className="grid gap-3 rounded-[var(--radius-md)] border border-line bg-surface p-3">
       <div className="flex items-center gap-3">
-        <Companion state={rahii} size={40} />
+        <Rahii size={40} variant="compact" facts={{ working: turn.isPending, error: turn.isError }} />
         <h2 id="chat-h" className="font-semibold">Or just tell us about your trip</h2>
       </div>
       <p className="text-sm text-ink-muted">English or Hinglish, e.g. “kal Dehradun se Bengaluru, 2 log, 8k ke andar”. Phone numbers, emails and names are removed before anything is processed.</p>

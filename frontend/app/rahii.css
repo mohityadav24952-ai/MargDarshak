@@ -1,0 +1,134 @@
+/* Rahii motion library (D-024). Each part owns one transform; expressions ease through CSS variables set on the
+   root (components/rahii/character/expressions.ts); one-shot motions are keyframes chosen by data-rh-motions and
+   replay because the moving layer is re-keyed per reaction. Only transform and opacity animate. Pauses when the
+   tab is hidden or Rahii is off screen; reduced motion (system or Rahii setting) removes every animation and
+   transition here, scoped to Rahii. */
+
+.rahii { overflow: visible; display: block; }
+.rahii * { transform-box: view-box; }
+.rahii .rh-part { transition: transform 260ms cubic-bezier(.3,.7,.3,1), opacity 180ms ease; }
+
+/* ---- expression-driven parts ---- */
+.rahii .rh-figure { transform-origin: 60px 132px; transform: rotate(calc(var(--rh-lean) * 1deg)); }
+.rahii .rh-head { transform-origin: 60px 90px; transform: rotate(calc(var(--rh-head) * 1deg)); }
+.rahii .rh-gaze { transform: translate(calc(var(--rh-look-x) * 2.6px), calc(var(--rh-look-y) * 2.4px)); }
+.rahii .rh-lid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(var(--rh-lid));
+  animation: rh-blink 7.3s linear infinite; animation-delay: var(--rh-blink-delay, 0ms); }
+.rahii .rh-eye-open { opacity: calc(1 - var(--rh-happy)); }
+.rahii .rh-eye-happy { opacity: var(--rh-happy); }
+.rahii .rh-brow { transform-box: fill-box; transform-origin: 50% 50%; }
+.rahii .rh-brow-l { transform: translateY(calc(var(--rh-brow-y) * 1px)) rotate(calc(var(--rh-brow-tilt) * -1deg)); }
+.rahii .rh-brow-r { transform: translateY(calc(var(--rh-brow-y) * 1px)) rotate(calc(var(--rh-brow-tilt) * 1deg)); }
+.rahii .rh-beak-low { transform: translateY(calc(var(--rh-beak) * 1px)); }
+.rahii .rh-cheek { opacity: var(--rh-cheek); }
+.rahii .rh-wing-l { transform-origin: 40px 96px; transform: rotate(calc(var(--rh-wing-l) * 1deg)); }
+.rahii .rh-wing-r { transform-origin: 80px 96px; transform: rotate(calc(var(--rh-wing-r) * -1deg)); }
+
+/* ---- ambient loops (subtle) ---- */
+.rahii .rh-torso { transform-origin: 60px 128px; animation: rh-breathe 3.6s ease-in-out infinite; }
+.rahii .rh-head-bob { animation: rh-head-bob 3.6s ease-in-out infinite; }
+/* gentle idle float (Placey-style), feet stay planted; the shadow breathes with it */
+.rahii .rh-float { animation: rh-float 4.2s ease-in-out infinite; }
+.rahii .rh-shadow { animation: rh-shadow-float 4.2s ease-in-out infinite; }
+.rahii .rh-scarf-tails { transform-origin: 69.5px 96.5px; animation: rh-sway 4.4s ease-in-out infinite; }
+.rahii .rh-move, .rahii .rh-hat, .rahii .rh-shadow { transform-origin: 60px 132px; }
+.rahii .rh-hat { transform-origin: 60px 28px; }
+.rahii .rh-shadow { transform-origin: 60px 134.5px; }
+
+@keyframes rh-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.008, 1.018); } }
+@keyframes rh-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6px); } }
+@keyframes rh-shadow-float { 0%, 100% { transform: scale(1); opacity: 0.35; } 50% { transform: scale(0.93); opacity: 0.28; } }
+@keyframes rh-head-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.7px); } }
+@keyframes rh-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(3deg); } }
+/* single blink at ~30%, double blink at ~33–35%, single at ~78%: irregular without a JS timer */
+@keyframes rh-blink {
+  0%, 29.5%, 31.8%, 33.2%, 35.2%, 77.5%, 79.8%, 100% { transform: scaleY(var(--rh-lid)); }
+  30.6%, 34.2%, 78.6% { transform: scaleY(1); }
+}
+
+/* ---- one-shot motions ---- */
+.rahii[data-rh-motions~="wave"] .rh-wing-r,
+.rahii[data-rh-motions~="greet"] .rh-wing-r { animation: rh-wave 1.2s ease-in-out 1 both; }
+.rahii[data-rh-motions~="farewell"] .rh-wing-r { animation: rh-wave 1.2s ease-in-out 2 both; }
+.rahii[data-rh-motions~="greet"] .rh-hat,
+.rahii[data-rh-motions~="farewell"] .rh-hat { animation: rh-hat-tip 1.4s ease-in-out 0.2s 1 both; }
+.rahii[data-rh-motions~="greet"] .rh-head,
+.rahii[data-rh-motions~="nod"] .rh-head { animation: rh-nod 0.7s ease-in-out 1; }
+.rahii[data-rh-motions~="point"] .rh-wing-r { animation: rh-point 0.6s cubic-bezier(.3,1.4,.5,1) forwards; }
+.rahii[data-rh-motions~="point"] .rh-gaze { animation: rh-gaze-right 0.4s ease-out forwards; }
+.rahii[data-rh-motions~="wingRaise"] .rh-wing-l { animation: rh-raise-l 0.5s ease-in-out 2 alternate; }
+.rahii[data-rh-motions~="wingRaise"] .rh-wing-r { animation: rh-raise-r 0.5s ease-in-out 2 alternate; }
+.rahii[data-rh-motions~="flutter"] .rh-wing-l { animation: rh-flutter-l 0.14s linear 0.5s 5 alternate; }
+.rahii[data-rh-motions~="flutter"] .rh-wing-r { animation: rh-flutter-r 0.14s linear 0.5s 5 alternate; }
+.rahii[data-rh-motions~="think"] .rh-wing-l { animation: rh-think 0.5s ease-out forwards; }
+.rahii[data-rh-motions~="hop"] .rh-move { animation: rh-hop 0.6s cubic-bezier(.3,.6,.4,1) 1; }
+.rahii[data-rh-motions~="hop"] .rh-shadow { animation: rh-shadow-hop 0.6s ease-in-out 1; }
+.rahii[data-rh-motions~="happyBounce"] .rh-move { animation: rh-bounce 0.9s ease-in-out 1; }
+.rahii[data-rh-motions~="celebrate"] .rh-move { animation: rh-celebrate 1.6s ease-in-out 1; }
+.rahii[data-rh-motions~="celebrate"] .rh-shadow { animation: rh-shadow-hop 0.8s ease-in-out 2; }
+.rahii[data-rh-motions~="celebrate"] .rh-wing-l { animation: rh-raise-l 0.4s ease-in-out 4 alternate; }
+.rahii[data-rh-motions~="celebrate"] .rh-wing-r { animation: rh-raise-r 0.4s ease-in-out 4 alternate; }
+.rahii[data-rh-motions~="celebrate"] .rh-hat { animation: rh-hat-lift 0.8s ease-in-out 2; }
+.rahii[data-rh-motions~="land"]:not([data-rh-motions~="celebrate"]):not([data-rh-motions~="hop"]) .rh-move { animation: rh-land 0.45s ease-out 1; }
+
+@keyframes rh-wave {
+  0% { transform: rotate(calc(var(--rh-wing-r) * -1deg)); }
+  18%, 50%, 82% { transform: rotate(-128deg); }
+  34%, 66% { transform: rotate(-102deg); }
+  100% { transform: rotate(calc(var(--rh-wing-r) * -1deg)); }
+}
+@keyframes rh-hat-tip { 0%, 100% { transform: none; } 35%, 60% { transform: translateY(-3px) rotate(-8deg); } }
+@keyframes rh-hat-lift { 0%, 100% { transform: none; } 45% { transform: translateY(-4px); } }
+@keyframes rh-nod {
+  0%, 100% { transform: rotate(calc(var(--rh-head) * 1deg)); }
+  35% { transform: rotate(calc(var(--rh-head) * 1deg + 7deg)) translateY(1px); }
+  65% { transform: rotate(calc(var(--rh-head) * 1deg - 2deg)); }
+}
+@keyframes rh-point { to { transform: rotate(-104deg); } }
+@keyframes rh-gaze-right { to { transform: translate(2.6px, -0.6px); } }
+@keyframes rh-raise-l { to { transform: rotate(42deg); } }
+@keyframes rh-raise-r { to { transform: rotate(-42deg); } }
+@keyframes rh-flutter-l { from { transform: rotate(30deg); } to { transform: rotate(44deg); } }
+@keyframes rh-flutter-r { from { transform: rotate(-30deg); } to { transform: rotate(-44deg); } }
+@keyframes rh-think { to { transform: rotate(-136deg); } }
+@keyframes rh-hop {
+  0% { transform: none; } 15% { transform: scale(1.04, 0.95); }
+  45% { transform: translateY(-11px) scale(0.97, 1.04); } 80% { transform: scale(1.05, 0.94); } 100% { transform: none; }
+}
+@keyframes rh-shadow-hop { 0%, 100% { transform: none; opacity: 0.35; } 45% { transform: scale(0.7); opacity: 0.2; } }
+@keyframes rh-bounce {
+  0%, 100% { transform: none; } 20% { transform: translateY(-6px); } 40% { transform: scale(1.03, 0.97); }
+  60% { transform: translateY(-3px); } 80% { transform: scale(1.02, 0.98); }
+}
+@keyframes rh-celebrate {
+  0%, 100% { transform: none; } 10%, 60% { transform: scale(1.05, 0.94); }
+  30%, 80% { transform: translateY(-13px) scale(0.97, 1.04); } 50% { transform: none; }
+}
+@keyframes rh-land { 0%, 100% { transform: none; } 40% { transform: scale(1.05, 0.94); } }
+
+/* ---- pause and reduced motion (scoped to Rahii) ---- */
+.rahii[data-rh-paused] *, .rahii[data-rh-paused] { animation-play-state: paused !important; }
+.rahii[data-rh-reduced] *, .rahii[data-rh-reduced] { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .rahii *, .rahii { animation: none !important; transition: none !important; }
+}
+html[data-motion="still"] .rahii *, html[data-motion="still"] .rahii { animation: none !important; transition: none !important; }
+
+/* ---- slot, bubble, settings ---- */
+.rahii-slot { position: relative; }
+.rahii-poke { display: block; padding: 0; border: 0; background: none; border-radius: 16px; cursor: pointer; line-height: 0; }
+.rahii-poke:focus-visible { outline: var(--focus); outline-offset: 4px; }
+.rahii-slot[data-variant="compact"] .rahii-poke { cursor: default; }
+.rahii-bubble { pointer-events: none; }
+.rahii-settings { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.rahii-settings label { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; cursor: pointer; }
+.rahii-settings input { accent-color: var(--gold, #dcb76c); }
+@media (max-width: 1023px) {
+  /* while a field is being edited on small screens, Rahii steps aside so nothing is covered */
+  .rahii-slot[data-typing][data-variant="primary"] .rahii-bubble { display: none; }
+}
+.rahii-bubble { animation: rh-bubble-in 0.3s ease-out both; }
+@keyframes rh-bubble-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rahii-bubble { animation: none; } }
+html[data-motion="still"] .rahii-bubble { animation: none; }
+.rahii-wake { justify-content: center; gap: 0; min-height: 0; margin-bottom: 12px; }
