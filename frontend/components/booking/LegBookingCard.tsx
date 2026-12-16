@@ -89,6 +89,21 @@ export function LegBookingCard({
           <a className="btn btn-secondary w-fit" href={leg.handoff_url} target="_blank" rel="noopener noreferrer" onClick={() => can("handoff_open") && onHandoffOpened()}>
             <ArrowSquareOut aria-hidden size={16} /> Open the supplier site<span className="sr-only"> (new tab)</span>
           </a>
+          {!cancelling && leg.handoff && leg.handoff.details.length > 0 && (
+            <dl className="booking-facts" aria-label="Details to enter on the provider's site">
+              {leg.handoff.details.map((d) => (
+                <div key={d.label}><dt>{d.label}</dt><dd className="mono">{d.value}</dd></div>
+              ))}
+            </dl>
+          )}
+          {!cancelling && leg.handoff && leg.handoff.links.length > 1 && (
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              {leg.handoff.links.slice(1).map((l) => (
+                <li key={l.url}><a className="underline" href={l.url} target="_blank" rel="noopener noreferrer" onClick={() => can("handoff_open") && onHandoffOpened()}>{l.title}<span className="sr-only"> (new tab)</span></a></li>
+              ))}
+            </ul>
+          )}
+          {!cancelling && leg.handoff?.note && <p className="text-xs text-ink-muted">{leg.handoff.note}</p>}
           {can("handoff_confirm") && (
             <div className="flex flex-wrap items-end gap-2">
               {!cancelling && (

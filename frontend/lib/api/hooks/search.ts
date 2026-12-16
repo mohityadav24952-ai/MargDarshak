@@ -39,8 +39,12 @@ export function useRun(runId: string | null | undefined) {
     queryFn: () => unwrap(api.GET("/api/v1/searches/{run_id}", { params: { path: { run_id: runId! } } })),
     // A queued run (MAX_CONCURRENT_SEARCHES busy) must keep polling too, or the page would wait forever (D-026).
     refetchInterval: (q) => {
-      const st = (q.state.data as RunOut | undefined)?.status;
-      return st === "running" || st === "queued" ? 1000 : false;
+      const r = q.state.data as RunOut | undefined;
+      if (r?.status === "running" || r?.status === "queued") return 1000;
+      // D-029: results arrive with a template explanation; the optional AI wording follows within seconds.
+      const pending = (r?.stats as Record<string, unknown> | undefined)?.explanation_pending === true;
+      const fresh = r?.finished_at ? Date.now() - new Date(r.finished_at).getTime() < 30_000 : false;
+      return pending && fresh ? 2000 : false;
     },
   });
 }

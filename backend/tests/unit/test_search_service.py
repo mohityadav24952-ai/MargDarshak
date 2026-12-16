@@ -169,3 +169,62 @@ def test_station_searches_from_its_city(ref):
     assert (r.origin_id, r.destination_id) == ("city:dehradun", "city:bengaluru")
     with pytest.raises(svc.PlaceNotSearchable):
         svc.to_city_requirements(req(origin_id="stn:NOWHERE"), ref)
+
+
+async def test_enrich_replaces_only_the_explanation_and_clears_pending(monkeypatch):
+    """D-029: results are stored with the template text; the LLM wording follows and touches nothing else."""
+    import contextlib
+    import uuid
+
+    import app.db as appdb
+
+    stored = {}
+
+    class FakeDb:
+        async def execute(self, stmt):
+            stored.update(stmt.compile().params)
+
+    @contextlib.asynccontextmanager
+    async def fake_scope():
+        yield FakeDb()
+
+    async def fake_llm(its, fallback):
+        return "AI wording"
+
+    monkeypatch.setattr(appdb, "session_scope", fake_scope)
+    monkeypatch.setattr(svc, "explain_llm", fake_llm)
+    stats = {
+        "explanation": "template",
+        "explanation_pending": True,
+        "templates": 3,
+        "timing_ms": {"search": 10},
+    }
+    await svc.enrich_explanation(uuid.uuid4(), [], stats)
+    new = stored["stats"]
+    assert new["explanation"] == "AI wording" and new["explanation_pending"] is False
+    assert new["templates"] == 3 and new["timing_ms"]["search"] == 10 and "explain" in new["timing_ms"]
+
+
+async def test_enrich_failure_keeps_the_template(monkeypatch):
+    import contextlib
+    import uuid
+
+    import app.db as appdb
+
+    stored = {}
+
+    class FakeDb:
+        async def execute(self, stmt):
+            stored.update(stmt.compile().params)
+
+    @contextlib.asynccontextmanager
+    async def fake_scope():
+        yield FakeDb()
+
+    async def boom(its, fallback):
+        raise RuntimeError("provider down")
+
+    monkeypatch.setattr(appdb, "session_scope", fake_scope)
+    monkeypatch.setattr(svc, "explain_llm", boom)
+    await svc.enrich_explanation(uuid.uuid4(), [], {"explanation": "template", "explanation_pending": True})
+    assert stored["stats"]["explanation"] == "template" and stored["stats"]["explanation_pending"] is False

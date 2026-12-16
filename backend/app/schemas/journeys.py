@@ -62,6 +62,24 @@ class BookingOut(BaseModel):
     is_demo_booking: bool
 
 
+class HandoffDetailOut(BaseModel):
+    label: str
+    value: str
+
+
+class HandoffLinkOut(BaseModel):
+    title: str
+    url: str
+
+
+class HandoffCardOut(BaseModel):
+    """D-029: what to enter on the provider's site to book exactly this leg. Never a booking or availability."""
+
+    links: list[HandoffLinkOut] = []
+    details: list[HandoffDetailOut] = []
+    note: str | None = None
+
+
 class JourneyLegOut(BaseModel):
     id: uuid.UUID
     seq: int
@@ -81,6 +99,7 @@ class JourneyLegOut(BaseModel):
     price_max_minor: int | None
     provenance: dict[str, Any]
     handoff_url: str | None
+    handoff: HandoffCardOut | None = None
     is_active: bool
     replaced_by_leg_id: uuid.UUID | None
     is_simulated: bool

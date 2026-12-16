@@ -8,7 +8,7 @@ from __future__ import annotations
 from app.domain.enums import BookingMode, Mode, Provenance
 from app.domain.models import BusAttributes, LegOption, LegQuery, ProvenanceSet, ProvenanceTag
 from app.providers.base import Capability, ProviderAdapter, SearchResult
-from app.providers.buses.handoff import AGGREGATORS
+from app.providers.buses.handoff import bus_route_url
 from app.route_engine import fares
 from app.route_engine.geo import haversine_km, road_duration_min, road_km
 
@@ -58,7 +58,7 @@ class RoadEstimateAdapter(ProviderAdapter):
                 booking=ProvenanceTag(label=Provenance.HANDOFF, source="bus_handoff"),
             ),
             booking_mode=BookingMode.HANDOFF,
-            handoff_url=AGGREGATORS[0]["url"],
+            handoff_url=bus_route_url(o.city, d.city),
             distance_km=round(km, 1),
             service_id=f"road:{o.id}>{d.id}",
         )

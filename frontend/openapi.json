@@ -1322,6 +1322,40 @@
         "title": "FlightPositionOut",
         "type": "object"
       },
+      "HandoffCardOut": {
+        "description": "D-029: what to enter on the provider's site to book exactly this leg. Never a booking or availability.",
+        "properties": {
+          "details": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/HandoffDetailOut"
+            },
+            "title": "Details",
+            "type": "array"
+          },
+          "links": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/HandoffLinkOut"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "HandoffCardOut",
+        "type": "object"
+      },
       "HandoffConfirm": {
         "additionalProperties": false,
         "properties": {
@@ -1353,6 +1387,24 @@
         "title": "HandoffConfirm",
         "type": "object"
       },
+      "HandoffDetailOut": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "HandoffDetailOut",
+        "type": "object"
+      },
       "HandoffLink": {
         "properties": {
           "title": {
@@ -1371,8 +1423,37 @@
         "title": "HandoffLink",
         "type": "object"
       },
+      "HandoffLinkOut": {
+        "properties": {
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url"
+        ],
+        "title": "HandoffLinkOut",
+        "type": "object"
+      },
       "HandoffLinksOut": {
         "properties": {
+          "details": {
+            "default": [],
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Details",
+            "type": "array"
+          },
           "leg_seq": {
             "title": "Leg Seq",
             "type": "integer"
@@ -1869,6 +1950,16 @@
               }
             ],
             "title": "From Location Id"
+          },
+          "handoff": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HandoffCardOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "handoff_url": {
             "anyOf": [

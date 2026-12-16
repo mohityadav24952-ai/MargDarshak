@@ -311,3 +311,60 @@ async def test_flight_position_for_a_non_flight_leg_is_unsupported(client, sessi
     leg = next(x for x in j["legs"] if x["mode"] != "FLIGHT")
     r = await client.get(f"/api/v1/journeys/{j['id']}/legs/{leg['id']}/flight-position", headers=h)
     assert r.status_code == 200 and r.json()["status"] == "unsupported" and r.json()["position"] is None
+
+
+async def test_second_leg_fails_after_first_confirmed_never_reports_all_booked(client, session_headers):
+    """Task: first leg succeeds, a later leg fails -> the journey is not booked; recovery opens; the confirmed
+    leg keeps its booking (no silent rollback, no false 'all confirmed')."""
+    h = session_headers
+    j = await _journey(client, h)
+    sims = [x for x in j["legs"] if x["booking_mode"] == "SIMULATED" and x["kind"] == "transport"]
+    assert len(sims) >= 2, "fixture must offer a demo option with two simulated legs"
+    later = max(sims, key=lambda x: x["seq"])
+    FAULTS.arm(j["id"], later["seq"], "book", "REJECT", {"reason": "SOLD_OUT"})
+    r = await client.post(f"/api/v1/journeys/{j['id']}/book-all", headers={**h, **ik()})
+    assert r.status_code == 202, r.text
+    j = await _settle(client, h, j["id"])
+    by = {x["seq"]: x for x in j["legs"] if x["is_active"] or x["seq"] == later["seq"]}
+    assert by[later["seq"]]["status"] == "FAILED" or not by[later["seq"]]["is_active"]
+    # Scarcity order may book the failing leg first; any other leg is either confirmed or untouched.
+    assert all(
+        x["status"] in ("CONFIRMED", "NOT_STARTED", "REPLACED") for x in j["legs"] if x["seq"] != later["seq"]
+    )
+    assert j["status"] not in ("BOOKED", "CONFIRMED", "COMPLETED")
+    assert j["open_recovery_case_id"]
+
+
+async def test_cancel_failure_keeps_the_booking_confirmed_and_says_so(client, session_headers):
+    h = session_headers
+    j = await _journey(client, h)
+    await client.post(f"/api/v1/journeys/{j['id']}/legs/{j['legs'][0]['id']}/book", headers={**h, **ik()})
+    j = await _settle(client, h, j["id"])
+    leg = next(x for x in j["legs"] if x["seq"] == 1)
+    assert leg["status"] == "CONFIRMED"
+    FAULTS.arm(j["id"], 1, "cancel", "CANCEL_FAIL", {}, uses=10)  # every retry is rejected too
+    a = (
+        await client.post(f"/api/v1/journeys/{j['id']}/legs/{leg['id']}/cancel", headers={**h, **ik()})
+    ).json()
+    ok = await client.post(
+        f"/api/v1/approvals/{a['id']}/decision",
+        json={"decision": "approve", "payload_hash": a["payload_hash"]},
+        headers={**h, **ik()},
+    )
+    assert ok.status_code == 200, ok.text
+    j = await _settle(client, h, j["id"], advance=timedelta(minutes=10))
+    leg = next(x for x in j["legs"] if x["seq"] == 1)
+    assert leg["status"] == "CANCEL_FAILED"
+    assert leg["active_booking"]["status"] != "CANCELLED"
+
+
+async def test_duplicate_book_request_with_same_key_starts_one_saga(client, session_headers):
+    h = session_headers
+    j = await _journey(client, h)
+    key = ik()
+    url = f"/api/v1/journeys/{j['id']}/legs/{j['legs'][0]['id']}/book"
+    r1 = await client.post(url, headers={**h, **key})
+    r2 = await client.post(url, headers={**h, **key})
+    assert r1.status_code == r2.status_code == 202 and r1.json() == r2.json()
+    j = await _settle(client, h, j["id"])
+    assert sum(1 for x in j["legs"] if x["active_booking"]) == 1

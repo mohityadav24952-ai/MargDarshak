@@ -53,6 +53,8 @@ from app.schemas.search import (
     TransferOut,
 )
 from app.services import requirements_service
+from app.services.handoff_service import bus_route_links
+from app.services.handoff_service import card as handoff_card
 
 log = structlog.get_logger()
 
@@ -367,15 +369,23 @@ async def run_search(run_id: uuid.UUID, req: TripRequirements, is_demo: bool, re
         async with session_scope() as db:
             ref = await get_ref(db)
         req = to_city_requirements(req, ref)
+        t0 = _time.perf_counter()
         res = await engine.search(req, ref, registry, is_demo, clock.now(), progress=progress.append)
+        search_ms = round((_time.perf_counter() - t0) * 1000)
         rows = [option_row(run_id, it, i + 1) for i, it in enumerate(res.itineraries)]
         final_progress = [engine.segment_progress(r) for r in res.segments.values()]
+        # D-029: finish with the template explanation at once; the optional LLM wording follows in the
+        # background and only replaces the text (it never changes options). Lost on restart = template stays.
+        enrich = bool(res.itineraries) and llm_explain_available()
         stats = {k: v for k, v in res.stats.items()} | {
             "templates": res.templates,
-            "explanation": await explain_llm(res.itineraries, explanation(res.itineraries)),
+            "explanation": explanation(res.itineraries),
+            "explanation_pending": enrich,
+            "timing_ms": {"search": search_ms},
         }
         stop.set()
         await hb
+        t1 = _time.perf_counter()
         async with session_scope() as db:
             for r in rows:
                 db.add(r)
@@ -395,6 +405,17 @@ async def run_search(run_id: uuid.UUID, req: TripRequirements, is_demo: bool, re
                 .where(SearchSession.id == SearchRun.search_session_id, SearchRun.id == run_id)
                 .values(status="results")
             )
+        persist_ms = round((_time.perf_counter() - t1) * 1000)
+        log.info(
+            "search_run_done",
+            run_id=str(run_id),
+            search_ms=search_ms,
+            persist_ms=persist_ms,
+            options=len(rows),
+            segments=len(res.segments),
+        )
+        if enrich:
+            spawn(enrich_explanation(run_id, res.itineraries, stats))
     except Exception as e:  # noqa: BLE001 — the run is marked failed; the user retries in one click
         stop.set()
         log.exception("search_run_failed", run_id=str(run_id))
@@ -417,6 +438,39 @@ async def run_search(run_id: uuid.UUID, req: TripRequirements, is_demo: bool, re
         stop.set()
         if not hb.done():
             hb.cancel()
+
+
+def llm_explain_available() -> bool:
+    from app.agents.llm.router import get_router
+
+    return get_router().available()
+
+
+async def enrich_explanation(run_id: uuid.UUID, its: list[Itinerary], stats: dict) -> None:
+    """Replace the stored template explanation with the LLM wording (system facts only, rule 8)."""
+    from sqlalchemy import update
+
+    from app.db import session_scope
+
+    t0 = _time.perf_counter()
+    text = None
+    try:
+        text = await explain_llm(its, stats.get("explanation") or "")
+    except Exception:  # noqa: BLE001 — optional; the template stays
+        log.exception("explain_enrich_failed", run_id=str(run_id))
+    llm_ms = round((_time.perf_counter() - t0) * 1000)
+    new = stats | {
+        "explanation_pending": False,
+        "timing_ms": (stats.get("timing_ms") or {}) | {"explain": llm_ms},
+    }
+    if text:
+        new["explanation"] = text
+    try:
+        async with session_scope() as db:
+            await db.execute(update(SearchRun).where(SearchRun.id == run_id).values(stats=new))
+    except Exception:  # noqa: BLE001
+        log.exception("explain_enrich_store_failed", run_id=str(run_id))
+    log.info("search_explain_done", run_id=str(run_id), explain_ms=llm_ms, used_llm=bool(text))
 
 
 async def explain_llm(its: list[Itinerary], fallback: str) -> str:
@@ -615,14 +669,20 @@ async def handoff_links(row: JourneyOption, seq: int, registry=None) -> HandoffL
     if leg.mode == Mode.TRAIN:
         from app.providers.trains.datameet import IRCTC_URL
 
+        c = handoff_card(leg.model_dump(mode="json"))
         return HandoffLinksOut(
-            leg_seq=seq, links=[HandoffLink(title="Check availability and book on IRCTC", url=IRCTC_URL)]
+            leg_seq=seq,
+            links=[HandoffLink(**x) for x in c["links"]]
+            or [HandoffLink(title="Search on IRCTC", url=IRCTC_URL)],
+            details=c["details"],
+            note=c["note"],
         )
     if leg.mode == Mode.BUS:
         return HandoffLinksOut(
             leg_seq=seq,
-            links=[HandoffLink(**h) for h in registry.real["bus_handoff"].links()],
-            note="Aggregator home pages: enter the route and date there.",
+            links=[HandoffLink(**h) for h in bus_route_links(leg.from_city, leg.to_city)],
+            details=handoff_card(leg.model_dump(mode="json"))["details"],
+            note="Route pages list that day's operators; pick the date there. Home pages are fallbacks.",
         )
     return HandoffLinksOut(
         leg_seq=seq, links=[], provenance=str(Provenance.UNAVAILABLE), note="No supplier link."

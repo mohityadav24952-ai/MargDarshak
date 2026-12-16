@@ -164,6 +164,7 @@ class HandoffLinksOut(BaseModel):
     leg_seq: int
     links: list[HandoffLink]
     provenance: ProvenanceLabel = "HANDOFF"
+    details: list[dict[str, str]] = []
     note: str | None = None
 
 

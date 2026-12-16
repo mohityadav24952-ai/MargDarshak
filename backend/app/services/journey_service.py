@@ -24,6 +24,7 @@ from app.repositories import journeys as jrepo
 from app.repositories import saga as saga_repo
 from app.repositories import search as srepo
 from app.services import due, search_service
+from app.services.handoff_service import card as handoff_card
 
 ACTIONS = {
     S.NOT_STARTED: ["book"],
@@ -263,6 +264,7 @@ async def read_model(db: AsyncSession, j: Journey) -> dict[str, Any]:
                 "price_max_minor": x.price_max_minor,
                 "provenance": x.provenance or {},
                 "handoff_url": x.handoff_url,
+                "handoff": handoff_card(x.offer_snapshot or {}) if x.booking_mode == "HANDOFF" else None,
                 "is_active": x.is_active,
                 "replaced_by_leg_id": x.replaced_by_leg_id,
                 "is_simulated": bool((x.offer_snapshot or {}).get("is_simulated")),

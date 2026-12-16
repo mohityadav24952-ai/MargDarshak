@@ -402,3 +402,20 @@ The user found that the Automatic / Cinematic 3D / Standard / Still selector mad
 for it to go. The tier logic (D-023, `lib/visual.ts`) stays and always runs on "auto": the device decides, the OS
 reduced-motion and save-data settings still turn motion off, and Rahii keeps its own settings. A previously stored
 choice is dropped on load (store `merge`). Deviation from DESIGN.md "Tiers" (user-requested).
+
+## D-029 (2026-12-16): exact-ticket handoff card; search finishes before the LLM explanation
+- **Handoff card** (`app/services/handoff_service.py`, `JourneyLegOut.handoff`, `HandoffLinksOut.details`): built
+  only from the stored offer snapshot. Train: number, name, station codes, date, IST times, classes and the
+  fare with its provenance word, plus IRCTC search and NTES links. IRCTC publishes no deep-link format, so
+  the card tells the traveller what to enter; availability stays "only on IRCTC". Bus: route pages on redBus
+  (`redbus.com/bus-ticket/{a}-to-{b}`), Cleartrip and EaseMyTrip first, with the redBus/AbhiBus home pages as
+  fallbacks. The patterns come from public web-search results on 2026-12-16; the pages were **not fetched**
+  (redBus timed out, AbhiBus refused automated fetches), and a city slug can differ on a site. Flight: the
+  stored exact fare link (Ignav) or a Google Flights query. Hotel: the property's site or a map search.
+  Opening a link never changes booking state; "I booked it" with a reference is still required (rule 5/never).
+- **Search latency:** the run is completed with the deterministic template explanation; the optional LLM
+  wording runs afterwards (`enrich_explanation`) and replaces only `stats.explanation`
+  (`explanation_pending` flag; the results page polls every 2 s for at most 30 s). A restart loses only the
+  wording. `stats.timing_ms` records `search` and `explain`; the log line `search_run_done` adds `persist_ms`.
+  Progress writes were already batched by the 2 s heartbeat, so no change there (not measured as a problem).
+- Alternatives rejected: scraping or private provider APIs (rule 9); a paid bus API.

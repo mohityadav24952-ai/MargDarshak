@@ -1264,6 +1264,24 @@ export interface components {
              */
             status: "live" | "not_matched" | "outside_window" | "unavailable" | "unsupported";
         };
+        /**
+         * HandoffCardOut
+         * @description D-029: what to enter on the provider's site to book exactly this leg. Never a booking or availability.
+         */
+        HandoffCardOut: {
+            /**
+             * Details
+             * @default []
+             */
+            details: components["schemas"]["HandoffDetailOut"][];
+            /**
+             * Links
+             * @default []
+             */
+            links: components["schemas"]["HandoffLinkOut"][];
+            /** Note */
+            note?: string | null;
+        };
         /** HandoffConfirm */
         HandoffConfirm: {
             /**
@@ -1274,6 +1292,13 @@ export interface components {
             /** Reference */
             reference?: string | null;
         };
+        /** HandoffDetailOut */
+        HandoffDetailOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
         /** HandoffLink */
         HandoffLink: {
             /** Title */
@@ -1281,8 +1306,22 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** HandoffLinkOut */
+        HandoffLinkOut: {
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
         /** HandoffLinksOut */
         HandoffLinksOut: {
+            /**
+             * Details
+             * @default []
+             */
+            details: {
+                [key: string]: string;
+            }[];
             /** Leg Seq */
             leg_seq: number;
             /** Links */
@@ -1466,6 +1505,7 @@ export interface components {
             from_city: string | null;
             /** From Location Id */
             from_location_id: string | null;
+            handoff?: components["schemas"]["HandoffCardOut"] | null;
             /** Handoff Url */
             handoff_url: string | null;
             /**

@@ -71,6 +71,12 @@ Tooling:
 | 11 Responsive, a11y, performance pass | Built: leftover ad-hoc styles moved to Night Route classes (mode switch dialog, policy drawer, chat, return date, hotels, notifications, mode tag, 404, error page); mobile nav wraps instead of hiding items; button glow removed; approval countdown no longer announced every second; desktop 1440 and mobile 390 screenshots reviewed for every screen |
 | **R Rahii (D-024: SVG + CSS, pure engine; 3D dropped for now)** | **Step 1 done (2026-12-15):** pure engine in `frontend/components/rahii/engine/` (types, config, events, planner, arbiter, context, machine, speech, ambient, rng, index) + `frontend/tests/rahii-engine.test.mts` (25 tests, fake clock, seeded RNG) in `pnpm test:unit`. No screen, artwork or API changed; the current SVG companion is still what users see. Steps 2–8 to do: (2) character SVG parts + expression table, (3) CSS motion library + actor layers, (4) provider/store, slot, bubble, settings + `/rahii-preview` lab (dev only), (5) event lines added to `rahii.json` (existing 50 kept), (6) replace `MascotDialogue`/`Companion` per screen with bridges + e2e, (7) on user approval: remove panda/cat/picker/3D mascot code, (8) a11y + performance pass. Earlier 3D attempts (Meshy, Hunyuan, Tripo, Mint) are history in D-023. |
 
+## Session 8 (2026-12-16): backend completion mission (uncommitted)
+- Done: D-029 handoff card (train/bus/flight/hotel), search completes before the LLM explanation, phase timing,
+  booking tests for partial failure, cancel failure and duplicate requests.
+- Not done (usage limit): live provider verification (Ignav/SerpAPI/OpenSky), full-stack e2e (needs deploy),
+  measured before/after search latency on the deployed stack, auth-dependent security items.
+
 ## Exact next task (session 7)
 1. User review of D-026/D-027/D-028 in the browser; commit only on approval; never push.
 2. User actions: read OpenSky's terms of use (our fetch got 403) before production; optionally create an OpenSky
