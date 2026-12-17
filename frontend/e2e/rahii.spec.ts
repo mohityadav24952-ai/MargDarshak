@@ -6,6 +6,8 @@ import { expect, test, type Page } from "@playwright/test";
 const SID = "00000000-0000-4000-8000-000000000001";
 
 async function mockApi(page: Page) {
+  // D-038: Rahii starts hidden; these checks are about a summoned Rahii.
+  await page.addInitScript(() => { if (!localStorage.getItem("rahii:v1")) localStorage.setItem("rahii:v1", JSON.stringify({ hidden: false, hintSeen: true })); });
   await page.route(/\/api\/v1\//, async (route) => {
     const p = new URL(route.request().url()).pathname.replace("/api/v1", "");
     const m = route.request().method();

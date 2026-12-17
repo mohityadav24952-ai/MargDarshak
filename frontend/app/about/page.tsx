@@ -28,6 +28,7 @@ const SOURCES = [
   { what: "Airports", src: "OurAirports", licence: "Public domain", note: "" },
   { what: "Flight fares", src: "Ignav and SerpApi Google Flights", licence: "Commercial APIs, free quotas", note: "Shown as Live or Cached with the fetch time." },
   { what: "Hotels", src: "OpenStreetMap via Overpass", licence: "© OpenStreetMap contributors, ODbL", note: "Properties only; prices and rooms are on the property's site." },
+  { what: "Hotel prices", src: "Google Hotels via SerpApi", licence: "Commercial API, free quota", note: "Fetched only when you ask; shown as Live or Cached with the fetch time." },
   { what: "Road legs and cabs", src: "Computed distance estimates", licence: "Own calculation", note: "Always shown as an estimate range." },
   { what: "Map of India", src: "Natural Earth boundaries and shaded relief", licence: "Public domain", note: "India point-of-view boundaries." },
   { what: "Destination photos", src: "Wikimedia Commons", licence: "Each photo's own licence", note: "The photographer and licence are shown on every photo." },
@@ -47,19 +48,24 @@ export default function About() {
       </PhotoBanner>
 
       <section aria-labelledby="how-h" className="about-section">
-        <h2 id="how-h" className="step-h">How a plan is made</h2>
+        <h2 id="how-h" className="step-h"><span className="chapter" aria-hidden>01</span>How a plan is made</h2>
+        <div className="about-route-wrap">
+          <svg className="about-route" viewBox="0 0 1000 64" preserveAspectRatio="none" aria-hidden focusable="false">
+            <path d="M125,32 C200,0 260,64 375,32 S 540,0 625,32 S 800,64 875,32" />
+          </svg>
         <ol className="about-steps">
           {STEPS.map((s, i) => (
             <li key={s.title}>
-              <span className="step-n" aria-hidden>{i + 1}</span>
+              <span className="step-n" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
               <div><h3 className="font-semibold">{s.title}</h3><p className="text-ink-muted">{s.body}</p></div>
             </li>
           ))}
         </ol>
+        </div>
       </section>
 
       <section aria-labelledby="labels-h" className="about-section" id="data-sources">
-        <h2 id="labels-h" className="step-h">What the labels mean</h2>
+        <h2 id="labels-h" className="step-h"><span className="chapter" aria-hidden>02</span>What the labels mean</h2>
         <p className="text-ink-muted">Labels always pair an icon with words; colour is never the only signal.</p>
         <dl className="about-labels">
           {LABELS.map((l) => (
@@ -72,7 +78,7 @@ export default function About() {
       </section>
 
       <section aria-labelledby="modes-h" className="about-section">
-        <h2 id="modes-h" className="step-h">Demo Mode and Live Mode</h2>
+        <h2 id="modes-h" className="step-h"><span className="chapter" aria-hidden>03</span>Demo Mode and Live Mode</h2>
         <div className="about-two">
           <div className="summary-card">
             <h3 className="font-semibold">Demo Mode</h3>
@@ -86,7 +92,7 @@ export default function About() {
       </section>
 
       <section aria-labelledby="privacy-h" className="about-section">
-        <h2 id="privacy-h" className="step-h">Your details</h2>
+        <h2 id="privacy-h" className="step-h"><span className="chapter" aria-hidden>04</span>Your details</h2>
         <ul className="about-list">
           <li>Traveller names are stored only for your bookings. They are never sent to an AI model, written to logs or used for analytics.</li>
           <li>Anything you type in the chat is screened before an AI model sees it, and never goes to a provider that may train on it.</li>
@@ -95,18 +101,16 @@ export default function About() {
       </section>
 
       <section aria-labelledby="src-h" className="about-section">
-        <h2 id="src-h" className="step-h">Sources and credits</h2>
-        <div className="table-scroll">
-          <table className="data-table about-table">
-            <caption className="sr-only">Data sources, licences and limits</caption>
-            <thead><tr><th scope="col">Used for</th><th scope="col">Source</th><th scope="col">Licence</th><th scope="col">Limits</th></tr></thead>
-            <tbody>
-              {SOURCES.map((s) => (
-                <tr key={s.what}><td>{s.what}</td><td>{s.src}</td><td>{s.licence}</td><td>{s.note}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <h2 id="src-h" className="step-h"><span className="chapter" aria-hidden>05</span>Sources and credits</h2>
+        <ul className="credits" aria-label="Data sources, licences and limits">
+          {SOURCES.map((s) => (
+            <li key={s.what} className="credit-row">
+              <span className="credit-what">{s.what}</span>
+              <span className="credit-src">{s.src}{s.note && <span className="credit-note">{s.note}</span>}</span>
+              <span className="credit-licence">{s.licence}</span>
+            </li>
+          ))}
+        </ul>
         <p className="text-sm text-ink-muted">Rahii, the travel companion, is MargDarshak&rsquo;s own character. Clouds, compass and scenery drawings are original artwork.</p>
       </section>
     </article>

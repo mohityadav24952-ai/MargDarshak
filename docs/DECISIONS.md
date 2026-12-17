@@ -646,3 +646,51 @@ not simulated) is upserted from code by `sync_providers_mirror` at startup.
 - Cinematic screens (D-035 follow-up): option page gets the destination photo banner and a route_selected quote;
   results get a gold route spine and serif fares; itinerary nodes, tracking panels, calendar items and booking
   cards get Cinematic treatments. CSS only, Minimalist unchanged.
+
+## D-037 (2026-12-17): Signature looks: Indian Travel Journal (Minimalist) and India Afterglow (Cinematic)
+- Decision: both looks live in `frontend/app/looks.css` (loaded after globals.css and rahii.css), keyed on
+  `html[data-look]`. Minimalist becomes a light parchment journal: parchment tokens, SVG paper grain (~5% multiply),
+  generated topographic contours in two page corners, double brass rules over sections, serif chapter numbers on
+  About, a drop cap on the About lead, ticket-stub provenance labels (dashed border, side notches by mask, mono
+  caps), photos printed with white mats and paper shadows, a parchment map with a forest route and brass accents.
+  Photo covers (home hero, banners, footer, Why section) stay dark "islands" so light text keeps its contrast.
+  Cinematic becomes India Afterglow: midnight-teal palette, drifting aurora layers and film grain (CSS only),
+  a desktop cursor orb, pointer-aware spotlight borders on cards (one rAF-throttled pointermove listener sets
+  `--mx/--my`; the border is a radial-gradient border-box), blurred backglow of the same photo behind destination
+  and hotel photos, a floating glass header dock, frosted provenance capsules with a breathing dot for LIVE only,
+  scroll-timeline parallax on hero photos (desktop, motion allowed, browsers that support `view()`), and an emerald
+  map with a lit turquoise route.
+- Map: RouteMap draws a graticule, a glow + core route (draw-in animation), origin/destination/stop markers with
+  halo and ring, a pulsing device marker, keyboard-selectable stops that show their real arrive/leave times, and a
+  legend for start and destination. Everything comes from the existing coordinates and legs; nothing is invented.
+- About: sliding-pill look switch (BookOpenText / MoonStars), editorial credits list with mono licence badges
+  (licences unchanged; added the Google Hotels via SerpApi row), a dotted ink route connecting the four steps.
+- Demo banner: slim sticky strip with a fold button (state per tab in sessionStorage); the disclosure text stays
+  visible in both states.
+- Motion: everything is inside `prefers-reduced-motion: no-preference` and off with Rahii's Movement setting
+  (`data-motion="still"`). Touch devices get no orb and static borders.
+- Alternatives: a second stylesheet per page (more duplication), JS-driven aurora (heavier).
+
+## D-038 (2026-12-17): Rahii summoned by the user, nine travel outfits, ambient chatter
+- Source study: ONEstopPlacement's Placey (`C:\OneStopPlacement\frontend\components\placey\`, read only) uses
+  priority-ranked mode overrides with expiries, pure speech rules (milestone > user > event > ambient; cooldown;
+  never while typing, hidden or idle), a queued motion scheduler, and per-mode accessory layers on one body.
+  MargDarshak's Rahii already had the equivalent engine (D-024: arbiter, speech rules, ambient, typed events,
+  one timer); D-038 adds what was missing and keeps Rahii's own original character and lines.
+- Rahii now starts hidden (`rahii:v1` default `hidden: true`). The home hero shows an invitation (compass mark,
+  soft glow, one line from the existing quote collection, "Meet Rahii"); summoning stores the choice and Rahii
+  arrives in the same spot. A one-time hint appears on the first scroll past the hero (`hintSeen`). The home
+  companion card offers the same button when Rahii is hidden. Other screens keep their empty slot.
+- Wardrobe: nine outfits drawn on the unchanged canonical body (`character/outfits.tsx`, data in `wardrobe.ts`):
+  Explorer, Mountain Buddy, Beach Buddy, Train Traveller, Sky Hopper, Adventure, Sleepy Traveller, Celebration,
+  Rainy Day. Only headwear, scarf colour, one back item and one prop change.
+- Outfit rules (`engine/outfit.ts`): manual choice > 12 s Celebration after a real milestone (all legs confirmed,
+  journey completed, recovery resolved) > Sleepy when idle > screen hint (journey's first active mode; destination
+  categories) > page default (plan: Adventure, journey: Train) > Explorer. Rainy Day is manual only: no weather
+  data exists, so Rahii never implies rain. Outfit is chosen in the footer's Rahii settings (Automatic + nine).
+- Ambient chatter (`engine/chatter.ts`): seven mood pools of 20 original lines (no prices, times, availability or
+  booking status), every 4–8 min after the last line, never while typing, with a bubble on screen, in a hidden tab,
+  when idle, or while a dialog, busy region, focused form or running booking (`data-rahii-quiet`) is open; at most
+  two unprompted lines per page unless the user taps Rahii; no repeat of the last five. The mood follows the outfit.
+- `rahii.json` is untouched. Tests: tests/rahii-outfit.test.mts (11), store tests now start from a summoned Rahii;
+  e2e tests that check a visible Rahii summon it first, new e2e for the hidden default, summon, hint and outfit.

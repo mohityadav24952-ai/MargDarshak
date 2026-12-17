@@ -46,6 +46,8 @@ const progress = [
 ];
 
 async function mockApi(page: Page, runStatus: "running" | "completed") {
+  // D-038: Rahii starts hidden; these checks are about a summoned Rahii.
+  await page.addInitScript(() => { if (!localStorage.getItem("rahii:v1")) localStorage.setItem("rahii:v1", JSON.stringify({ hidden: false, hintSeen: true })); });
   await page.route(/\/api\/v1\//, async (route) => {
     const url = new URL(route.request().url());
     const p = url.pathname.replace("/api/v1", "");

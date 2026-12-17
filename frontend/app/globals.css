@@ -1103,14 +1103,7 @@ html[data-look="cinematic"] .site-header { border-bottom: 1px solid rgb(227 185 
 @keyframes cine-reveal { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 @keyframes cine-parallax { from { translate: 0 0; } to { translate: 0 120px; } }
 
-/* Minimalist: understated, no decorative photography or motion beyond the basics */
-html[data-look="minimal"] :is(.photo-banner-img, .journey-head-img, .why-img) { display: none; }
-html[data-look="minimal"] :is(.photo-banner, .journey-head.has-photo, .why) { background: var(--surface); }
-html[data-look="minimal"] :is(.photo-banner, .journey-head.has-photo, .why)::after,
-html[data-look="minimal"] .why::after { background: none; }
-html[data-look="minimal"] .landing-art { opacity: 0.35; filter: saturate(0.6); }
-html[data-look="minimal"] :is(.photo-banner-credit, .journey-head-credit, .why-credit) { display: none; }
-html[data-look="minimal"] .site-footer { background: var(--paper); border-top-color: var(--line); }
+/* Minimalist (Journal) styles live in app/looks.css (D-037). */
 
 /* Stays along the journey (D-035) */
 .stays { display: grid; gap: 18px; }
@@ -1182,8 +1175,6 @@ html[data-look="cinematic"] .hotel-card { border-color: rgb(227 185 101 / 0.2); 
 .option-photo { min-height: 240px; align-items: end; }
 .option-photo .option-title, .option-photo .option-meta { position: relative; }
 .option-quote { margin: 4px 0 0; max-width: 62ch; }
-html[data-look="minimal"] .option-photo { min-height: 0; padding: 0; background: none; }
-html[data-look="minimal"] .option-quote { display: none; }
 
 /* Results: an editorial ledger of routes, mode-coloured spine, serif fares */
 html[data-look="cinematic"] .route-card { padding-left: 26px; overflow: hidden; }

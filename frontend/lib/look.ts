@@ -11,7 +11,10 @@ const listeners = new Set<() => void>();
 const read = (): Look => (typeof document !== "undefined" && document.documentElement.dataset.look === "minimal" ? "minimal" : "cinematic");
 
 export function setLook(look: Look) {
-  document.documentElement.dataset.look = look;
+  const root = document.documentElement;
+  root.classList.add("look-changing");
+  window.setTimeout(() => root.classList.remove("look-changing"), 450);
+  root.dataset.look = look;
   try { localStorage.setItem(LOOK_KEY, look); } catch { /* private mode: still applies for this visit */ }
   listeners.forEach((l) => l());
 }

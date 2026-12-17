@@ -3,6 +3,7 @@
  * "confirmed" line before the journey is confirmed). */
 import { use } from "react";
 import { Rahii } from "@/components/rahii/Rahii";
+import { outfitHint } from "@/components/rahii/engine/outfit";
 import { journeyContext, journeyFacts, useJourneyBridge } from "@/components/rahii/bridges";
 import { useJourney } from "@/lib/api/hooks/journeys";
 import { BookingWorkspace } from "@/components/booking/BookingWorkspace";
@@ -18,7 +19,8 @@ export default function JourneyPage({ params }: { params: Promise<{ journeyId: s
   return (
     <BookingWorkspace
       j={q.data!}
-      companion={<Rahii size={72} side="left" context={journeyContext(q.data!)} contextKey={q.data!.status} facts={journeyFacts(q.data!)} />}
+      companion={<Rahii size={72} side="left" context={journeyContext(q.data!)} contextKey={q.data!.status} facts={journeyFacts(q.data!)}
+        outfitHint={outfitHint({ mode: q.data!.legs.find((l) => l.is_active && l.kind !== "stay")?.mode })} />}
     />
   );
 }

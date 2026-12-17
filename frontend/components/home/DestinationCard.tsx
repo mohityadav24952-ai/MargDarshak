@@ -1,4 +1,5 @@
 "use client";
+import type React from "react";
 /** One Explore India card: the place's own photo, name, state and a short line. Discovery only: no price,
  * rating or availability. The whole card is one control (a link or a button); the photo credit sits above it. */
 import Link from "next/link";
@@ -10,7 +11,7 @@ type Props = { d: Destination; href?: string; onSelect?: (d: Destination) => voi
 export function DestinationCard({ d, href, onSelect, eager = false }: Props) {
   const label = href?.startsWith("/destinations") ? `${d.name}, ${d.region}: see the destination` : `Plan a trip to ${d.name}, ${d.region}`;
   return (
-    <article className="dest-card">
+    <article className="dest-card" style={{ "--glow": `url("${d.photo.src}")` } as React.CSSProperties}>
       {/* eslint-disable-next-line @next/next/no-img-element -- Commons serves pre-sized thumbnails; no optimizer (D-033) */}
       <img src={d.photo.src} srcSet={d.photo.srcSet} sizes="(min-width: 1200px) 300px, (min-width: 640px) 45vw, 92vw"
         alt={d.photo.alt} width={500} height={360} loading={eager ? "eager" : "lazy"} decoding="async" className="dest-img"

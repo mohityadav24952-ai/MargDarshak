@@ -11,6 +11,7 @@ import { RahiiRuntime } from "@/components/rahii/runtime";
 import { RahiiSettings } from "@/components/rahii/RahiiSettings";
 import { PolicyAssistantDrawer } from "@/components/chat/PolicyAssistantDrawer";
 import { LookSwitch } from "./LookSwitch";
+import { Ambient } from "./Ambient";
 import { CompassMark } from "@/components/brand/CompassMark";
 import { useAppStore } from "@/lib/store";
 import { useSessionMe } from "@/lib/api/hooks/session";
@@ -49,6 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="site-tools"><NotificationBell /></div>
       </header>
+      <Ambient />
       <DemoBanner />
       <LookSwitch />
       <SessionSync />

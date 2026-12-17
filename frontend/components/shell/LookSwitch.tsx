@@ -1,18 +1,21 @@
 "use client";
-/** The visual mode switch under the mode notice (D-035): a two-option radio group, keyboard and screen-reader
- * friendly. Changing it re-themes the page in place; no navigation, no state lost. */
+/** The visual mode switch (D-035, D-037): a sliding pill. Journal (Minimalist) or Afterglow (Cinematic). A React
+ * Aria radio group, so arrows, Tab and screen readers work; changing it re-themes the page in place. */
 import { Radio, RadioGroup, Label } from "react-aria-components";
-import { FilmStrip, Square } from "@phosphor-icons/react";
+import { BookOpenText, MoonStars } from "@phosphor-icons/react";
 import { setLook, useLook, type Look } from "@/lib/look";
 
 export function LookSwitch() {
   const look = useLook();
   return (
     <div className="look-bar">
-      <RadioGroup value={look} onChange={(v) => setLook(v as Look)} orientation="horizontal" className="look-switch">
+      <RadioGroup value={look} onChange={(v) => setLook(v as Look)} orientation="horizontal" className="look-switch" data-look-value={look}>
         <Label className="look-label">Look</Label>
-        <Radio value="minimal" className="look-opt"><Square aria-hidden size={15} />Minimalist</Radio>
-        <Radio value="cinematic" className="look-opt"><FilmStrip aria-hidden size={15} />Cinematic</Radio>
+        <span className="look-track">
+          <span className="look-thumb" aria-hidden />
+          <Radio value="minimal" className="look-opt"><BookOpenText aria-hidden size={16} weight="duotone" />Minimalist</Radio>
+          <Radio value="cinematic" className="look-opt"><MoonStars aria-hidden size={16} weight="duotone" />Cinematic</Radio>
+        </span>
       </RadioGroup>
     </div>
   );

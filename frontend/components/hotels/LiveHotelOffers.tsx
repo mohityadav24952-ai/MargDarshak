@@ -3,6 +3,7 @@
  * quota). Prices and ratings are Google's, labelled LIVE or CACHED with their time; booking happens on the
  * hotel's or a booking site's own page. Nothing here is simulated, in either mode. */
 import { useState } from "react";
+import type React from "react";
 import { ArrowSquareOut, Buildings, Star } from "@phosphor-icons/react";
 import { useHotelOffers } from "@/lib/api/hooks/journeys";
 import { ProvenanceBadge } from "@/components/provenance/ProvenanceBadge";
@@ -43,7 +44,7 @@ export function LiveHotelOffers({ cityId, cityName, checkIn, checkOut, adults }:
       {offers.length > 0 && (
         <ul className="live-offers-grid">
           {offers.map((o) => (
-            <li key={o.name} className="hotel-card">
+            <li key={o.name} className="hotel-card" style={o.thumbnail ? ({ "--glow": `url("${o.thumbnail}")` } as React.CSSProperties) : undefined}>
               <div className="hotel-card-media" aria-hidden>
                 {/* eslint-disable-next-line @next/next/no-img-element -- Google Hotels thumbnail, already small */}
                 {o.thumbnail ? <img src={o.thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" width={320} height={200} onError={(e) => { e.currentTarget.hidden = true; }} />

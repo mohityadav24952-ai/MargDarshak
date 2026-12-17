@@ -1,3 +1,4 @@
+import type React from "react";
 /** Destination detail (D-034): the place's photo, a short general description, well-known sights, how the planner
  * reaches it, and related places. Discovery only: no timings, prices, ratings or availability. */
 import type { Metadata } from "next";
@@ -25,6 +26,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ sl
   return (
     <article className="place">
       <Link href="/destinations" className="dest-back"><ArrowLeft aria-hidden size={16} /> All destinations</Link>
+      <div className="glow-wrap" style={{ "--glow": `url("${d.photo.src}")` } as React.CSSProperties}>
       <header className="place-hero">
         {/* eslint-disable-next-line @next/next/no-img-element -- Commons serves pre-sized thumbnails; no optimizer (D-033) */}
         <img src={d.photo.src.replace("/500px-", "/960px-")} srcSet={d.photo.srcSet} sizes="(min-width: 1200px) 1200px, 100vw"
@@ -41,6 +43,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ sl
           Photo: {d.photo.credit.author}, {d.photo.credit.license}
         </a>
       </header>
+      </div>
 
       <div className="place-body">
         <section aria-labelledby="about-h" className="place-about">

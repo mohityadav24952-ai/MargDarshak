@@ -14,6 +14,8 @@
 import { memo, useId, type CSSProperties } from "react";
 import type { ExpressionId, MotionId } from "../engine/types.ts";
 import { PALETTE as P, expressionStyle } from "./expressions.ts";
+import { Headwear, OutfitBehind, OutfitFront } from "./outfits.tsx";
+import { SCARF, keepsHat, keepsPack, type OutfitId } from "./wardrobe.ts";
 
 type Props = {
   expression: ExpressionId;
@@ -29,11 +31,14 @@ type Props = {
   style?: CSSProperties;
   label?: string;
   dataAttrs?: Record<string, string | undefined>;
+  /** Travel outfit (D-038). The body never changes; only headwear, scarf colour and one prop do. */
+  outfit?: OutfitId;
 };
 
 const g = (uid: string, name: string) => `url(#${uid}-${name})`;
 
-function Defs({ uid }: { uid: string }) {
+function Defs({ uid, outfit }: { uid: string; outfit: OutfitId }) {
+  const sc = SCARF[outfit];
   return (
     <defs>
       <radialGradient id={`${uid}-crown`} cx="36%" cy="26%" r="80%">
@@ -67,8 +72,8 @@ function Defs({ uid }: { uid: string }) {
         <stop offset="100%" stopColor={P.hat} />
       </linearGradient>
       <linearGradient id={`${uid}-scarf`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor={P.scarfHi} />
-        <stop offset="100%" stopColor={P.scarf} />
+        <stop offset="0%" stopColor={sc[1]} />
+        <stop offset="100%" stopColor={sc[0]} />
       </linearGradient>
     </defs>
   );
@@ -165,16 +170,17 @@ function Wing({ side, uid }: { side: "l" | "r"; uid: string }) {
   );
 }
 
-function Scarf({ uid }: { uid: string }) {
+function Scarf({ uid, outfit }: { uid: string; outfit: OutfitId }) {
+  const [main, , shade, knot] = SCARF[outfit];
   return (
     <g className="rh-scarf">
       <path d="M38,85 C46,93 74,93 82,85 C83.5,89 82.5,93 80,95.5 C70,101 50,101 40,95.5 C37.5,93 36.5,89 38,85 Z" fill={g(uid, "scarf")} />
-      <path d="M42,95 C52,99 68,99 78,95" fill="none" stroke={P.scarfShade} strokeWidth={1.3} strokeLinecap="round" />
+      <path d="M42,95 C52,99 68,99 78,95" fill="none" stroke={shade} strokeWidth={1.3} strokeLinecap="round" />
       <g className="rh-scarf-tails">
-        <path d="M67,97 C65,104 67,109 63,115 L71,111.5 C73,105 73,101 71,97 Z" fill={P.scarf} />
-        <path d="M71,97 C76,102 78,106 81,111 L74.5,110 C72.5,105.5 71,102 69,98 Z" fill={P.scarfShade} />
+        <path d="M67,97 C65,104 67,109 63,115 L71,111.5 C73,105 73,101 71,97 Z" fill={main} />
+        <path d="M71,97 C76,102 78,106 81,111 L74.5,110 C72.5,105.5 71,102 69,98 Z" fill={shade} />
       </g>
-      <ellipse cx={69.5} cy={96.5} rx={4.6} ry={3.8} fill={P.knot} />
+      <ellipse cx={69.5} cy={96.5} rx={4.6} ry={3.8} fill={knot} />
     </g>
   );
 }
@@ -199,7 +205,7 @@ function Hat({ uid }: { uid: string }) {
   );
 }
 
-function Head({ uid }: { uid: string }) {
+function Head({ uid, outfit }: { uid: string; outfit: OutfitId }) {
   return (
     <g className="rh-head-bob">
       <g className="rh-head rh-part">
@@ -220,33 +226,35 @@ function Head({ uid }: { uid: string }) {
           <path d="M54,74.4 C55.8,70.6 64.2,70.6 66,74.4 C64.4,77.4 61.8,79 60,79.4 C58.2,79 55.6,77.4 54,74.4 Z" fill={P.beak} />
           <ellipse cx={58.4} cy={72.8} rx={2.2} ry={0.9} fill={P.beakHi} opacity={0.9} />
         </g>
-        <Hat uid={uid} />
+        {keepsHat(outfit) ? <Hat uid={uid} /> : <Headwear outfit={outfit} />}
       </g>
     </g>
   );
 }
 
 function RahiiSvgImpl({ expression, motions = [], motionKey = null, size = 120, paused = false, reduced = false,
-  blinkDelayMs = 0, className, style, label, dataAttrs }: Props) {
+  blinkDelayMs = 0, className, style, label, dataAttrs, outfit = "explorer" }: Props) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   return (
     <svg viewBox="0 0 120 140" width={size} height={(size * 140) / 120} className={`rahii ${className ?? ""}`}
       style={{ ...expressionStyle(expression), "--rh-blink-delay": `${-Math.abs(blinkDelayMs)}ms`, ...style } as CSSProperties}
       role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} focusable="false"
-      data-rh-expression={expression} data-rh-motions={motions.join(" ")}
+      data-rh-expression={expression} data-rh-outfit={outfit} data-rh-motions={motions.join(" ")}
       data-rh-paused={paused ? "" : undefined} data-rh-reduced={reduced ? "" : undefined} {...dataAttrs}>
-      <Defs uid={uid} />
+      <Defs uid={uid} outfit={outfit} />
       <ellipse className="rh-shadow" cx={60} cy={134.5} rx={26} ry={3.4} fill={P.shadow} opacity={0.35} />
       <g className="rh-figure rh-part">
         <g className="rh-move" key={motionKey ?? "still"}>
           <Feet />
           <g className="rh-float">
-            <Pack />
+            <OutfitBehind outfit={outfit} />
+            {keepsPack(outfit) && <Pack />}
             <Torso uid={uid} />
             <Wing side="l" uid={uid} />
             <Wing side="r" uid={uid} />
-            <Scarf uid={uid} />
-            <Head uid={uid} />
+            <Scarf uid={uid} outfit={outfit} />
+            <OutfitFront outfit={outfit} />
+            <Head uid={uid} outfit={outfit} />
           </g>
         </g>
       </g>

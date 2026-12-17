@@ -7,6 +7,7 @@ import eventLines from "@content/mascot_dialogues/rahii_events.json";
 import type { ContentContext, ContentEntry } from "@/lib/content/selector";
 import { RahiiSvg } from "../character/RahiiSvg";
 import { EXPRESSIONS } from "../character/expressions.ts";
+import { OUTFITS, OUTFIT_LABEL, type OutfitId } from "../character/outfits.tsx";
 import { createRahiiStore } from "../store.ts";
 import { seeded } from "../engine/rng.ts";
 import { present } from "../engine/machine.ts";
@@ -213,6 +214,31 @@ function SpeechPanel() {
   );
 }
 
+/** D-038 preview: the nine travel outfits on the one canonical body, each with the expression its mode would wear. */
+const OUTFIT_FACE: Record<OutfitId, ExpressionId> = {
+  explorer: "curious", mountain: "excited", beach: "happy", train: "attentive", sky: "excited",
+  adventure: "confident", sleepy: "sleepy", celebration: "happy", rainy: "curious",
+};
+function WardrobePanel() {
+  return (
+    <section className="grid gap-3" aria-labelledby="wardrobe-h" data-testid="rahii-wardrobe">
+      <h2 id="wardrobe-h" className="text-lg font-semibold">Wardrobe preview (same body, nine travel outfits)</h2>
+      <ul className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))" }}>
+        {OUTFITS.map((o) => (
+          <li key={o} className="grid justify-items-center gap-1 rounded-lg border border-line bg-surface p-3">
+            <RahiiSvg expression={OUTFIT_FACE[o]} outfit={o} size={120} label={`Rahii, ${OUTFIT_LABEL[o]}`} />
+            <span className="text-sm">{OUTFIT_LABEL[o]}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap items-end gap-4" aria-label="Small sizes">
+        {[64, 80, 100].map((n) => <RahiiSvg key={n} expression="happy" outfit="explorer" size={n} />)}
+        {[64, 80].map((n) => <RahiiSvg key={`m${n}`} expression="excited" outfit="mountain" size={n} />)}
+      </div>
+    </section>
+  );
+}
+
 export function RahiiLab() {
   return (
     <div className="grid gap-6">
@@ -220,6 +246,7 @@ export function RahiiLab() {
         <h1 className="text-2xl font-semibold">Rahii lab</h1>
         <p className="text-ink-muted">Development only. This page uses its own Rahii with a fake clock; nothing here reaches the app.</p>
       </header>
+      <WardrobePanel />
       <CharacterPanel />
       <MotionPanel />
       <BehaviourPanel />

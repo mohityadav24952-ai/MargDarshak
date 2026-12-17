@@ -92,7 +92,7 @@ export function BookingWorkspace({ j, companion }: { j: JourneyOut; companion?: 
 
   const photo = photoForPlace(j.destination_id);
   return (
-    <section aria-labelledby="jh" className="journey-page">
+    <section aria-labelledby="jh" className="journey-page" data-rahii-quiet={busy ? "" : undefined}>
       <Link href="/journeys" className="back-link"><ArrowLeft aria-hidden size={16} /> All journeys</Link>
 
       <header className={`journey-head ${photo ? "has-photo" : ""}`}>

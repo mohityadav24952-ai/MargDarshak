@@ -10,12 +10,11 @@ import { ArrowRight, ChatCircleText, Compass } from "@phosphor-icons/react";
 import { SearchForm, type PlannerPrefill, type PlannerRoute } from "@/components/search/SearchForm";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { HeritageBackdrop } from "@/components/heritage/HeritageBackdrop";
-import { Ledge } from "@/components/heritage/Ledge";
-import { Rahii } from "@/components/rahii/Rahii";
 import { usePlannerBridge } from "@/components/rahii/bridges";
 import { DestinationCard } from "@/components/home/DestinationCard";
 import { WhyMargDarshak } from "@/components/home/WhyMargDarshak";
 import { RahiiCompanion } from "@/components/home/RahiiCompanion";
+import { HeroCompanion, RahiiScrollHint } from "@/components/home/HeroCompanion";
 import { contextFor } from "@/lib/content/selector";
 import { destinationThemes } from "@/lib/quotes";
 import { DESTINATIONS, FEATURED, destinationBySlug, type Destination } from "@/lib/destinations";
@@ -108,9 +107,9 @@ export default function Home() {
           <p className="landing-sub">From mountain mornings to coastal sunsets. One journey, thoughtfully planned.</p>
         </div>
         <div className="landing-rahii">
-          <Rahii size={180} side="left" context={context} contextKey={destId ?? ""} themes={themes} partySize={party} />
-          <Ledge className="landing-ledge" />
+          <HeroCompanion size={180} side="left" context={context} contextKey={destId ?? ""} themes={themes} partySize={party} />
         </div>
+        <RahiiScrollHint />
         {!destId && <p className="landing-photo-credit">Illustration of a sample route, not live data</p>}
       </section>
 

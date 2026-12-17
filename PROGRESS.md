@@ -188,3 +188,18 @@ No GitHub remote; not deployed.
 - Frontend: components/hotels/LiveHotelOffers.tsx (on request; in each stay and on the option page), option page
   photo banner + quote, Cinematic CSS for results, itinerary, tracking, calendar, booking. CSP allows Google thumbs.
 - Restart the backend once: new provider rows `stay_handoff` and `serpapi_hotels` are synced at startup.
+
+## Session 9g (2026-12-17): Signature looks (D-037) and Rahii summon, wardrobe, chatter (D-038)
+- Done (code): app/looks.css (Journal + Afterglow), Ambient.tsx (aurora/orb/spotlight vars), RouteMap redesign,
+  LookSwitch sliding pill, DemoBanner strip, ProvenanceBadge prov-badge/prov-dot, About chapters/route/credits,
+  photo backglow vars. Rahii: outfits.tsx + wardrobe.ts (9 outfits, verified in a rendered preview), engine/outfit.ts,
+  engine/chatter.ts (7×20 lines), store prefs {hidden: true default, outfit, hintSeen}, temp outfit, chatter timer,
+  HeroCompanion.tsx (invitation, summon, scroll hint), RahiiCompanion hidden state, outfit select in RahiiSettings,
+  journey outfit hint, data-rahii-quiet during a running booking, lab Wardrobe panel (/rahii-preview).
+- Verified so far: frontend typecheck clean, lint clean (0 errors), Rahii unit tests 21/21 (outfit + store).
+- Not yet verified: production build, e2e (home/rahii/smoke/showcase/tracking/workspace), screenshots of both
+  looks. The machine had ~400 MB free with the user's dev server running; a build was stopped to free memory.
+- Next steps: 1) `NEXT_DIST_DIR=.next-verify pnpm -s build`; 2) e2e: home, rahii, smoke, showcase, tracking,
+  workspace; 3) screenshots of both looks (home on/off Rahii, about, destinations, goa, journey map) and fix
+  contrast in the Journal look; 4) full `pnpm -s run test:unit`.
+- Held for the user: nothing.

@@ -29,6 +29,8 @@ for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile
   test(`home: hero, planner, explore, Rahii twice (${vp.name})`, async ({ page }) => {
     await page.setViewportSize(vp);
     await mockApi(page);
+    // D-038: Rahii starts hidden; these checks are about a summoned Rahii.
+    await page.addInitScript(() => { if (!localStorage.getItem("rahii:v1")) localStorage.setItem("rahii:v1", JSON.stringify({ hidden: false, hintSeen: true })); });
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("India is waiting.");
     await expect(page.getByRole("heading", { name: "Plan your journey" })).toBeVisible();
@@ -96,4 +98,64 @@ test("destinations: all 20, working filters, a card opens the planner with the p
   await page.getByRole("link", { name: /Plan a journey to Goa/ }).click();
   await expect(page).toHaveURL(/\/\?to=goa$/);
   await expect(page.getByRole("combobox", { name: "To" })).toHaveValue("Goa");
+});
+
+// ---------- Rahii summon (D-038) ----------
+for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844 }]) {
+  test(`Rahii is hidden on a first visit; the invitation summons Rahii into the hero (${vp.name})`, async ({ page }) => {
+    await page.setViewportSize(vp);
+    await mockApi(page);
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("India is waiting.");
+    const invite = page.getByTestId("rahii-invite");
+    await expect(invite).toBeVisible();
+    await expect(page.locator("[data-companion]")).toHaveCount(0);
+    await noOverflow(page);
+    // the invitation never covers the planner
+    const ib = (await invite.boundingBox())!;
+    const pb = (await page.locator(".landing-planner").boundingBox())!;
+    expect(ib.y + ib.height <= pb.y || ib.y >= pb.y + pb.height || ib.x + ib.width <= pb.x || ib.x >= pb.x + pb.width).toBe(true);
+    await page.screenshot({ path: `test-results/home/rahii-off-${vp.name}.png` });
+    await invite.getByRole("button", { name: "Meet Rahii" }).click();
+    await expect(page.getByTestId("rahii-invite")).toHaveCount(0);
+    await expect(page.locator('[data-rahii="primary"]')).toHaveCount(1);
+    await expect(page.locator('[data-rahii="signature"]')).toHaveCount(1);
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: `test-results/home/rahii-on-${vp.name}.png` });
+    await page.reload();
+    await expect(page.locator('[data-rahii="primary"]')).toHaveCount(1);
+    await noOverflow(page);
+  });
+}
+
+test("the scroll hint appears once, points back to the invitation, and never again", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await mockApi(page);
+  await page.goto("/");
+  await expect(page.getByTestId("rahii-invite")).toBeVisible();
+  await page.mouse.wheel(0, 900);
+  const hint = page.getByTestId("rahii-hint");
+  await expect(hint).toContainText("Your travel companion is waiting here.");
+  await page.screenshot({ path: "test-results/home/rahii-hint.png" });
+  await hint.getByRole("button", { name: /waiting here/ }).click();
+  await expect(hint).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Meet Rahii" }).first()).toBeFocused();
+  await page.reload();
+  await page.mouse.wheel(0, 900);
+  await page.waitForTimeout(800);
+  await expect(page.getByTestId("rahii-hint")).toHaveCount(0);
+});
+
+test("outfit setting: a manual outfit sticks after refresh; Automatic returns to the page outfit", async ({ page }) => {
+  await mockApi(page);
+  await page.addInitScript(() => { if (!localStorage.getItem("rahii:v1")) localStorage.setItem("rahii:v1", JSON.stringify({ hidden: false, hintSeen: true })); });
+  await page.goto("/");
+  await expect(page.locator('[data-rahii="primary"]')).toHaveAttribute("data-rh-outfit", "explorer");
+  const outfit = page.getByRole("group", { name: /Rahii/ }).getByLabel("Outfit");
+  await outfit.selectOption("mountain");
+  await expect(page.locator('[data-rahii="primary"]')).toHaveAttribute("data-rh-outfit", "mountain");
+  await page.reload();
+  await expect(page.locator('[data-rahii="primary"]')).toHaveAttribute("data-rh-outfit", "mountain");
+  await page.getByRole("group", { name: /Rahii/ }).getByLabel("Outfit").selectOption("auto");
+  await expect(page.locator('[data-rahii="primary"]')).toHaveAttribute("data-rh-outfit", "explorer");
 });

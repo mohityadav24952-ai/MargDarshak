@@ -30,7 +30,8 @@ export function rahiiStore(): RahiiStore {
   if (!store) {
     const browser = typeof window !== "undefined";
     const seed = browser ? sessionSeed() : 0;
-    store = createRahiiStore({ now: Date.now, rng: seeded(seed), seed, entries: ENTRIES, storage: browser ? window.localStorage : null });
+    store = createRahiiStore({ now: Date.now, rng: seeded(seed), seed, entries: ENTRIES, storage: browser ? window.localStorage : null,
+      blocked: () => Boolean(document.querySelector('[role="dialog"], [role="alertdialog"], [aria-busy="true"], [data-rahii-quiet], form:focus-within')) });
   }
   return store;
 }
@@ -43,7 +44,7 @@ export function emitRahii(e: RahiiEvent) {
 /** Snapshot used for the server render and the first client render, so hydration always matches. */
 export const SERVER_SNAPSHOT: RahiiSnapshot = {
   arb: initialArbiter("/"), bubble: null, announcement: null, hidden: false, typing: false, idle: false,
-  prefs: DEFAULT_PREFS, lastDecision: null,
+  prefs: DEFAULT_PREFS, lastDecision: null, tempOutfit: null,
 };
 
 export function useRahiiSnapshot(): RahiiSnapshot {

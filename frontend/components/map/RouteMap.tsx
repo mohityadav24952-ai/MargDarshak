@@ -1,9 +1,12 @@
 "use client";
-/** Route map (D-016): India base (Natural Earth, India point of view, public domain) drawn as SVG, with the
+/** Route map (D-016, D-037): India base (Natural Earth, India point of view, public domain) drawn as SVG, with the
  * journey's legs as arcs between real stop coordinates from /locations. No tile server, no extra provider.
- * Interactive: "Fit route" / "All India" zoom, legs focusable with a description, highlighted option.
- * Mode is shown by line style + legend text, never colour alone. */
-import { useMemo, useState } from "react";
+ * Interactive: "Fit route" / "All India" zoom, legs focusable with a description, stops selectable (the stop's
+ * arriving and leaving legs stay lit and are described below the map). Mode is shown by line style + legend text,
+ * never colour alone. D-037 look: a lit route (soft outer glow, mode line, bright inner core drawn in once),
+ * origin / destination / stop / device markers with halos, a faint 5° graticule. Colours come from CSS variables
+ * per visual mode; no coordinates or geometry are invented. */
+import { useId, useMemo, useState } from "react";
 import { ToggleButton, ToggleButtonGroup } from "react-aria-components";
 import { INDIA_PATH, MAP_H, MAP_W, NEIGHBOUR_PATHS, project } from "@/lib/map/indiaGeo";
 import { useLocationPoints } from "@/lib/api/hooks/locations";
@@ -38,6 +41,8 @@ export function RouteMap({ originId, destinationId, legs, markers = [], classNam
   const { points, loading } = useLocationPoints(ids);
   const [zoom, setZoom] = useState<"route" | "india">("route");
   const [active, setActive] = useState<number | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const uid = useId().replace(/:/g, "");
 
   const drawn = legs
     .map((l, i) => ({ ...l, i, a: points[l.from], b: points[l.to] }))
@@ -70,6 +75,15 @@ export function RouteMap({ originId, destinationId, legs, markers = [], classNam
   const scale = Number(view.split(" ")[2]) / RENDER_W;
 
   const modes = [...new Set(drawn.map((l) => l.mode))];
+  const firstFrom = drawn[0]?.from, lastTo = drawn[drawn.length - 1]?.to;
+  const role = (id: string) => (id === originId || id === firstFrom ? "origin" : id === destinationId || id === lastTo ? "destination" : "stop");
+  const pickedStop = picked ? stops.get(picked) : undefined;
+  const arriving = drawn.filter((l) => l.to === picked), leaving = drawn.filter((l) => l.from === picked);
+  const lit = (l: { i: number; from: string; to: string }) =>
+    picked ? l.from === picked || l.to === picked : active === null || active === l.i;
+  const grat: string[] = [];
+  for (let lat = 10; lat <= 35; lat += 5) grat.push(`M${[66, 72, 78, 84, 90, 96, 99].map((lon) => project(lat, lon).join(",")).join(" L")}`);
+  for (let lon = 70; lon <= 95; lon += 5) grat.push(`M${project(37.5, lon).join(",")} L${project(5.5, lon).join(",")}`);
   return (
     <figure className={`route-map ${className}`} aria-label="Route map">
       <div className="route-map-tools">
@@ -80,32 +94,49 @@ export function RouteMap({ originId, destinationId, legs, markers = [], classNam
         </ToggleButtonGroup>
         {loading && <span className="text-xs text-ink-muted">Loading places…</span>}
       </div>
-      <svg viewBox={view} role="img" aria-label={drawn.length ? `Map of ${drawn.length} legs` : "Map of India"} className="block h-auto w-full"
+      <svg viewBox={view} role="img" aria-label={drawn.length ? `Map of ${drawn.length} legs` : "Map of India"} className="rm-svg block h-auto w-full"
         style={{ transition: "all 400ms ease" }}>
-        {NEIGHBOUR_PATHS.map((d, i) => <path key={i} d={d} fill="var(--surface-2)" stroke="var(--line)" strokeWidth={1 * scale} />)}
-        <path d={INDIA_PATH} fill="color-mix(in srgb, var(--marg-teal) 7%, var(--surface))" stroke="color-mix(in srgb, var(--marg-teal) 45%, var(--line))" strokeWidth={1.4 * scale} />
+        <defs>
+          <filter id={`${uid}-glow`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation={4 * scale} /></filter>
+          <radialGradient id={`${uid}-land`} cx="55%" cy="40%" r="75%">
+            <stop offset="0" stopColor="var(--map-land-hi)" /><stop offset="1" stopColor="var(--map-land)" />
+          </radialGradient>
+        </defs>
+        {NEIGHBOUR_PATHS.map((d, i) => <path key={i} d={d} className="rm-neighbour" strokeWidth={1 * scale} />)}
+        <path d={INDIA_PATH} fill={`url(#${uid}-land)`} className="rm-india" strokeWidth={1.4 * scale} />
+        <g className="rm-graticule" aria-hidden>{grat.map((d) => <path key={d} d={d} fill="none" strokeWidth={0.8 * scale} strokeDasharray={`${3 * scale} ${5 * scale}`} />)}</g>
         {drawn.map((l) => {
           const s = styleFor(l.mode);
           const d = arc(project(l.a!.lat, l.a!.lon), project(l.b!.lat, l.b!.lon), l.mode === "FLIGHT");
-          const on = active === null || active === l.i;
+          const on = lit(l);
           return (
             <g key={l.i} tabIndex={0} role="img" aria-label={`${MODE_LABEL[l.mode] ?? l.mode}: ${l.a!.name} to ${l.b!.name}${l.label ? `, ${l.label}` : ""}`}
               onMouseEnter={() => setActive(l.i)} onMouseLeave={() => setActive(null)} onFocus={() => setActive(l.i)} onBlur={() => setActive(null)}
-              className="map-leg" style={{ opacity: on ? 1 : 0.3 }}>
+              className="map-leg" data-on={on} style={{ opacity: on ? 1 : 0.28 }}>
               <path d={d} fill="none" stroke="transparent" strokeWidth={14 * scale} />
+              <path d={d} fill="none" className="rm-glow" strokeWidth={10 * scale} filter={`url(#${uid}-glow)`} strokeLinecap="round" />
               <path d={d} fill="none" stroke={s.stroke} strokeWidth={s.width * scale} strokeDasharray={s.dash?.split(" ").map((n) => Number(n) * scale).join(" ")} strokeLinecap="round" />
+              <path d={d} fill="none" className="rm-core" pathLength={1} strokeWidth={1.1 * scale} strokeLinecap="round" style={{ animationDelay: `${l.i * 220}ms` }} />
             </g>
           );
         })}
-        {[...stops.entries()].map(([id, s]) => (
-          <g key={id}>
-            <circle cx={s.xy[0]} cy={s.xy[1]} r={(s.end ? 7 : 4.5) * scale} fill={s.end ? "var(--saffron)" : "var(--surface)"} stroke="var(--ink)" strokeWidth={1.6 * scale} />
-            {(s.end || stops.size <= 5) && (
-              <text x={s.xy[0] + 10 * scale} y={s.xy[1] + 4 * scale} fontSize={13 * scale} fontWeight={s.end ? 600 : 500} fill="var(--ink)"
-                paintOrder="stroke" stroke="var(--surface)" strokeWidth={3 * scale}>{s.name}</text>
-            )}
-          </g>
-        ))}
+        {[...stops.entries()].map(([id, s]) => {
+          const r = role(id), sel = picked === id;
+          const big = r !== "stop";
+          return (
+            <g key={id} className={`rm-stop rm-${r}`} data-selected={sel} tabIndex={0} role="button" aria-pressed={sel}
+              aria-label={`${s.name}, ${r === "origin" ? "start" : r === "destination" ? "destination" : "stop"}. ${sel ? "Selected." : "Select to see its legs."}`}
+              onClick={() => setPicked(sel ? null : id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPicked(sel ? null : id); } }}>
+              <circle cx={s.xy[0]} cy={s.xy[1]} r={(big ? 16 : 11) * scale} className="rm-halo" />
+              <circle cx={s.xy[0]} cy={s.xy[1]} r={(big ? 7.5 : 5) * scale} className="rm-ring" strokeWidth={2 * scale} />
+              <circle cx={s.xy[0]} cy={s.xy[1]} r={(big ? 3.2 : 2.2) * scale} className="rm-dot" />
+              {(big || sel || stops.size <= 5) && (
+                <text x={s.xy[0] + 12 * scale} y={s.xy[1] + 4.5 * scale} fontSize={(big ? 13.5 : 12) * scale} fontWeight={big ? 600 : 500}
+                  className="rm-label" strokeWidth={3.4 * scale}>{s.name}</text>
+              )}
+            </g>
+          );
+        })}
         {live.map((m) => (
           <g key={m.id} role="img" aria-label={m.label} className={`map-marker map-marker-${m.kind}`}>
             {m.kind === "sim" ? (
@@ -115,19 +146,30 @@ export function RouteMap({ originId, destinationId, legs, markers = [], classNam
               </>
             ) : m.kind === "phone" ? (
               <>
-                <circle cx={m.xy[0]} cy={m.xy[1]} r={11 * scale} fill="none" stroke="var(--champagne)" strokeWidth={2 * scale} />
-                <circle cx={m.xy[0]} cy={m.xy[1]} r={4.5 * scale} fill="var(--champagne)" />
+                <circle cx={m.xy[0]} cy={m.xy[1]} r={11 * scale} fill="none" className="rm-pulse" strokeWidth={2 * scale} />
+                <circle cx={m.xy[0]} cy={m.xy[1]} r={11 * scale} fill="none" stroke="var(--map-device)" strokeWidth={2 * scale} />
+                <circle cx={m.xy[0]} cy={m.xy[1]} r={4.5 * scale} fill="var(--map-device)" />
               </>
             ) : (
               <path d={`M0,-10 L6,8 L0,4 L-6,8 Z`} fill="var(--gold)" stroke="var(--night-0)" strokeWidth={1}
                 transform={`translate(${m.xy[0]} ${m.xy[1]}) scale(${scale}) rotate(${m.trackDeg ?? 0})`} />
             )}
             <text x={m.kind === "aircraft" ? m.xy[0] + 14 * scale : m.xy[0]} y={m.kind === "aircraft" ? m.xy[1] - 10 * scale : m.xy[1] + 26 * scale}
-              textAnchor={m.kind === "aircraft" ? "start" : "middle"} fontSize={12 * scale} fontWeight={600} fill={m.kind === "sim" ? "var(--sim)" : "var(--champagne)"}
-              paintOrder="stroke" stroke="var(--surface)" strokeWidth={3 * scale}>{m.kind === "phone" ? "Your device" : m.kind === "sim" ? "Simulated" : m.label.split(":")[0]}</text>
+              textAnchor={m.kind === "aircraft" ? "start" : "middle"} fontSize={12 * scale} fontWeight={600} fill={m.kind === "sim" ? "var(--sim)" : "var(--map-device)"}
+              paintOrder="stroke" stroke="var(--map-halo-stroke)" strokeWidth={3 * scale}>{m.kind === "phone" ? "Your device" : m.kind === "sim" ? "Simulated" : m.label.split(":")[0]}</text>
           </g>
         ))}
       </svg>
+      <p className="rm-picked" aria-live="polite">
+        {pickedStop ? (
+          <>
+            <strong>{pickedStop.name}</strong>
+            {arriving.map((l) => <span key={`a${l.i}`}>Arrive by {(MODE_LABEL[l.mode] ?? l.mode).toLowerCase()} from {l.a!.name}{l.label ? ` (${l.label})` : ""}</span>)}
+            {leaving.map((l) => <span key={`l${l.i}`}>Leave by {(MODE_LABEL[l.mode] ?? l.mode).toLowerCase()} to {l.b!.name}{l.label ? ` (${l.label})` : ""}</span>)}
+            <button type="button" className="rm-clear" onClick={() => setPicked(null)}>Clear</button>
+          </>
+        ) : drawn.length ? <span className="text-ink-muted">Select a stop on the map to see its legs.</span> : null}
+      </p>
       {modes.length > 0 && (
         <figcaption className="route-map-legend">
           {modes.map((m) => {
@@ -139,6 +181,8 @@ export function RouteMap({ originId, destinationId, legs, markers = [], classNam
               </span>
             );
           })}
+          <span className="rm-key"><span className="rm-key-dot rm-key-origin" aria-hidden />Start</span>
+          <span className="rm-key"><span className="rm-key-dot rm-key-dest" aria-hidden />Destination</span>
           <span className="ml-auto text-ink-muted">Straight/curved lines show the order of stops, not the exact track.</span>
         </figcaption>
       )}

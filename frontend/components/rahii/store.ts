@@ -8,10 +8,14 @@ import type { RahiiEvent } from "./engine/events.ts";
 import { announce, canSpeak, displayMs, lineFor } from "./engine/speech.ts";
 import type { Rng } from "./engine/rng.ts";
 import type { Decision, Priority } from "./engine/types.ts";
+import { TEMP_OUTFIT_MS, resolveOutfit, tempOutfitFor, type OutfitPref, type TempOutfit } from "./engine/outfit.ts";
+import { CHATTER, canChatter, moodForOutfit, nextChatterAt, pickChatter } from "./engine/chatter.ts";
 import type { ContentContext, ContentEntry } from "../../lib/content/selector.ts";
 
-export type RahiiPrefs = { hidden: boolean; speech: boolean; motion: "full" | "reduced" };
-export const DEFAULT_PREFS: RahiiPrefs = { hidden: false, speech: true, motion: "full" };
+/** D-038: Rahii starts hidden; the user summons Rahii. `outfit` is "auto" or a manual pick. `hintSeen` marks the
+ * one-time scroll hint on the home page as shown. */
+export type RahiiPrefs = { hidden: boolean; speech: boolean; motion: "full" | "reduced"; outfit: OutfitPref; hintSeen: boolean };
+export const DEFAULT_PREFS: RahiiPrefs = { hidden: true, speech: true, motion: "full", outfit: "auto", hintSeen: false };
 
 export type Bubble = { id: number; entryId: string; text: string; lang: "en" | "hi-Latn"; priority: Priority; until: number };
 
@@ -25,6 +29,8 @@ export type RahiiSnapshot = {
   idle: boolean;
   prefs: RahiiPrefs;
   lastDecision: Decision | null;
+  /** A short milestone outfit (D-038), set only by events that report a real finished outcome. */
+  tempOutfit: TempOutfit | null;
 };
 
 export type SpeakOpts = { themes?: string[]; partySize?: number | null };
@@ -35,6 +41,8 @@ type Deps = {
   entries: ContentEntry[];
   storage?: Pick<Storage, "getItem" | "setItem"> | null;
   seed?: number;
+  /** True while a dialog, busy region (booking, payment) or focused form is open: no unprompted lines (D-038). */
+  blocked?: () => boolean;
 };
 
 const PREFS_KEY = "rahii:v1";
@@ -53,7 +61,7 @@ export function createRahiiStore(d: Deps) {
 
   let snap: RahiiSnapshot = {
     arb: initialArbiter("/"), bubble: null, announcement: null, hidden: false, typing: false, idle: false,
-    prefs: readJson(PREFS_KEY, DEFAULT_PREFS), lastDecision: null,
+    prefs: readJson(PREFS_KEY, DEFAULT_PREFS), lastDecision: null, tempOutfit: null,
   };
   const listeners = new Set<() => void>();
   let lastActiveId: number | null = null;
@@ -66,6 +74,9 @@ export function createRahiiStore(d: Deps) {
   const spokenContextAt = new Map<string, number>();
   let primarySlots = 0;
   let ambientAt: number | null = null;
+  let chatterAt: number | null = null;
+  let ignored = 0;
+  const recentChatter: string[] = [];
 
   const set = (patch: Partial<RahiiSnapshot>) => { snap = { ...snap, ...patch }; listeners.forEach((l) => l()); };
 
@@ -119,7 +130,10 @@ export function createRahiiStore(d: Deps) {
     emit(event: RahiiEvent): Decision {
       const now = d.now();
       if (snap.prefs.hidden) return { kind: "dropped", reason: "ignored" };
+      if (event.type === "user.poked") ignored = 0; // answered: Rahii may chat again
       const r = arbitrate(snap.arb, { type: "event", event, now });
+      const temp = tempOutfitFor(event);
+      if (temp) set({ tempOutfit: { outfit: temp, until: now + TEMP_OUTFIT_MS } });
       afterArb(r.state, r.decision, now);
       return r.decision;
     },
@@ -135,12 +149,29 @@ export function createRahiiStore(d: Deps) {
       const r = arbitrate(snap.arb, { type: "tick", now });
       afterArb(r.state, null, now);
       if (snap.bubble && snap.bubble.until <= now) set({ bubble: null });
+      if (snap.tempOutfit && snap.tempOutfit.until <= now) set({ tempOutfit: null });
       if (deferred) {
         if (deferred.until <= now) deferred = null;
         else speak(deferred.context, deferred.priority, deferred.opts, now);
       }
       const idle = now - lastInput >= IDLE_AFTER_MS;
       if (idle !== snap.idle) set({ idle });
+      if (chatterAt !== null && now >= chatterAt) {
+        const ok = now - lastSpoke >= CHATTER.minGapMs && now >= holdUntil && canChatter({
+          speechOn: snap.prefs.speech, shown: !snap.prefs.hidden, tabHidden: snap.hidden, typing: snap.typing,
+          hasBubble: Boolean(snap.bubble), blocked: d.blocked?.() ?? false, idle, ignored });
+        if (ok) {
+          const outfit = resolveOutfit({ pref: snap.prefs.outfit ?? "auto", temp: snap.tempOutfit, idle, hint: null, path: snap.arb.route, now });
+          const text = pickChatter(moodForOutfit(outfit), recentChatter, d.rng);
+          recentChatter.push(text);
+          if (recentChatter.length > CHATTER.recentWindow) recentChatter.shift();
+          ignored += 1;
+          lastSpoke = now;
+          bubbleSeq += 1;
+          set({ bubble: { id: bubbleSeq, entryId: `chatter:${moodForOutfit(outfit)}`, text, lang: "en", priority: 5, until: now + displayMs(text, 5) } });
+        }
+        chatterAt = nextChatterAt(d.rng, now);
+      }
       if (ambientAt !== null && now >= ambientAt) {
         const kind = nextAmbient(d.rng, now).kind;
         if (!snap.typing && !idle) api.emit({ type: "ambient.idle", kind });
@@ -150,8 +181,8 @@ export function createRahiiStore(d: Deps) {
 
     /** When `tick` is next needed, or null. */
     nextWake(): number | null {
-      const t = [nextDeadline(snap.arb), snap.bubble?.until, deferred?.until, holdUntil > d.now() ? holdUntil : undefined,
-        ambientAt ?? undefined, snap.idle ? undefined : lastInput + IDLE_AFTER_MS]
+      const t = [nextDeadline(snap.arb), snap.bubble?.until, snap.tempOutfit?.until, deferred?.until, holdUntil > d.now() ? holdUntil : undefined,
+        ambientAt ?? undefined, chatterAt ?? undefined, snap.idle ? undefined : lastInput + IDLE_AFTER_MS]
         .filter((x): x is number => typeof x === "number" && Number.isFinite(x));
       return t.length ? Math.min(...t) : null;
     },
@@ -159,6 +190,7 @@ export function createRahiiStore(d: Deps) {
     route(path: string, journeyId: string | null) {
       const now = d.now();
       if (path === snap.arb.route && journeyId === snap.arb.journeyId) return;
+      ignored = 0;
       const r = arbitrate(snap.arb, { type: "route", route: path, journeyId, now });
       deferred = null;
       set({ bubble: snap.bubble && snap.bubble.priority <= 1 ? snap.bubble : null });
@@ -204,9 +236,10 @@ export function createRahiiStore(d: Deps) {
     mountPrimary() {
       primarySlots += 1;
       scheduleAmbient(d.now());
+      if (chatterAt === null) chatterAt = nextChatterAt(d.rng, d.now());
       return () => {
         primarySlots = Math.max(0, primarySlots - 1);
-        if (primarySlots === 0) ambientAt = null;
+        if (primarySlots === 0) { ambientAt = null; chatterAt = null; }
       };
     },
 

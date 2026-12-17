@@ -10,6 +10,8 @@ import { resolveMood, type AppFacts } from "./engine/context.ts";
 import { present } from "./engine/machine.ts";
 import { RahiiSvg } from "./character/RahiiSvg";
 import { rahiiStore, SERVER_SNAPSHOT, useRahiiSnapshot } from "./runtime";
+import type { OutfitId } from "./character/wardrobe.ts";
+import { outfitOf } from "./useOutfit.ts";
 
 type Props = {
   facts?: AppFacts;
@@ -22,10 +24,12 @@ type Props = {
   themes?: string[];
   partySize?: number | null;
   className?: string;
+  /** A context outfit from the screen's real facts (D-038), e.g. outfitHint({ categories }). */
+  outfitHint?: OutfitId | null;
 };
 
 export function Rahii({ facts = {}, size = 72, variant = "primary", side = "right", context = null, contextKey = "",
-  themes, partySize, className = "" }: Props) {
+  themes, partySize, className = "", outfitHint = null }: Props) {
   const live = useRahiiSnapshot();
   const [mounted, setMounted] = useState(false);
   const [blink, setBlink] = useState(0);
@@ -57,6 +61,7 @@ export function Rahii({ facts = {}, size = 72, variant = "primary", side = "righ
     idleMs: snap.idle ? Number.POSITIVE_INFINITY : 0 });
   const p = present(mood, primary ? snap.arb.active : null);
   const state = facts.waking ? "waking" : (p.reaction ?? mood);
+  const outfit = outfitOf(snap, outfitHint);
 
   if (snap.prefs.hidden) {
     return <div ref={ref} className={`mascot-dialogue rahii-slot ${className}`} data-variant={variant} data-rahii-hidden="" />;
@@ -69,13 +74,13 @@ export function Rahii({ facts = {}, size = 72, variant = "primary", side = "righ
       {primary ? (
         <button type="button" className="rahii-poke" aria-label="Rahii, your travel companion: say hello"
           onClick={() => rahiiStore().emit({ type: "user.poked" })}>
-          <RahiiSvg expression={p.expression} motions={p.motions} motionKey={p.reactionId} size={size}
+          <RahiiSvg expression={p.expression} motions={p.motions} motionKey={p.reactionId} size={size} outfit={outfit}
             paused={snap.hidden || !inView} reduced={snap.prefs.motion === "reduced"} blinkDelayMs={blink}
             dataAttrs={{ "data-companion": "rahii", "data-companion-state": state, "data-rahii": variant,
               "data-rh-mood": mood, "data-rh-reaction": p.reaction ?? undefined }} />
         </button>
       ) : (
-        <RahiiSvg expression={p.expression} motions={p.motions} size={size} paused={snap.hidden || !inView}
+        <RahiiSvg expression={p.expression} motions={p.motions} size={size} outfit={outfit} paused={snap.hidden || !inView}
           reduced={snap.prefs.motion === "reduced"} blinkDelayMs={blink}
           dataAttrs={{ "data-companion": "rahii", "data-companion-state": state, "data-rahii": variant, "data-rh-mood": mood }} />
       )}

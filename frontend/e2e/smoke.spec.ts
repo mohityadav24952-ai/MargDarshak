@@ -27,11 +27,12 @@ async function mockApi(page: Page, opts: { demo?: boolean; healthy?: boolean } =
   });
 }
 
-test("landing loads after wake, shows the persistent Demo banner and Rahii", async ({ page }) => {
+test("landing loads after wake, shows the persistent Demo banner and Rahii's invitation", async ({ page }) => {
   await mockApi(page);
   await page.goto("/");
   await expect(page.getByRole("region", { name: "Demo Mode notice" })).toContainText("No real tickets are issued");
-  await expect(page.locator("[data-companion-state]").first()).toBeVisible();
+  // D-038: Rahii starts hidden; the hero shows the invitation instead.
+  await expect(page.getByTestId("rahii-invite")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
@@ -47,6 +48,8 @@ test("switching to Live Mode requires confirmation and updates the banner", asyn
 
 test("wake gate explains a sleeping server instead of a blank page", async ({ page }) => {
   await mockApi(page, { healthy: false });
+  // D-038: Rahii starts hidden; these checks are about a summoned Rahii.
+  await page.addInitScript(() => { if (!localStorage.getItem("rahii:v1")) localStorage.setItem("rahii:v1", JSON.stringify({ hidden: false, hintSeen: true })); });
   await page.goto("/");
   await expect(page.getByRole("status")).toContainText(/wak|start/i);
   await expect(page.locator('[data-companion-state="waking"]')).toBeVisible();

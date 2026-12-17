@@ -32,11 +32,12 @@ export function ProvenanceBadge({
       title={badgeTitle(tag)}
       data-provenance={tag.label}
       className={[
-        "inline-flex items-center gap-1 rounded-[var(--radius-sm)] border px-1.5 font-medium",
+        "prov-badge inline-flex items-center gap-1 rounded-[var(--radius-sm)] border px-1.5 font-medium",
         size === "md" ? "py-0.5 text-sm" : "text-xs leading-5",
         sim ? "sim-hatch border-sim bg-sim-tint text-sim" : amber ? "border-warning text-warning" : "border-line text-ink-muted",
       ].join(" ")}
     >
+      {tag.label === "LIVE" && <span aria-hidden className="prov-dot" />}
       <Icon aria-hidden size={size === "md" ? 14 : 12} weight="bold" />
       {facet && <span className="sr-only">{facet}: </span>}
       <span>{text}</span>

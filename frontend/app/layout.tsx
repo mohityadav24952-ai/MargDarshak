@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./rahii.css";
+import "./looks.css";
 import { fraunces, plexMono, plexSans } from "./fonts";
 import { Providers } from "./providers";
 import { AppShell } from "@/components/shell/AppShell";

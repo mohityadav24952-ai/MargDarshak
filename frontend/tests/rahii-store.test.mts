@@ -22,7 +22,10 @@ function mem() {
   return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), m };
 }
 
-function make(storage = mem()) {
+/** These tests exercise a summoned (visible) Rahii; D-038 made hidden the first-visit default (rahii-outfit.test). */
+function shown() { const m = mem(); m.setItem("rahii:v1", JSON.stringify({ hidden: false })); return m; }
+
+function make(storage = shown()) {
   const clock = { t: 1_000_000 };
   const s = createRahiiStore({ now: () => clock.t, rng: seeded(7), seed: 7, entries: ENTRIES, storage });
   return { s, clock, storage };
@@ -130,7 +133,7 @@ test("hidden tab: no routine speech; route change drops routine bubbles but keep
 });
 
 test("preferences: hidden ignores events and persists; speech off keeps reactions silent", () => {
-  const storage = mem();
+  const storage = shown();
   const { s } = make(storage);
   s.setPrefs({ speech: false });
   s.emit(done);
@@ -167,7 +170,7 @@ test("one timer: nextWake points at the earliest deadline; ambient runs only wit
 });
 
 test("recent lines are remembered in the shared content history", () => {
-  const storage = mem();
+  const storage = shown();
   const { s } = make(storage);
   s.sayContext("welcome");
   const id = s.getSnapshot().bubble!.entryId;
