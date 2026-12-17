@@ -11,7 +11,7 @@ const csp = [
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org",
+  "img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://*.googleusercontent.com https://*.gstatic.com",
   `connect-src 'self' ${api} ${supabase}`.trim(),
   "frame-ancestors 'none'",
   "base-uri 'self'",

@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import clock
 from app.db_models import Booking, Journey
 from app.repositories import journeys as jrepo
+from app.services import search_service
 
 LABELS = {
     "LIVE": "Live",
@@ -62,19 +63,20 @@ async def _entries(db: AsyncSession, j: Journey, direction: str) -> list[dict[st
 async def build(db: AsyncSession, j: Journey) -> dict[str, Any]:
     entries = await _entries(db, j, "outbound" if j.parent_journey_id is None else "return")
     linked = []
+    names = await search_service.city_names(db)
     for c in await jrepo.children(db, j.id):
         if c.session_id == j.session_id:
-            linked.append({"id": c.id, "title": c.title})
+            linked.append({"id": c.id, "title": search_service.humanize_place_ids(c.title, names)})
             entries += await _entries(db, c, "return")
     if j.parent_journey_id:
         parent = await db.get(Journey, j.parent_journey_id)
         if parent and parent.session_id == j.session_id:
-            linked.append({"id": parent.id, "title": parent.title})
+            linked.append({"id": parent.id, "title": search_service.humanize_place_ids(parent.title, names)})
             entries = await _entries(db, parent, "outbound") + entries
     entries.sort(key=lambda e: e["start"] or datetime.max.replace(tzinfo=UTC))
     return {
         "journey_id": j.id,
-        "title": j.title,
+        "title": search_service.humanize_place_ids(j.title, names),
         "is_demo": j.is_demo,
         "linked_journeys": linked,
         "entries": entries,
@@ -130,7 +132,7 @@ def to_ics(data: dict[str, Any]) -> str:
             desc.append(f"Book/manage: {e['handoff_url']}")
         summary = f"{'[Demo] ' if e['is_demo'] else ''}{e['title']}"
         if e["kind"] == "transport":
-            summary += f" · {e['from_city'] or ''} → {e['to_city'] or ''}"
+            summary += f" · {search_service.place_label({}, e['from_city'])} → {search_service.place_label({}, e['to_city'])}"
         lines += [
             "BEGIN:VEVENT",
             f"UID:{e['journey_id']}-{e['seq']}@margdarshak",

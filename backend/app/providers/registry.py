@@ -18,6 +18,8 @@ from app.providers.flights.ignav import IgnavAdapter
 from app.providers.flights.search import FlightSearch
 from app.providers.flights.serpapi import SerpApiFlightsAdapter
 from app.providers.hotels.osm import HotelStore, MemoryHotels, OsmHotelsAdapter
+from app.providers.hotels.serpapi_hotels import SerpApiHotelsAdapter
+from app.providers.hotels.stay_handoff import StayHandoffAdapter
 from app.providers.simulated.bus_inventory import SimBusAdapter
 from app.providers.simulated.faults import FaultStore, NoFaults
 from app.providers.simulated.hotel_rooms import SimRoomsAdapter
@@ -54,6 +56,8 @@ class Registry:
             RoadEstimateAdapter(),
             BusHandoffAdapter(),
             OsmHotelsAdapter(self.hotels),
+            StayHandoffAdapter(),
+            SerpApiHotelsAdapter(),
         ):
             self.real[a.id] = a
         self.flight_search = FlightSearch(

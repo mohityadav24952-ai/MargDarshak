@@ -419,3 +419,230 @@ choice is dropped on load (store `merge`). Deviation from DESIGN.md "Tiers" (use
   wording. `stats.timing_ms` records `search` and `explain`; the log line `search_run_done` adds `persist_ms`.
   Progress writes were already batched by the 2 s heartbeat, so no change there (not measured as a problem).
 - Alternatives rejected: scraping or private provider APIs (rule 9); a paid bus API.
+
+## D-030 (2026-12-17): end-to-end bug report fixes (booking errors, references, connections, names, demo preview)
+Found on journey fc397d8c (Demo Mode, Bengaluru → Delhi train → Shimla bus, both legs supplier handoffs) and its
+results page. Causes were confirmed from the database before changing code.
+- **"Already in progress." was not a stuck lock.** The journey never had a Saga. Every early click was rejected
+  with `LEG_NOT_BOOKABLE` (`TRAVELLERS_REQUIRED`, or "this leg is already with the supplier"), and
+  `friendlyError` mapped *every* `LEG_NOT_BOOKABLE` and `SAGA_ACTIVE` to "Already in progress". The old error
+  also stayed on screen after the travellers were saved. Fix: each code gets its own message (travellers needed,
+  leg state, another step running, validation); the workspace shows only the latest action's error; booking
+  buttons are disabled with a hint until travellers are saved and ignore repeat clicks while pending.
+- **Handoff legs** never take the Saga slot, so `leg_actions` no longer hides their "book" action while a Saga
+  runs on another leg, and the UI no longer disables them for it. "Book on supplier site" is now a real link:
+  the supplier page opens on the click (no server round trip, no pop-up blocker), and the click is recorded as
+  before (BOOK_REQUESTED + HANDOFF_STARTED), which shows the reference form on the card.
+- **Stale idempotency reservations:** a reservation with no stored response older than 60 s (its request died
+  with the process: restart, deploy, sleep) is released, and the same key runs again instead of answering
+  "still in progress" for ever (rule 6). The existing paths already completed or deleted the reservation on
+  success, business error and unexpected error. Kept the one-active-Saga rule in Demo Mode: the report asked to
+  "bypass locks in Demo Mode", but rule 7 applies to every journey and the lock was not the cause.
+- **Booking reference:** the user-reported reference must look like one (3–64 letters, digits, space, `/`, `_`,
+  `-`, starting with a letter or digit, with at least one digit). "done" was stored as a confirmation. The button
+  is now "Mark as booked" next to "Booking reference (PNR or booking ID)", with the same check in the browser.
+  Rejected: generating a mock PNR for handoff legs. Those are real supplier handoffs even in Demo Mode, and an
+  invented reference would be fabricated confirmation data (rule 1). Simulated legs already get the simulator's
+  reference with the Simulation label. Existing rows with "done" are left unchanged.
+- **"Risky connection, 0 min spare" on every route:** a trailing flexible road leg (bus estimate with no
+  timetable) was scheduled at exactly *arrival + required buffer*, so the margin was 0 by construction, and
+  D-002 then made it RISKY (estimated transfer). It is now planned with a SAFE 60 min margin after the required
+  buffer (the same target as the backwards case, D-009). The margin shrinks, never below the buffer, when a hard
+  arrive-by deadline needs it. The same rule applies when a flexible leg is swapped in after a fixed leg.
+  "Spare" still means minutes beyond the required buffer (transfer + change-over). On the reported journey,
+  70 min = 40 min estimated transfer + 30 min buffer.
+- **City ids in titles:** journey titles are created from city names, and stored titles with `city:…` ids are
+  shown with names (journey, list, itinerary, calendar, .ics) using the cached reference data (no extra query
+  while warm).
+- **Destination photo:** the "nearby" tier (≤ 200 km) was captioned "A glimpse of your destination". Now only the
+  city tier says that; nearby says "Near {destination}, about N km away", and a destination-tier site, when
+  drawn, is always first (the page shows the first item).
+- **Results summary:** the LLM summary came back as Markdown (bold, bullets, its own numbering such as "1." and
+  "3.") in a plain-text paragraph, and got prices rounded down (₹1326 next to a ₹1,327 card). The facts now carry
+  the rank, duration text and the exact price text of the card (half-up rounding, `domain.money.whole_rupees`,
+  also used by the results Q&A tool and handoff card), the prompt asks for plain sentences, and any Markdown list
+  markers or emphasis are stripped before the summary is stored.
+- **Demo trip preview** (`components/booking/DemoTripPreview.tsx`, pure logic in `lib/demoTrip.ts`): Demo Mode
+  only, client-only. A simulated clock (play/pause, keyboard-accessible slider, on time / 20 / 60 min late) moves
+  each leg from upcoming to in progress to completed, draws a simulated vehicle on the route map (dashed lilac
+  ring with the text "Simulated", so not colour alone), and shows the effect of the delay on the next connection.
+  Nothing is sent or stored, and no booking or leg state changes. Every value carries the Simulation badge.
+  Rejected: server-side fast-forwarding of the clock or leg states. That would change real state and break the
+  deterministic core.
+- **Slowness:** no polling loop or duplicate effect was found. The journey polls every 15 s (1.5 s only while a
+  Saga runs) and events are incremental (D-025). The cost is database round trips from the laptop to the
+  Singapore pooler (170–400 ms each, D-026), about 8–10 per journey read, and the misleading error made it feel
+  stuck. The project uses Postgres (Supabase), not SQLite. Not changed further.
+
+## D-031 (2026-12-17): flights explained, no double booking clicks, "Device location", location refresh, arrival dialog
+- **Flights missing:** not a filter or ranking bug. Flight segments are searched (airports with IATA codes: 116/116;
+  `eligible_modes` only needs both cities to have an airport and ≥ 150 km), and ranking gives flights a high
+  comfort score. Every flight lookup returned `no live flight source configured and no cached prices`:
+  `IGNAV_API_KEY` and `SERPAPI_API_KEY` are unset and `provider_cache` holds no flight entries. Demo Mode has no
+  simulated flights by design (§5.3 simulates buses and rooms only). Fix in code: the results page now says so
+  (`MissingModeNotice`), outside the collapsed activity panel. Flights appear once a key is set (or the cache is
+  warmed with `scripts/warm_flight_cache.py`). Adding a simulated flight adapter for Demo Mode would be a provider
+  change: left to the user. Shimla has no airport row (SLV), which affects only Shimla itself.
+- **Book on a confirmed leg:** the server never offers "book" for a confirmed leg. The stale card kept its button
+  between the 202 and the refetch, and a second click reached a leg the simulator had already confirmed. The book
+  and book-all mutations now update the cached journey at once (handoff → HANDOFF_REQUIRED with its form, other
+  modes → PROCESSING with no actions); the refetch restores the server truth either way. The handoff confirm buttons
+  are disabled while a confirm is pending. If it still happens (two tabs), the message says "This leg is already booked."
+- **Copy:** "Your phone's location" → "Device location", "where your phone is" → "where your device is", map
+  label "Your phone" → "Your device".
+- **Location tracking:** browser Geolocation API only. `watchPosition` (high accuracy, maximumAge 15 s, timeout
+  30 s) runs continuously after the user opts in; positions live in React state and are never sent anywhere. No
+  WebSocket, no REST call. watchPosition reports only on movement, so a still device showed "Updated 2 min ago"
+  and its fix counted as stale (`STALE_MS` = 2 min) though tracking was on. Now a fresh fix is requested every
+  45 s while the page is visible, and when the page becomes visible again. Background tabs still get no updates
+  (browser policy). Flight positions (OpenSky) remain REST polling through the backend.
+- **Arrival dialog** (`TripCompleteDialog`): auto-opens once per journey (localStorage key with the journey id
+  only). Demo journey: when the preview's simulated clock passes the last arrival, with the Simulation badge.
+  Live journey: when every active transport leg is CONFIRMED and past its scheduled arrival (checked every
+  minute while the page is open), with the Live tag. Content: "Welcome to {destination}!", route, legs, fare
+  (booked amounts when every leg has one, else the planned range, else "not known for every leg"), one Rahii line
+  as text (the screen's single Rahii character is unchanged), Close and "Plan the return trip" (existing flow;
+  hidden on a return trip). Motion is one soft rise, off under reduced motion; no confetti.
+
+## D-032 (2026-12-17): live flight verification (Ignav + SerpApi), two integration fixes
+Keys were added by the user to `backend/.env`; `check_config` and the running server's `/readyz` both report
+`ignav: configured, serpapi: configured` (values never printed). The user's `uvicorn --reload` server picked up
+the keys and code through its reload; it was not killed. No simulated flight provider was added (user's choice).
+- **Ignav:** works as built. One real call (DEL→LKO, 2027-01-07): 12 fares, LIVE, e.g. Air India Express IX1263,
+  75 min, ₹4,335.
+- **SerpApi fix 1 (`gl`):** with `gl=in`, Google Flights answered "hasn't returned any results" even for DEL→LKO,
+  which it serves (0 results with `gl=in`; 13 without it; `hl=en` is harmless). `gl` is no longer sent;
+  `currency=INR` still prices in rupees. Checked against the SerpApi Google Flights parameter docs (type 2 = one
+  way, outbound_date YYYY-MM-DD; the docs do not explain the empty answer).
+- **SerpApi fix 2 (empty answer):** that "hasn't returned any results" message was raised as `ProviderRejected`
+  (only "no results" was recognised). It now counts as no flights, not a failure.
+- **SerpApi timeout:** 8 s → 15 s. Measured 5–14 s for uncached searches; the fallback test timed out at 8 s.
+  With Ignav failing first (8 s), the worst case is 23 s, over the 20 s search budget. That segment is then
+  "not searched", which the run already reports.
+- **Fallback verified live:** Ignav forced to fail → SerpApi BOM→GOI: 14 fares, LIVE, in 10 s.
+- **Handoff link fix:** an Ignav fare has no `handoff_url` (its booking links are a separate billable call, made
+  from the option page). On a Live journey the leg then had no supplier link, so "Book on supplier site" led
+  nowhere and the reference form never appeared. A handoff leg with no URL now stores the handoff card's first link
+  (a Google Flights search for that flight and date), and existing rows get the same fallback when read.
+- **End to end through the running API (Delhi → Lucknow, all modes):**
+  - Live, 2027-01-08: flight segments LIVE (11 fares), 2 of 3 options are flights, provenance summary LIVE.
+    Journey `05c94bb9…`: leg IndiGo 6E6304, booking HANDOFF, schedule/price LIVE, `is_simulated` false, supplier
+    link present.
+  - Demo, 2027-01-09: flight segments LIVE (12 fares), options not simulated (`contains_simulated` false).
+    Journey `f646dc0b…`: leg IndiGo 6E6808, schedule/price LIVE, `is_simulated` false, booking mode SIMULATED (a
+    demo booking runs in the simulator and its confirmation carries the Simulation badge, rule 3). Real provider
+    data is never relabelled SIMULATED. The leg's booking facet keeps the supplier's own word (HANDOFF), copied
+    unchanged (rule 2).
+- **Quota used by this verification:** Ignav 12 (12/30 today, 12/900 lifetime). SerpApi 3 counted by the app,
+  plus 3 direct diagnostic searches outside the app's counter (about 6 of the 200 monthly cap).
+
+## D-033 (2026-12-17): cinematic homepage redesign (user brief, frontend only)
+The user asked for a reference-led homepage (cinematic photo hero, editorial headline, floating planner, Explore
+India with 20 destinations, Why MargDarshak, a second Rahii, richer footer). Decisions where the brief or the rules
+needed a choice:
+- **Hero photo:** no free-licence photo of a train on a Himalayan bridge in warm light was found on Commons (searches
+  were rate-limited). Used "Nilgiri Queen Crosses a River" (David Brossard, CC BY-SA 2.0): a real Indian mountain
+  train on a stone-arched bridge. Captioned honestly ("Nilgiri Mountain Railway, Tamil Nadu"), with a mild warm grade
+  in CSS. The photo layer starts behind the header (offset measured once, then by ResizeObserver).
+- **Images:** all Wikimedia Commons free licences (CC BY, CC BY-SA, FAL), hot-linked at standard thumbnail widths
+  (500/960/1920; Commons now refuses other widths, e.g. 480 returns 400). CSP already allowed upload.wikimedia.org.
+  Each photo carries its author and licence on the card. Plain `<img>` with width/height, lazy below the fold, hidden
+  on error (the card keeps its navy background and text). All 45 URLs verified 200 image/* on 2026-12-17.
+- **Destinations the planner cannot reach:** only 8 of the 20 are covered cities. A card sets the planner's
+  destination to the place itself, or to the nearest covered city with a straight-line distance computed from the
+  locations table, and says so in a visible note ("MargDarshak doesn't plan to Manali yet… Shimla… about 86 km").
+  No prices, ratings or availability on any card.
+- **Two Rahii appearances, one Rahii slot:** the hero keeps the single primary `<Rahii>` (speech, poke, announcements,
+  D-024). The lower companion card draws the same original character with `RahiiSvg` only: no bubble, no clicks,
+  aria-hidden, hidden with the Show setting and still with reduced movement. No seated pose exists, so it stands on
+  the existing ledge art. The greeting "Hi! I'm Rahii. Let's plan your next adventure!" is a new app event line
+  (RE026, priority 3, welcome/home contexts) in rahii_events.json, so it is picked first and later lines still rotate.
+  rahii.json stays the verbatim 50-line source (its tests check that).
+- **No emoji:** the brief's "🇮🇳" eyebrow is drawn as a small inline tricolour SVG (frontend rule: no emoji icons).
+- **Navigation:** labels Home, My Journeys, Demo Centre, About, Help (Help opens the existing policy assistant). No
+  theme switcher or account control exists in the app, so none was added.
+- **Planner:** the real `SearchForm`, with two new optional props: `prefill` (destination from a card) and
+  `submitLabel` ("Explore Journeys"). Validation, autocomplete, budget, comfort and the submit flow are unchanged.
+- **Removed from the home page:** the 3D/SVG India relief map, the clouds and the travel quote. Their CSS is left in
+  globals.css because it shares blocks with rules still used elsewhere; a later cleanup can remove it.
+- **Tests:** new `e2e/home.spec.ts`; showcase now expects the new headline; the Rahii line test no longer waits for
+  the page load event, because the line lasts about 6 s from hydration and the load event now includes the hero photo.
+
+## D-034 (2026-12-17): premium restyle of the other screens (prompts/UI3 reference), user answers
+- Palette: keep the dark navy/gold DESIGN.md theme; borrow the reference's composition only (photo banners,
+  destination imagery, timelines, editorial headings, a green-and-gold footer). User's choice.
+- Scope: restyle existing screens only; add a destination detail page built from the 20-destination data. No Profile,
+  Settings, Help Centre, Route Map or Calendar pages (the app has no accounts; settings are Rahii's; help is the policy
+  assistant; the map and calendar live inside existing screens). User's choice.
+- The reference shows invented prices, names and ratings; none of that is copied.
+
+## D-035 (2026-12-17): Visual modes, the requested hero artwork, stays along the journey
+
+**Visual modes.** A "Look" switch (Minimalist / Cinematic) sits under the mode notice on every page. It is a React
+Aria radio group; the choice is stored in localStorage (`md.look`) and set as `<html data-look>` by a tiny inline
+script in the root layout before first paint, so there is no flash and switching never reloads or loses state.
+Cinematic is the default: forest-green surfaces, ivory ink, antique gold hairlines, serif section headings, page
+entrance, animated itinerary rails, card lift on hover, scroll reveals and a light hero parallax (desktop only, CSS
+scroll timelines where supported). All motion is off under prefers-reduced-motion and the Rahii "still" setting.
+Minimalist is the original quiet navy UI with decorative photography and gradients removed. Both are token and CSS
+overrides only; no component behaviour differs. Supersedes D-034's "dark theme only": the user asked for both.
+
+**Hero artwork.** The user named `prompts/UI2/WhatsApp Image 2026-12-15 at 03.05.25.jpeg` for the home background.
+It is a full UI mock-up, so only its scenic centre (India relief map, train, plane, route) is used: cropped to
+670×625, the "Arrived" status chip painted over with neighbouring terrain so no fake status shows, saved as
+`public/scenery/hero-journey.webp` (126 KB). The city labels in the art stay; the caption reads "Illustration of a
+sample route, not live data". Source resolution is 1600×900, so the art is shown at most 860 px wide and masked
+into the background rather than stretched full-bleed.
+
+**Stays.** The server can attach one stay only when a journey is created; there is no endpoint to add, edit or remove
+stays on an existing journey. Adding one would change the schema and booking flow, so it is held for the user's
+approval (see PROGRESS.md). Instead, the journey page has "Where you'll stay": one row per stop and the destination,
+any number of stays each with check-in, nights/check-out, guests and rooms; add, edit, remove. Stays are kept on the
+device (`md.stays.<journeyId>`) and never touch transport legs or bookings. Each stay shows:
+- Mapped properties from the existing `/hotels/search` (OpenStreetMap), labelled STATIC plus UNAVAILABLE for price and rooms.
+- Provider searches labelled HANDOFF. Booking.com (public search parameters) and Google Hotels open with city,
+  dates, guests and rooms filled in. MakeMyTrip, Goibibo, OYO and Agoda open their own sites to search there,
+  because no documented public deep-link format was verified for them. None is an integration; no partner or API
+  access exists, so no prices, ratings or availability are shown.
+- States: Selected (external booking required), Handoff started (set when a provider link is opened), "You marked
+  this booked (not verified by MargDarshak)" with an optional reference, and "Couldn't book". Nothing is called
+  confirmed by MargDarshak.
+The option page's empty "No properties in our map data" state now offers the prefilled provider searches as well.
+
+### D-035a (2026-12-17): Stays on the server (user approved "han krdo")
+Stays added on the journey page are now stay legs (`kind='stay'`, mode HOTEL) on the journey, not device storage.
+No migration: `journey_legs` already allows stays, and the new provider row `stay_handoff` (HOTEL, HANDOFF only,
+not simulated) is upserted from code by `sync_providers_mirror` at startup.
+- `POST /journeys/{id}/stays`, `PUT /journeys/{id}/stays/{leg_id}`, `DELETE /journeys/{id}/stays/{leg_id}`; all
+  require Idempotency-Key (WRITE). Body: city_id (must be a stop or the destination of the journey), check_in,
+  check_out (1–30 nights), guests 1–20, rooms 1–10, optional hotel_id (OSM property in that city; Demo room offers
+  as before).
+- No property: snapshot from `stay_handoff` with a Booking.com search URL (city, dates, guests, rooms), price and
+  availability UNAVAILABLE. With a property: the existing OSM snapshot plus guests/rooms.
+- A stay starts NOT_STARTED and is booked like any leg: "Book on supplier site" then the traveller's reference
+  (USER_REPORTED), or a simulated room in Demo Mode. Only NOT_STARTED stays can be edited or removed (409
+  otherwise: cancel the booking first). Refused while a booking Saga is RUNNING or after the journey finished.
+- Removal sets `is_active=false`; journey `end_at` is recomputed from active legs. Transport legs, dependencies and
+  bookings are never touched. Added stays get no leg dependency (only the stay created with the journey has one).
+- Events STAY_ADDED / STAY_CHANGED / STAY_REMOVED carry the city and nights only.
+- Read model: `party {guests, rooms}` on stay legs (additive field).
+
+## D-036 (2026-12-17): Live hotel prices from Google Hotels via SerpApi (user approved)
+- New provider `serpapi_hotels` (HOTEL; SEARCH + HANDOFF; not simulated), using the existing SERPAPI_API_KEY.
+  Request: engine=google_hotels, q="hotels in <city>, India", check_in_date / check_out_date (YYYY-MM-DD), adults,
+  currency=INR, hl=en (parameters from serpapi.com/google-hotels-api). No rooms parameter exists there.
+- `GET /hotels/offers?city_id&check_in&check_out&adults` returns up to 12 properties: name, type, hotel class,
+  Google rating and review count, per-night and whole-stay price (INR), amenities, other sources with nightly
+  price, thumbnail, and the property's own link (else Google's hotel search). Ads are left out.
+- Labels: LIVE when fetched for this request, CACHED (with time) for 6 h after; UNAVAILABLE with the reason when
+  the key is missing, quota is used up, or the provider fails (never a 5xx to the browser).
+- Quota: one SerpApi account, so hotels count against the flights counter and caps (`quota:serpapi_flights`,
+  monthly 200 / hourly 40). The UI fetches prices only when the traveller presses "Show live hotel prices".
+- Real data in both modes; Demo Mode never relabels it SIMULATED. Prices are not stored on stay legs: a stay is
+  still booked on the provider's site and confirmed by the traveller's reference. MakeMyTrip, Goibibo, OYO and Agoda
+  remain plain links to their sites (no public API).
+- CSP img-src adds *.googleusercontent.com and *.gstatic.com for Google's hotel thumbnails.
+- Verified live on 2026-12-17 with one call: Delhi, 2 nights, 2 adults → 20 properties, 12 shown, all priced.
+- Cinematic screens (D-035 follow-up): option page gets the destination photo banner and a route_selected quote;
+  results get a gold route spine and serif fares; itinerary nodes, tracking panels, calendar items and booking
+  cards get Cinematic treatments. CSS only, Minimalist unchanged.

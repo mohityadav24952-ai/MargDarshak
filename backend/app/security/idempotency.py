@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Awaitable, Callable
+from datetime import timedelta
 from typing import Any
 
 from fastapi import Request
@@ -16,9 +17,15 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import clock
 from app.db_models import AppSession
 from app.errors import AppError, Conflict, IdempotencyConflict, ValidationFailed
 from app.repositories import ops as ops_repo
+
+# An unfinished reservation older than this belongs to a request that died with its process (restart, deploy,
+# sleep): it is released so the same key can run again instead of answering "still in progress" for ever.
+# Handlers only persist and hand work to the runner, so a live one finishes well inside this window.
+STALE_RESERVATION = timedelta(seconds=60)
 
 
 def request_hash(method: str, path: str, body: bytes) -> str:
@@ -56,11 +63,18 @@ async def run_idempotent(
     if existing is not None:
         if existing.request_hash != rhash:
             raise IdempotencyConflict()
-        if existing.status_code is None:
-            raise Conflict("The original request with this Idempotency-Key is still in progress.")
-        return JSONResponse(
-            existing.response_body, status_code=existing.status_code, headers={"Idempotent-Replayed": "true"}
+        if existing.status_code is not None:
+            return JSONResponse(
+                existing.response_body,
+                status_code=existing.status_code,
+                headers={"Idempotent-Replayed": "true"},
+            )
+        released = await ops_repo.release_stale_idempotency(
+            db, session_id, key, clock.now() - STALE_RESERVATION
         )
+        await db.commit()
+        if not released:
+            raise Conflict("The original request with this Idempotency-Key is still in progress.")
     inserted = await ops_repo.reserve_idempotency(db, session_id, key, endpoint, rhash)
     await db.commit()
     if not inserted:  # lost a race with a concurrent identical request

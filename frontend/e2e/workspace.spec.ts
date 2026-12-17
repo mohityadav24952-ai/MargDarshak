@@ -124,6 +124,36 @@ for (const vp of VPS) {
     await expect(page.getByText("SIM-101", { exact: true })).toBeVisible();
     await page.waitForTimeout(800);
     await shot(page, `11-journey-${vp.name}`);
+    // Demo trip preview (D-030): simulated clock, labelled, client-only
+    await page.getByRole("button", { name: /Simulate live tracking \(demo\)/ }).click();
+    const preview = page.locator("section[data-sim]").filter({ hasText: "Trip preview" });
+    await expect(preview.locator('[data-provenance="SIMULATED"]')).toBeVisible();
+    await page.getByRole("button", { name: "Pause" }).click();
+    const slider = preview.getByRole("slider", { name: "Simulated time" });
+    await slider.focus();
+    for (let i = 0; i < 4; i++) await page.keyboard.press("PageUp");
+    await expect(page.getByText(/\(simulated\)/).first()).toBeVisible();
+    await preview.getByRole("radio", { name: "60 min late" }).or(preview.getByRole("button", { name: "60 min late" })).first().click();
+    await shot(page, `11b-journey-sim-${vp.name}`);
+    // Arrival dialog (D-031): opens once when the simulated clock passes the last arrival
+    await slider.focus();
+    await page.keyboard.press("End");
+    const dialog = page.getByRole("dialog", { name: "Welcome to Bengaluru!" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('[data-provenance="SIMULATED"]')).toBeVisible();
+    await expect(dialog).toContainText("Dehradun → Bengaluru");
+    await expect(dialog.getByRole("button", { name: "Plan the return trip" })).toBeVisible();
+    await page.waitForTimeout(500);
+    await shot(page, `11c-journey-arrival-${vp.name}`);
+    await dialog.getByRole("button", { name: "Close" }).first().click();
+    await expect(dialog).toBeHidden();
+    await slider.focus();
+    await page.keyboard.press("Home");
+    await page.keyboard.press("End");
+    await page.waitForTimeout(300);
+    await expect(page.getByRole("dialog")).toHaveCount(0); // once per journey
+    await preview.getByRole("button", { name: "End preview" }).click();
+    await expect(page.getByRole("button", { name: /Simulate live tracking \(demo\)/ })).toBeVisible();
   });
 
   test(`recovery options and approval wording (${vp.name})`, async ({ page }) => {

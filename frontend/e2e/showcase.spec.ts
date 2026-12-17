@@ -84,9 +84,9 @@ for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile
     await page.setViewportSize(vp);
     await mockApi(page, "completed");
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/exploration of India/i);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/India is waiting/i);
     await expect(page.locator("[data-companion]").first()).toBeVisible();
-    await expect(page.getByTestId("travel-quote").locator("blockquote")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Explore India" })).toBeVisible();
     await shot(page, `01-home-${vp.name}`);
 
     for (const [label, q, pick] of [["From", "Dehr", "Dehradun"], ["To", "Beng", "Bengaluru"]] as const) {

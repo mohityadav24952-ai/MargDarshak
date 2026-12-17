@@ -116,3 +116,11 @@ async def test_server_error_is_reported_not_guessed():
     respx.get(STATES_URL).mock(return_value=httpx.Response(503))
     with pytest.raises(OpenSkyError, match="HTTP 503"):
         await OpenSkyClient(httpx.AsyncClient()).states(BOX)
+
+
+def test_parse_survives_missing_and_malformed_states():
+    from app.providers.flights.opensky import parse_states
+
+    assert parse_states({}) == [] and parse_states({"states": None}) == []
+    rows = parse_states({"states": [None, "x", [1, 2], ["abc", "IGO123 ", None, None, "t", "lon", "lat"]]})
+    assert rows == []

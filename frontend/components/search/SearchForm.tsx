@@ -86,7 +86,12 @@ function Stepper({ label, value, min, onChange }: { label: string; value: number
   );
 }
 
-export function SearchForm({ onRouteChange }: { onRouteChange?: (r: PlannerRoute) => void }) {
+/** `prefill` sets the destination from outside (a destination card); a new `key` applies it again. */
+export type PlannerPrefill = { to: LocationSuggestion; key: number };
+
+export function SearchForm({ onRouteChange, prefill = null, submitLabel = "Plan journey" }: {
+  onRouteChange?: (r: PlannerRoute) => void; prefill?: PlannerPrefill | null; submitLabel?: string;
+}) {
   const router = useRouter();
   const start = useStartSearch();
   // Stays up from the click until the plan page replaces this form (the route change can take a moment).
@@ -112,6 +117,12 @@ export function SearchForm({ onRouteChange }: { onRouteChange?: (r: PlannerRoute
   const [invalid, setInvalid] = useState<Set<FieldKey>>(new Set());
   const [swapKey, setSwapKey] = useState(0);
   const problemsId = useId();
+
+  useEffect(() => {
+    if (!prefill) return;
+    setTo(prefill.to);
+    setSwapKey((k) => k + 1); // remount the comboboxes so the field shows the new value
+  }, [prefill]);
 
   useEffect(() => {
     onRouteChange?.({ from, to, travellers: adults + children });
@@ -218,7 +229,7 @@ export function SearchForm({ onRouteChange }: { onRouteChange?: (r: PlannerRoute
           </span>
         </label>
         <button type="submit" disabled={start.isPending} className="plan-btn">
-          {start.isPending ? "Starting…" : "Plan journey"} <ArrowRight size={18} aria-hidden />
+          {start.isPending ? "Starting…" : submitLabel} <ArrowRight size={18} aria-hidden />
         </button>
       </div>
       <details className="planner-more" {...bad("modes")}>

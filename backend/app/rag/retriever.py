@@ -6,11 +6,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
+import structlog
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.rag import guard
 from app.rag.embeddings import EmbeddingUnavailable, embed
+
+log = structlog.get_logger()
 
 K_EACH = 8
 TOP = 5
@@ -75,10 +78,15 @@ async def retrieve(db: AsyncSession, question: str, embedder=embed) -> tuple[lis
     used_vectors = False
     try:
         v = (await embedder([question]))[0]
-        vec = [r[0] for r in (await db.execute(text(VEC), {"v": str(v), "k": K_EACH})).all()]
+        # A failed vector query must not abort the transaction the full-text results still need.
+        async with db.begin_nested():
+            vec = [r[0] for r in (await db.execute(text(VEC), {"v": str(v), "k": K_EACH})).all()]
         used_vectors = True
     except EmbeddingUnavailable:
         pass
+    except Exception:  # noqa: BLE001 — embedder timeout/HTTP error or vector query error: full-text only
+        log.warning("rag_vector_retrieval_failed")
+        vec = []
     candidates = rrf(vec, fts, top=2 * K_EACH)
     if not candidates:
         return [], used_vectors

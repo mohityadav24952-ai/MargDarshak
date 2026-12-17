@@ -11,6 +11,19 @@ import { useAppStore } from "@/lib/store";
 import { PhotoCredit } from "./PhotoCredit";
 import { Landscape } from "./Landscape";
 
+/** Caption kicker from the site's real relation to the trip (D-030). Only a site in the destination itself is
+ * "your destination"; a "nearby" site (up to 200 km away) says how far it is from the destination. */
+function eyebrow(b: Backdrop, dest: string | null): string {
+  const to = dest ?? "your destination";
+  switch (b.tier) {
+    case "city": return "A glimpse of your destination";
+    case "nearby": return `Near ${to}, about ${Math.round(b.distance_km)} km away`;
+    case "corridor": return "Along your route";
+    case "origin": return "Where you set out from";
+    default: return dest ? `From the region around ${dest}` : "From the region";
+  }
+}
+
 export function HeritageBackdrop({
   destinationId, originId, destinationName, caption = true, className = "",
 }: {
@@ -56,7 +69,7 @@ export function HeritageBackdrop({
         <motion.figure className="backdrop-caption" initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}>
           <figcaption>
-            <span className="eyebrow">{current.tier === "city" || current.tier === "nearby" ? "A glimpse of your destination" : current.tier === "corridor" ? "Along your route" : current.tier === "origin" ? "Where you set out from" : "From the region"}</span>
+            <span className="eyebrow">{eyebrow(current, destinationName ?? q.data?.destination_name ?? null)}</span>
             <span className="name">{current.site_name}</span>
             <span className="place">{current.place} · India</span>
           </figcaption>

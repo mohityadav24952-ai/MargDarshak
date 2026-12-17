@@ -13,7 +13,7 @@ export function PolicyAssistantDrawer() {
   const [question, setQuestion] = useState("");
   return (
     <DialogTrigger>
-      <Button className="nav-link">Policy help</Button>
+      <Button className="nav-link" aria-label="Help: refunds, cancellations and rules">Help</Button>
       <ModalOverlay isDismissable className="modal-overlay drawer-overlay">
         <Modal className="drawer">
           <Dialog className="grid gap-3 outline-none">

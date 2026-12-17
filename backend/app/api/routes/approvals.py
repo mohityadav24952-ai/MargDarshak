@@ -5,7 +5,7 @@ import uuid
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import Idem, get_db, require_session
+from app.api.deps import WRITE, Idem, get_db, require_session
 from app.db_models import AppSession
 from app.schemas.common import ERROR_RESPONSES
 from app.schemas.journeys import ApprovalOut, Decision
@@ -21,7 +21,7 @@ async def get_approval(
     return await approval_service.get(db, session, approval_id)
 
 
-@router.post("/{approval_id}/decision", response_model=ApprovalOut)
+@router.post("/{approval_id}/decision", response_model=ApprovalOut, dependencies=[Depends(WRITE)])
 async def decide(
     approval_id: uuid.UUID,
     body: Decision,

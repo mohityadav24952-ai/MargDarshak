@@ -424,5 +424,23 @@
   "animation": "wave",
   "expression": "happy",
   "priority": 2
+ },
+ {
+  "id": "RE026",
+  "text": "Hi! I'm Rahii. Let's plan your next adventure!",
+  "language": "en",
+  "category": "welcome",
+  "mood": "cheerful",
+  "contexts": [
+   "welcome",
+   "home"
+  ],
+  "themes": [],
+  "attribution": "original_margdarshak",
+  "enabled": true,
+  "mascot": "rahii",
+  "animation": "wave",
+  "expression": "happy",
+  "priority": 3
  }
 ]

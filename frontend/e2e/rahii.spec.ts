@@ -22,12 +22,14 @@ async function mockApi(page: Page) {
 
 test("home shows exactly one primary Rahii with a real line and a poke button", async ({ page }) => {
   await mockApi(page);
-  await page.goto("/");
+  // The line shows for ~6 s from hydration; the load event also waits for the hero photo, so do not wait for it.
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const primary = page.locator('[data-rahii="primary"]');
   await expect(primary).toHaveCount(1);
   await expect(primary).toHaveAttribute("data-rh-mood", "calm");
-  await expect(page.locator(".rahii-bubble")).toHaveCount(1);
+  // h1 and Rahii are server-rendered; the line appears only after hydration and the backend wake check (slow when cold)
+  await expect(page.locator(".rahii-bubble")).toHaveCount(1, { timeout: 15_000 });
   const poke = page.getByRole("button", { name: /Rahii, your travel companion/ });
   await poke.click();
   await expect(primary).toHaveAttribute("data-rh-reaction", "happy");

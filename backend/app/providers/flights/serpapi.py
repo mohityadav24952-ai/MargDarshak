@@ -8,6 +8,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 import httpx
+import structlog
 
 from app.config import get_settings
 from app.domain.enums import Mode, Provenance
@@ -25,6 +26,7 @@ from app.providers.base import (
 )
 from app.providers.flights.common import flight_option
 
+log = structlog.get_logger()
 URL = "https://serpapi.com/search.json"
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -33,7 +35,7 @@ def _local(s: str) -> datetime:
     return datetime.strptime(s, "%Y-%m-%d %H:%M").replace(tzinfo=IST)  # domestic India: IST
 
 
-def normalize(raw: dict[str, Any], q: LegQuery, label: Provenance, fetched_at: datetime) -> list[LegOption]:
+def _rows(raw: dict[str, Any], q: LegQuery, label: Provenance, fetched_at: datetime) -> list[LegOption]:
     out = []
     handoff = (raw.get("search_metadata") or {}).get("google_flights_url")
     for group in ("best_flights", "other_flights"):
@@ -64,6 +66,32 @@ def normalize(raw: dict[str, Any], q: LegQuery, label: Provenance, fetched_at: d
     return out
 
 
+def normalize(raw: dict[str, Any], q: LegQuery, label: Provenance, fetched_at: datetime) -> list[LegOption]:
+    """Row by row: one malformed flight group is skipped (and logged), never drops the rest (D-030)."""
+    if not isinstance(raw, dict):
+        return []
+    meta = raw.get("search_metadata") if isinstance(raw.get("search_metadata"), dict) else {}
+    out: list[LegOption] = []
+    skipped = 0
+    for group in ("best_flights", "other_flights"):
+        items = raw.get(group)
+        for it in items if isinstance(items, list) else []:
+            try:
+                out += _rows({"search_metadata": meta, group: [it]}, q, label, fetched_at)
+            except (KeyError, TypeError, ValueError, AttributeError, IndexError):
+                skipped += 1
+    if skipped:
+        log.warning("serpapi_rows_skipped", skipped=skipped)
+    return out
+
+
+def _is_empty_result(message: str) -> bool:
+    """SerpApi reports an empty Google Flights answer as an "error" ("Google Flights hasn't returned any results
+    for this query"); that is no flights, not a rejected request, so it must not be counted as a failure."""
+    m = message.lower()
+    return "no results" in m or "hasn't returned any results" in m or "has not returned any results" in m
+
+
 class SerpApiFlightsAdapter(ProviderAdapter):
     id = "serpapi_flights"
     mode = Mode.FLIGHT
@@ -83,7 +111,8 @@ class SerpApiFlightsAdapter(ProviderAdapter):
             "type": "2",
             "currency": "INR",
             "hl": "en",
-            "gl": "in",
+            # No "gl": verified live on 2026-12-17, gl=in makes Google Flights return "hasn't returned any
+            # results" for routes it does serve (DEL-LKO: 0 with gl=in, 13 without). Currency already sets INR.
             "adults": str(q.passengers),
             "api_key": get_settings().serpapi_api_key or "",
         }
@@ -99,7 +128,12 @@ class SerpApiFlightsAdapter(ProviderAdapter):
             raise ProviderServerError(f"serpapi {r.status_code}")
         if r.status_code >= 400:
             raise ProviderRejected(f"serpapi {r.status_code}")
-        data = r.json()
-        if data.get("error") and "no results" not in str(data["error"]).lower():
+        try:
+            data = r.json()
+        except ValueError as e:
+            raise ProviderServerError("serpapi returned a body that is not JSON") from e
+        if not isinstance(data, dict):
+            raise ProviderServerError("serpapi returned an unexpected JSON shape")
+        if data.get("error") and not _is_empty_result(str(data["error"])):
             raise ProviderRejected(str(data["error"])[:200])
         return data

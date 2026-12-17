@@ -1,7 +1,7 @@
 "use client";
 /** One journey leg: facts with provenance, booking state and the actions the server allows. */
 import { useState } from "react";
-import { Button, Input, Label, TextField } from "react-aria-components";
+import { Button, Input, Label, Text, TextField } from "react-aria-components";
 import { AirplaneTilt, ArrowSquareOut, Bed, Bus, Car, Train } from "@phosphor-icons/react";
 import type { JourneyLegOut, ProvenanceTagOut } from "@/lib/api/types";
 import { ProvenanceBadge, ProvenanceRow } from "@/components/provenance/ProvenanceBadge";
@@ -18,9 +18,19 @@ export function facetsOf(p: Record<string, unknown>): Facets {
   return { schedule: g("schedule"), price: g("price"), availability: g("availability"), booking: g("booking") };
 }
 
+/** Mirrors the server check (orchestrator.clean_reference): letters, digits, simple separators, one digit. */
+export function referenceProblem(ref: string): string | null {
+  const r = ref.trim();
+  if (!r) return null;
+  if (!/^[A-Za-z0-9][A-Za-z0-9 /_-]{2,63}$/.test(r) || !/\d/.test(r))
+    return "Copy the PNR or booking ID from the supplier's confirmation: letters and digits, for example 4512367890.";
+  return null;
+}
+
 export function LegBookingCard({
   leg,
   busy,
+  travellersComplete = true,
   onBook,
   onCancel,
   onHandoffOpened,
@@ -29,6 +39,7 @@ export function LegBookingCard({
 }: {
   leg: JourneyLegOut;
   busy: boolean;
+  travellersComplete?: boolean;
   onBook: () => void;
   onCancel: () => void;
   onHandoffOpened: () => void;
@@ -44,6 +55,9 @@ export function LegBookingCard({
   const Icon = stay ? Bed : MODE_ICON[leg.mode as keyof typeof MODE_ICON] ?? Car;
   const can = (a: string) => leg.actions.includes(a);
   const cancelling = leg.status === "CANCELLING";
+  const refProblem = referenceProblem(ref);
+  const handoffBook = can("book") && leg.booking_mode === "HANDOFF" && leg.status !== "FAILED" && !!leg.handoff_url;
+  const bookBlocked = busy || !travellersComplete;
   return (
     <article
       aria-labelledby={`leg-${leg.id}`}
@@ -107,19 +121,20 @@ export function LegBookingCard({
           {can("handoff_confirm") && (
             <div className="flex flex-wrap items-end gap-2">
               {!cancelling && (
-                <TextField value={ref} onChange={setRef} maxLength={64}>
-                  <Label className="field-label">Booking reference</Label>
-                  <Input className="field-input mono" />
+                <TextField value={ref} onChange={setRef} maxLength={64} isInvalid={!!refProblem} className="grid gap-1">
+                  <Label className="field-label">Booking reference (PNR or booking ID)</Label>
+                  <Input className="field-input mono" placeholder="e.g. 4512367890" autoComplete="off" />
+                  {refProblem && <Text slot="errorMessage" className="text-xs text-danger">{refProblem}</Text>}
                 </TextField>
               )}
               {cancelling ? (
-                <Button className="btn btn-primary" onPress={() => onHandoffConfirm("cancelled")}>I cancelled it</Button>
+                <Button isDisabled={busy} className="btn btn-primary" onPress={() => onHandoffConfirm("cancelled")}>I cancelled it</Button>
               ) : (
                 <>
-                  <Button isDisabled={!ref.trim() || busy} className="btn btn-primary" onPress={() => onHandoffConfirm("booked", ref.trim())}>
-                    I booked it
+                  <Button isDisabled={!ref.trim() || !!refProblem || busy} className="btn btn-primary" onPress={() => onHandoffConfirm("booked", ref.trim())}>
+                    Mark as booked
                   </Button>
-                  <Button className="btn btn-secondary" onPress={() => onHandoffConfirm("not_booked")}>Couldn’t book</Button>
+                  <Button isDisabled={busy} className="btn btn-secondary" onPress={() => onHandoffConfirm("not_booked")}>Couldn’t book</Button>
                 </>
               )}
             </div>
@@ -127,10 +142,20 @@ export function LegBookingCard({
         </div>
       )}
       <div className="booking-actions">
-        {can("book") && (
-          <Button isDisabled={busy} onPress={onBook} className="btn btn-primary">
+        {handoffBook && !bookBlocked && (
+          // A real link, so the supplier site opens on the click itself (no wait for the server, no pop-up
+          // blocker); the click is also recorded, which shows the reference form on this card.
+          <a className="btn btn-primary" href={leg.handoff_url!} target="_blank" rel="noopener noreferrer" onClick={onBook}>
+            <ArrowSquareOut aria-hidden size={16} /> Book on supplier site<span className="sr-only"> (new tab)</span>
+          </a>
+        )}
+        {can("book") && !(handoffBook && !bookBlocked) && (
+          <Button isDisabled={bookBlocked} onPress={onBook} className="btn btn-primary">
             {leg.status === "FAILED" ? "Retry booking" : leg.booking_mode === "SIMULATED" ? "Book (demo)" : "Book on supplier site"}
           </Button>
+        )}
+        {can("book") && !travellersComplete && (
+          <p className="text-sm text-ink-muted">Save traveller details in step 1 to book this leg.</p>
         )}
         {can("cancel") && (
           <Button isDisabled={busy} onPress={onCancel} className="btn btn-danger">

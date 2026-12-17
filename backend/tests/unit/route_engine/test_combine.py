@@ -70,7 +70,20 @@ def test_flexible_last_leg_scheduled_forward():
     f = flight("a", "b", dt(9), dur=120)  # arrives 11:00
     out = beam_join([[f], [road("b", "d", dur=200)]], c, "T1")
     last = out[0].legs[1]
-    assert last.depart_at == dt(11) + timedelta(minutes=45 + 30)
+    # required 45 + 30 transfer, then a SAFE 60 min margin: no flexible leg is "0 min spare" by construction
+    assert last.depart_at == dt(11) + timedelta(minutes=45 + 30 + 60)
+    assert out[0].transfers[0].margin_min == 60
+    assert str(out[0].transfers[0].risk) == "SAFE"
+
+
+def test_flexible_last_leg_margin_shrinks_for_a_hard_deadline():
+    f = flight("a", "b", dt(9), dur=120)  # arrives 11:00; earliest road departure 12:15
+    c = ctx(requirements(arrive_by=dt(16), arrive_by_point="station_or_airport"), transfer=30)
+    out = beam_join([[f], [road("b", "d", dur=200)]], c, "T1")
+    last = out[0].legs[1]
+    # 16:00 - 200 min = 12:40 latest departure: 25 min spare, not 60, and still on time
+    assert last.depart_at == dt(12, 40) and last.arrive_at <= dt(16)
+    assert out[0].transfers[0].margin_min == 25
 
 
 def test_two_flexible_legs_merged():

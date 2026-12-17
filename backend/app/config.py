@@ -99,6 +99,8 @@ class Settings(BaseSettings):
     rl_search_ip_per_day: int = 40
     max_concurrent_searches: int = 3
     rl_booking_per_hour: int = 60
+    rl_write_per_minute: int = 30
+    rl_provider_per_minute: int = 20
     rl_policy_per_hour: int = 20
 
     search_budget_seconds: float = 20.0

@@ -5,7 +5,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import clock
-from app.api.deps import Idem, get_db, require_session
+from app.api.deps import WRITE, Idem, get_db, require_session
 from app.db_models import AppSession, Notification
 from app.errors import NotFound
 from app.schemas.common import ERROR_RESPONSES
@@ -38,7 +38,7 @@ async def list_notifications(
     return {"items": items, "unread": unread}
 
 
-@router.post("/{notification_id}/read", response_model=NotificationsOut)
+@router.post("/{notification_id}/read", response_model=NotificationsOut, dependencies=[Depends(WRITE)])
 async def mark_read(
     notification_id: int,
     idem: Idem = Depends(),

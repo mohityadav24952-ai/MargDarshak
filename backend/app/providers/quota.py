@@ -41,8 +41,10 @@ def opensky_limits(now: datetime | None = None) -> list[tuple[datetime, int]]:
 
 
 async def consume(store: QuotaStore, provider: str) -> bool:
-    limits = {"ignav": ignav_limits, "serpapi_flights": serpapi_limits, "opensky": opensky_limits}[provider]()
-    return await store.try_consume(f"quota:{provider}", "global", limits)
+    # One SerpApi account serves flights and hotels (D-036): both count against the same caps and counter.
+    counter = "serpapi_flights" if provider == "serpapi_hotels" else provider
+    limits = {"ignav": ignav_limits, "serpapi_flights": serpapi_limits, "opensky": opensky_limits}[counter]()
+    return await store.try_consume(f"quota:{counter}", "global", limits)
 
 
 class _Exceeded(Exception):

@@ -227,3 +227,125 @@ async def test_booking_links_count_quota_and_cache(fs, monkeypatch):
     with pytest.raises(QuotaExhausted):
         await fs.booking_links("ig-001")
     assert route.call_count == 1
+
+
+# ---- D-030: missing and malformed provider responses
+
+
+def _ignav_with_bad_rows() -> dict:
+    raw = fx("ignav_oneway_docshape.json")
+    good = len(ignav.normalize(raw, query(), Provenance.LIVE, T0))
+    raw["itineraries"] += [
+        {"outbound": {"segments": [{"flight_number": "1"}]}},  # no airports or times
+        {
+            "outbound": {
+                "segments": [
+                    {
+                        "departure_airport": "DEL",
+                        "arrival_airport": "BLR",
+                        "departure_time_utc": "not-a-time",
+                        "arrival_time_utc": "x",
+                    }
+                ]
+            }
+        },
+        {"outbound": {"segments": []}, "price": {"amount": "abc", "currency": "INR"}},
+        "not-an-object",
+    ]
+    return raw, good
+
+
+def test_ignav_malformed_rows_are_skipped_and_good_rows_kept():
+    raw, good = _ignav_with_bad_rows()
+    opts = ignav.normalize(raw, query(), Provenance.LIVE, T0)
+    assert len(opts) == good and all(
+        o.provenance.price.label in (Provenance.LIVE, Provenance.UNAVAILABLE) for o in opts
+    )
+
+
+def test_ignav_missing_or_wrong_shaped_lists_give_no_options():
+    for raw in ({}, {"itineraries": None}, {"itineraries": "x"}, {"itineraries": [None]}):
+        assert ignav.normalize(raw, query(), Provenance.LIVE, T0) == []
+
+
+def test_serpapi_malformed_rows_are_skipped_and_good_rows_kept():
+    raw = fx("serpapi_flights_docshape.json")
+    good = len(serpapi.normalize(raw, query(), Provenance.LIVE, T0))
+    raw.setdefault("other_flights", []).extend(
+        [
+            {"flights": [{"departure_airport": {}}]},
+            {"flights": [{"departure_airport": {"id": "DEL", "time": "bad"}}]},
+            7,
+        ]
+    )
+    assert len(serpapi.normalize(raw, query(), Provenance.LIVE, T0)) == good
+    assert (
+        serpapi.normalize({"best_flights": "x", "search_metadata": "y"}, query(), Provenance.LIVE, T0) == []
+    )
+
+
+@respx.mock
+async def test_ignav_non_json_body_falls_through_to_serpapi(fs):
+    respx.post(IGNAV_URL).mock(return_value=httpx.Response(200, text="<html>maintenance</html>"))
+    respx.get(SERP_URL).mock(return_value=httpx.Response(200, json=fx("serpapi_flights_docshape.json")))
+    r = await fs.search(query())
+    assert r.provenance == Provenance.LIVE and r.real_options
+    assert all(o.offer_provider_id == "serpapi_flights" for o in r.real_options)
+
+
+@respx.mock
+async def test_both_providers_malformed_is_unavailable_never_invented(fs):
+    respx.post(IGNAV_URL).mock(return_value=httpx.Response(200, text="oops"))
+    respx.get(SERP_URL).mock(return_value=httpx.Response(200, json=["unexpected", "list"]))
+    r = await fs.search(query())
+    assert r.real_options == [] and r.provenance == Provenance.UNAVAILABLE
+
+
+@respx.mock
+async def test_serpapi_error_payload_is_rejected():
+    respx.get(SERP_URL).mock(return_value=httpx.Response(200, json={"error": "Invalid API key."}))
+    with pytest.raises(ProviderRejected):
+        await serpapi.SerpApiFlightsAdapter().fetch(query(), "DEL", "BLR")
+
+
+# --- live verification findings (D-032) ----------------------------------------------------------------
+
+
+@respx.mock
+async def test_serpapi_request_has_no_country_and_uses_inr(fs):
+    """gl=in made Google Flights answer "no results" for routes it serves (verified live 2026-12-17)."""
+    respx.post(IGNAV_URL).mock(return_value=httpx.Response(503))
+    sp = respx.get(SERP_URL).mock(return_value=httpx.Response(200, json=fx("serpapi_flights_docshape.json")))
+    await fs.search(query())
+    params = sp.calls.last.request.url.params
+    assert "gl" not in params
+    assert params["currency"] == "INR" and params["type"] == "2" and params["engine"] == "google_flights"
+
+
+@respx.mock
+async def test_serpapi_empty_answer_is_no_flights_not_a_failure(fs):
+    respx.post(IGNAV_URL).mock(return_value=httpx.Response(503))
+    respx.get(SERP_URL).mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "search_metadata": {"status": "Success"},
+                "error": "Google Flights hasn't returned any results for this query.",
+            },
+        )
+    )
+    r = await fs.search(query())
+    assert r.real_options == [] and r.provenance == Provenance.UNAVAILABLE
+    assert "Rejected" not in (r.note or "")  # an empty answer is not reported as a rejected request
+
+
+@respx.mock
+async def test_serpapi_real_error_is_still_rejected():
+    respx.get(SERP_URL).mock(return_value=httpx.Response(200, json={"error": "Invalid API key."}))
+    with pytest.raises(ProviderRejected):
+        await serpapi.SerpApiFlightsAdapter().fetch(query(), "DED", "BLR")
+    await http.close()
+
+
+def test_serpapi_timeout_covers_measured_latency():
+    assert http.timeout("serpapi_flights") >= 15.0

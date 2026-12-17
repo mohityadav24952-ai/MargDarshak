@@ -131,6 +131,25 @@ def test_leg_actions():
     assert leg_actions(L, saga_busy=True) == ["cancel"]
     L.status, L.booking_mode = "CANCELLING", "HANDOFF"
     assert leg_actions(L, saga_busy=False) == ["handoff_open", "handoff_confirm"]
+    # a handoff leg never takes the Saga slot, so another leg's running Saga does not hide its booking link
+    L.status = "NOT_STARTED"
+    assert leg_actions(L, saga_busy=True) == ["book"]
+
+
+@pytest.mark.parametrize("ref", ["4512367890", "TS7K2M91", "PNR-4412", "AB 12 CD", " 8812345670 "])
+def test_reference_accepts_supplier_references(ref):
+    from app.booking.orchestrator import clean_reference
+
+    assert clean_reference(ref) == ref.strip()
+
+
+@pytest.mark.parametrize("ref", [None, "", "   ", "done", "ok", "yes booked", "X1", "12", "a" * 65, "<pnr>"])
+def test_reference_rejects_filler_words_and_junk(ref):
+    from app.booking.orchestrator import clean_reference
+    from app.errors import ValidationFailed
+
+    with pytest.raises(ValidationFailed):
+        clean_reference(ref)
 
 
 # ------------------------------------------------------------------ anchored search + dependencies

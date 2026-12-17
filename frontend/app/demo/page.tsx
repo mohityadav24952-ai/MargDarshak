@@ -1,6 +1,8 @@
 "use client";
 /** Demo centre (§11.5; cinematic stage 10, D-023): packaged scenarios and reset. Demo Mode only; everything here is
  * simulated and labelled. Deleting demo journeys asks for confirmation first. */
+import { PhotoBanner } from "@/components/ui/PhotoBanner";
+import { destinationBySlug } from "@/lib/destinations";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "react-aria-components";
@@ -30,8 +32,8 @@ export default function DemoPage() {
     );
   return (
     <section aria-labelledby="h1" className="journeys-page">
-      <header className="grid gap-3">
-        <h1 id="h1" className="option-title">Demo centre</h1>
+      <PhotoBanner photo={destinationBySlug("alleppey")!.photo} eyebrow="Try MargDarshak">
+        <h1 id="h1" className="page-title">Demo centre</h1>
         <p className="option-meta">
           <ProvenanceBadge tag={{ label: "SIMULATED", note: "Scenarios use simulated suppliers" }} size="md" />
         </p>
@@ -39,7 +41,7 @@ export default function DemoPage() {
           Each scenario builds a journey from a real search, books it through simulated suppliers and then injects a problem,
           so you can watch disruption and recovery end to end. No real ticket is issued.
         </p>
-      </header>
+      </PhotoBanner>
       {q.isLoading && <div className="grid gap-3" aria-busy="true"><Skeleton className="h-28" /><Skeleton className="h-28" /></div>}
       {q.isError && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
       {start.isError && <ErrorState error={start.error} />}

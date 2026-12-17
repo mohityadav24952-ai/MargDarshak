@@ -13,6 +13,7 @@ import { legToTrack } from "@/lib/tracking";
 import { useFlightPosition } from "@/lib/api/hooks/journeys";
 import { FlightTracker, PhoneTracker, inFlightWindow } from "./LiveTracking";
 import { usePhoneLocation } from "./usePhoneLocation";
+import { useDemoTripPreview } from "./DemoTripPreview";
 
 const MODE_ICON = { FLIGHT: AirplaneTilt, TRAIN: Train, BUS: Bus, CAB: Car } as const;
 type Phase = "done" | "now" | "next" | "unknown" | "problem";
@@ -51,7 +52,10 @@ const PHASE_TEXT: Record<Phase, string> = {
   problem: "Needs attention",
 };
 
-export function TripProgress({ j }: { j: JourneyOut }) {
+const SIM_PHASE = { upcoming: "next", in_progress: "now", completed: "done" } as const;
+const SIM_TEXT = { upcoming: "Upcoming (simulated)", in_progress: "In progress (simulated)", completed: "Completed (simulated)" } as const;
+
+export function TripProgress({ j, onSimulatedArrival }: { j: JourneyOut; onSimulatedArrival?: () => void }) {
   const phone = usePhoneLocation();
   const legs = j.legs.filter((l) => l.is_active).sort((a, b) => a.seq - b.seq);
   const minuteNow = useClock(60_000);
@@ -61,15 +65,22 @@ export function TripProgress({ j }: { j: JourneyOut }) {
   const now = useClock(phone.fix || flightLeg ? 10_000 : 60_000);
   const flightInWindow = flightLeg ? inFlightWindow(flightLeg, minuteNow) : false;
   const flight = useFlightPosition(j.id, flightLeg && flightInWindow ? flightLeg.id : null);
+  const demo = useDemoTripPreview(j, legs);
+  const simArrived = !!demo.state && Object.keys(demo.state.phases).length > 0 && Object.values(demo.state.phases).every((p) => p === "completed");
+  useEffect(() => {
+    if (simArrived) onSimulatedArrival?.();
+  }, [simArrived, onSimulatedArrival]);
   const markers: MapMarker[] = [];
-  if (phone.fix) markers.push({ id: "phone", kind: "phone", lat: phone.fix.lat, lon: phone.fix.lon, label: "Your phone’s location" });
+  if (demo.marker) markers.push(demo.marker);
+  if (phone.fix) markers.push({ id: "phone", kind: "phone", lat: phone.fix.lat, lon: phone.fix.lon, label: "Device location" });
   const fp = flight.data?.status === "live" ? flight.data.position : null;
   if (fp) markers.push({ id: "aircraft", kind: "aircraft", lat: fp.lat, lon: fp.lon, trackDeg: fp.track_deg, label: `${flight.data?.callsign ?? "Aircraft"}: live aircraft position` });
   const travel = legs.filter((l) => l.kind !== "stay");
   const start = j.start_at ? Date.parse(j.start_at) : null;
   const end = j.end_at ? Date.parse(j.end_at) : null;
   const headline =
-    start === null ? "Times are not set for this trip yet."
+    demo.active && demo.now !== null ? `Simulated time: ${dayDate(new Date(demo.now).toISOString())} ${time(new Date(demo.now).toISOString())} (demo preview).`
+    : start === null ? "Times are not set for this trip yet."
     : now < start ? `Starts in ${untilText(start - now)}, ${dayDate(j.start_at)} at ${time(j.start_at)}.`
     : end !== null && now >= end ? "This trip has ended, by schedule."
     : "Underway, by schedule.";
@@ -86,7 +97,8 @@ export function TripProgress({ j }: { j: JourneyOut }) {
       <p className="progress-note">Progress is by scheduled times and the booking events MargDarshak recorded. Live sources, when there are any, are shown below with their labels.</p>
       <ol className="progress-list">
         {legs.map((l) => {
-          const ph = phaseOf(l.depart_at, l.arrive_at, now, l.status);
+          const sim = demo.state?.phases[l.id];
+          const ph: Phase = sim ? SIM_PHASE[sim] : phaseOf(l.depart_at, l.arrive_at, now, l.status);
           const Icon = l.kind === "stay" ? Bed : MODE_ICON[l.mode as keyof typeof MODE_ICON] ?? Car;
           const Mark = ph === "done" ? CheckCircle : ph === "problem" ? WarningOctagon : Circle;
           const name = l.kind === "stay"
@@ -98,7 +110,7 @@ export function TripProgress({ j }: { j: JourneyOut }) {
               <span className="min-w-0">
                 <span className="progress-leg"><Icon aria-hidden size={15} /> {name}</span>
                 <span className="progress-meta">
-                  {PHASE_TEXT[ph]}
+                  {sim ? SIM_TEXT[sim] : PHASE_TEXT[ph]}
                   {l.depart_at && ph !== "unknown" ? `; ${dayDate(l.depart_at)} ${time(l.depart_at)}` : ""}
                   {l.arrive_at && ph !== "unknown" ? ` to ${time(l.arrive_at)}` : ""}
                 </span>
@@ -107,7 +119,8 @@ export function TripProgress({ j }: { j: JourneyOut }) {
           );
         })}
       </ol>
-      {(flightLeg || groundLeg) && (
+      {demo.panel}
+      {!demo.active && (flightLeg || groundLeg) && (
         <div className="grid gap-3">
           {flightLeg && <FlightTracker leg={flightLeg} now={now} inWindow={flightInWindow} q={flight} />}
           {groundLeg && <PhoneTracker j={j} leg={groundLeg} now={now} phone={phone} />}

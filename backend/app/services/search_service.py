@@ -8,6 +8,7 @@ progress + heartbeat_at every 2 s. A run whose heartbeat is older than 60 s is r
 from __future__ import annotations
 
 import asyncio
+import re
 import time as _time
 import uuid
 from dataclasses import asdict
@@ -28,6 +29,7 @@ from app.domain.models import (
     TrainAttributes,
     TripRequirements,
 )
+from app.domain.money import whole_rupees
 from app.domain.provenance import summary
 from app.errors import Conflict, NotFound, SearchBusy, ValidationFailed
 from app.providers.base import QuotaExhausted
@@ -82,6 +84,29 @@ async def get_ref(db: AsyncSession) -> RefData:
     ref = RefData.from_rows(rows, tts)
     _ref_cache = (_time.monotonic(), ref)
     return ref
+
+
+_PLACE_ID = re.compile(r"\bcity:[a-z0-9][a-z0-9_-]*")
+
+
+def place_label(names: dict[str, str], place_id: str | None) -> str:
+    """Display name for a reference id ("city:bengaluru" → "Bengaluru"); never shows the raw id."""
+    if not place_id:
+        return "?"
+    if place_id in names:
+        return names[place_id]
+    raw = place_id.split(":", 1)[-1] if ":" in place_id else place_id
+    return re.sub(r"[-_]+", " ", raw).title()
+
+
+def humanize_place_ids(text: str, names: dict[str, str]) -> str:
+    """Replace any raw reference id inside a stored text (older journey titles) with its display name."""
+    return _PLACE_ID.sub(lambda m: place_label(names, m.group(0)), text or "")
+
+
+async def city_names(db: AsyncSession) -> dict[str, str]:
+    """City id → name from the cached reference data (no query while the cache is warm)."""
+    return {cid: c.name for cid, c in (await get_ref(db)).cities.items()}
 
 
 def set_ref(ref: RefData | None) -> None:
@@ -483,16 +508,18 @@ async def explain_llm(its: list[Itinerary], fallback: str) -> str:
         return fallback
     facts = [
         {
+            "rank": rank,
             "label": it.label,
-            "duration_min": it.metrics.duration_min,
+            "duration": _duration_text(it.metrics.duration_min),
             "transfers": it.metrics.transfers,
-            "price_min_rupees": it.metrics.cost.min_minor // 100,
-            "risk": str(it.metrics.risk_level),
-            "modes": [str(x.mode) for x in it.legs],
+            # the exact text the route card shows (same half-up rounding), so the summary cannot disagree
+            "price": _price_text(it.metrics.cost.min_minor, it.metrics.cost.max_minor),
+            "connection_risk": str(it.metrics.risk_level).lower(),
+            "modes": [str(x.mode).lower() for x in it.legs],
             "simulated": it.contains_simulated,
             "reasons": [r.get("code") for r in it.reasons][:4],
         }
-        for it in its[:4]
+        for rank, it in enumerate(its[:4], start=1)
         if it.metrics is not None
     ]
     import json as _json
@@ -510,8 +537,34 @@ async def explain_llm(its: list[Itinerary], fallback: str) -> str:
         )
     except AllProvidersFailed:
         return fallback
-    text = res.text.strip()
+    text = plain_text(res.text)
     return text[:700] if text else fallback
+
+
+def _duration_text(minutes: int) -> str:
+    h, m = divmod(int(minutes), 60)
+    return f"{h} h {m} min" if h and m else f"{h} h" if h else f"{m} min"
+
+
+def _price_text(min_minor: int, max_minor: int) -> str:
+    lo, hi = whole_rupees(min_minor), whole_rupees(max_minor)
+    return f"₹{lo:,}" if lo == hi else f"₹{lo:,}–₹{hi:,}"
+
+
+_MD_LIST = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+", re.MULTILINE)
+_MD_EMPH = re.compile(r"(\*\*|__|`)")
+
+
+def plain_text(text: str | None) -> str:
+    """The summary is shown as plain text: drop Markdown list markers, numbering and emphasis, and join lines,
+    so a model's own "1. … 3." numbering or **bold** never reaches the page (D-030)."""
+    t = _MD_EMPH.sub("", text or "")
+    t = _MD_LIST.sub("", t)
+    lines = [ln.strip() for ln in t.splitlines() if ln.strip()]
+    out = ""
+    for ln in lines:
+        out = f"{out} {ln}" if out and out[-1] in ".!?:;" else f"{out}. {ln}" if out else ln
+    return out.strip()
 
 
 class PlaceNotSearchable(ValueError):
@@ -704,7 +757,7 @@ async def swap_leg(
     """Replace leg `seq` with one of its alternatives and re-evaluate the whole itinerary deterministically.
     Feasible → a new option derived from this one; otherwise the violations, and nothing is stored."""
     from app.route_engine import feasibility, ranking, scoring
-    from app.route_engine.buffers import required_buffer
+    from app.route_engine.buffers import SAFE_MARGIN, required_buffer
     from app.route_engine.combine import JoinContext, build_transfers, schedule
 
     registry = registry or get_registry()
@@ -726,7 +779,9 @@ async def swap_leg(
             new = schedule(
                 new,
                 prev.arrive_at
-                + timedelta(minutes=required_buffer(prev, new, tr, prev.to_loc == new.from_loc)),
+                + timedelta(
+                    minutes=required_buffer(prev, new, tr, prev.to_loc == new.from_loc) + SAFE_MARGIN
+                ),
             )
         elif seq < len(legs) and legs[seq].depart_at:
             nxt = legs[seq]

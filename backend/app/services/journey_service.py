@@ -18,7 +18,7 @@ from app.booking import dependencies as deps_mod
 from app.db_models import AppSession, Booking, Journey, JourneyLeg, JourneyTraveller, LegDependency
 from app.domain.enums import LegStatus as S
 from app.domain.models import LegOption
-from app.errors import NotFound, ValidationFailed
+from app.errors import Conflict, NotFound, ValidationFailed
 from app.repositories import booking as brepo
 from app.repositories import journeys as jrepo
 from app.repositories import saga as saga_repo
@@ -68,6 +68,16 @@ def _price(snap: dict) -> tuple[int | None, int | None]:
     return p.get("min_minor"), p.get("max_minor")
 
 
+def _handoff_url(snap: dict, booking_mode: str) -> str | None:
+    """The supplier page for a handoff leg. A live Ignav fare carries no URL (its booking links are a separate
+    billable call), which left the leg with no link and no reference form after "Book on supplier site"
+    (D-032). Fall back to the handoff card's first link (a Google Flights search for that flight and date)."""
+    if snap.get("handoff_url") or booking_mode != "HANDOFF":
+        return snap.get("handoff_url")
+    links = handoff_card(snap).get("links") or []
+    return links[0]["url"] if links else None
+
+
 def leg_row(journey: Journey, seq: int, snap: dict, kind: str) -> JourneyLeg:
     lo, hi = _price(snap)
     mode = booking_mode_for(snap, journey.is_demo)
@@ -90,7 +100,7 @@ def leg_row(journey: Journey, seq: int, snap: dict, kind: str) -> JourneyLeg:
         price_max_minor=hi,
         provenance=snap.get("provenance") or {},
         booking_mode=mode,
-        handoff_url=snap.get("handoff_url"),
+        handoff_url=_handoff_url(snap, mode),
         status=str(S.NOT_STARTED),
         is_active=True,
         version=0,
@@ -106,6 +116,7 @@ async def create(db: AsyncSession, sess: AppSession, option_id: uuid.UUID, hotel
         raise ValidationFailed("This option has no legs.")
     req = ss.requirements or {}
     first, last = raw[0]["leg"], raw[-1]["leg"]
+    names = await search_service.city_names(db)
     now = clock.now()
     j = Journey(
         id=uuid.uuid4(),
@@ -113,7 +124,8 @@ async def create(db: AsyncSession, sess: AppSession, option_id: uuid.UUID, hotel
         source_option_id=opt.id,
         parent_journey_id=ss.outbound_journey_id,
         is_demo=ss.is_demo,
-        title=f"{first.get('from_city')} → {last.get('to_city')}",
+        title=f"{search_service.place_label(names, first.get('from_city'))} → "
+        f"{search_service.place_label(names, last.get('to_city'))}",
         origin_id=req.get("origin_id") or first.get("from_city"),
         destination_id=req.get("destination_id") or last.get("to_city"),
         start_at=_dt(first.get("depart_at")),
@@ -198,9 +210,19 @@ def booking_out(b: Booking | None) -> dict | None:
     }
 
 
+def _party(leg: JourneyLeg) -> dict | None:
+    """Guests and rooms of a stay added on the journey page (D-035); None for transport and older stays."""
+    a = (leg.offer_snapshot or {}).get("attributes") or {}
+    if leg.kind != "stay" or "guests" not in a:
+        return None
+    return {"guests": int(a["guests"]), "rooms": int(a.get("rooms") or 1)}
+
+
 def leg_actions(leg: JourneyLeg, saga_busy: bool) -> list[str]:
     acts = list(ACTIONS.get(S(leg.status), []))
-    if saga_busy and "book" in acts:
+    # A handoff leg never takes the Saga slot (book_leg returns before _free_saga_slot), so a running Saga on
+    # another leg must not hide its "Book on supplier site" action.
+    if saga_busy and "book" in acts and leg.booking_mode != "HANDOFF":
         acts.remove("book")
     if leg.status == S.CANCELLING and leg.booking_mode == "HANDOFF":
         acts = ["handoff_open", "handoff_confirm"]
@@ -218,6 +240,7 @@ async def read_model(db: AsyncSession, j: Journey) -> dict[str, Any]:
     by_id = {x.id: x for x in legs}
     saga_busy = saga is not None and saga.status == "RUNNING"
     travellers = await jrepo.travellers(db, j.id)
+    names = await search_service.city_names(db)
 
     def margin(d: LegDependency) -> int | None:
         u, w = by_id.get(d.upstream_leg_id), by_id.get(d.downstream_leg_id)
@@ -228,7 +251,7 @@ async def read_model(db: AsyncSession, j: Journey) -> dict[str, Any]:
     return {
         "id": j.id,
         "is_demo": j.is_demo,
-        "title": j.title,
+        "title": search_service.humanize_place_ids(j.title, names),
         "status": j.status,
         "version": j.version,
         "origin_id": j.origin_id,
@@ -263,13 +286,14 @@ async def read_model(db: AsyncSession, j: Journey) -> dict[str, Any]:
                 "price_min_minor": x.price_min_minor,
                 "price_max_minor": x.price_max_minor,
                 "provenance": x.provenance or {},
-                "handoff_url": x.handoff_url,
+                "handoff_url": x.handoff_url or _handoff_url(x.offer_snapshot or {}, x.booking_mode),
                 "handoff": handoff_card(x.offer_snapshot or {}) if x.booking_mode == "HANDOFF" else None,
                 "is_active": x.is_active,
                 "replaced_by_leg_id": x.replaced_by_leg_id,
                 "is_simulated": bool((x.offer_snapshot or {}).get("is_simulated")),
                 "property": (x.offer_snapshot or {}).get("property"),
                 "room": (x.offer_snapshot or {}).get("room"),
+                "party": _party(x),
                 "active_booking": booking_out(bookings.get(x.active_booking_id))
                 if x.active_booking_id
                 else None,
@@ -303,11 +327,12 @@ async def get(db: AsyncSession, sess: AppSession, journey_id: uuid.UUID) -> dict
 
 async def list_mine(db: AsyncSession, sess: AppSession) -> list[dict]:
     out = []
+    names = await search_service.city_names(db)
     for j in await jrepo.list_owned(db, sess.id):
         out.append(
             {
                 "id": j.id,
-                "title": j.title,
+                "title": search_service.humanize_place_ids(j.title, names),
                 "status": j.status,
                 "is_demo": j.is_demo,
                 "start_at": j.start_at,
@@ -348,6 +373,124 @@ async def put_travellers(
     await brepo.add_event(
         db, j.id, "TRAVELLERS_SAVED", "user", payload={"count": len(rows)}
     )  # count only, no PII
+    await db.commit()
+    return await read_model(db, j)
+
+
+async def _stay_target(db: AsyncSession, j: Journey) -> None:
+    saga = await saga_repo.active_saga(db, j.id)
+    if saga is not None and saga.status == "RUNNING":
+        raise Conflict("A booking step is running on this journey. Change stays when it finishes.")
+    if j.status in ("CANCELLED", "COMPLETED"):
+        raise Conflict("This journey is finished; stays can no longer change.")
+
+
+async def _stay_snapshot(db: AsyncSession, j: Journey, body: dict) -> dict:
+    from app.services import hotel_service
+
+    city_id = str(body["city_id"])
+    legs = await jrepo.legs(db, j.id, active_only=True)
+    stops = {x.offer_snapshot.get("to_city") for x in legs if x.kind == "transport"}
+    if city_id not in stops:
+        raise ValidationFailed("A stay can be added only at a stop or the destination of this journey.")
+    ci, co = body["check_in"], body["check_out"]
+    if isinstance(ci, str):
+        ci, co = date.fromisoformat(ci), date.fromisoformat(co)
+    guests, rooms = int(body.get("guests") or 1), int(body.get("rooms") or 1)
+    names = await search_service.city_names(db)
+    city_name = search_service.place_label(names, city_id)
+    if body.get("hotel_id"):
+        snap = await hotel_service.stay_snapshot(
+            body["hotel_id"], body.get("room_offer_ref"), ci, co, j.is_demo, city_name=city_name
+        )
+        if snap.get("to_city") != city_id:
+            raise ValidationFailed("That property is not in the city you chose.")
+        snap["attributes"] = {**(snap.get("attributes") or {}), "guests": guests, "rooms": rooms}
+        return snap
+    return hotel_service.city_stay_snapshot(city_id, city_name, ci, co, guests, rooms)
+
+
+async def _refresh_end(db: AsyncSession, j: Journey) -> None:
+    ends = [x.arrive_at for x in await jrepo.legs(db, j.id, active_only=True) if x.arrive_at]
+    j.end_at = max(ends) if ends else j.end_at
+    j.updated_at = clock.now()
+
+
+async def add_stay(db: AsyncSession, sess: AppSession, journey_id: uuid.UUID, body: dict) -> dict:
+    """A stay leg on an existing journey (D-035). Not booked: it starts NOT_STARTED and is booked like any other
+    leg (handoff + your reference, or a simulated room in Demo Mode). Transport legs are never touched."""
+    j = await owned(db, sess, journey_id)
+    await _stay_target(db, j)
+    snap = await _stay_snapshot(db, j, body)
+    all_legs = await jrepo.legs(db, j.id, active_only=False)
+    row = leg_row(j, max((x.seq for x in all_legs), default=0) + 1, snap, "stay")
+    db.add(row)
+    await db.flush()
+    await _refresh_end(db, j)
+    await brepo.add_event(
+        db,
+        j.id,
+        "STAY_ADDED",
+        "user",
+        leg_id=row.id,
+        payload={"city_id": body["city_id"], "nights": (row.arrive_at.date() - row.depart_at.date()).days},
+    )
+    await db.commit()
+    return await read_model(db, j)
+
+
+async def _owned_stay(db: AsyncSession, j: Journey, leg_id: uuid.UUID) -> JourneyLeg:
+    leg = next((x for x in await jrepo.legs(db, j.id, active_only=True) if x.id == leg_id), None)
+    if leg is None or leg.kind != "stay":
+        raise NotFound("Stay not found.")
+    if leg.status != S.NOT_STARTED:
+        raise Conflict(
+            "This stay already has a booking in progress or done, so it can't be changed here. "
+            "Cancel the booking first."
+        )
+    return leg
+
+
+async def update_stay(
+    db: AsyncSession, sess: AppSession, journey_id: uuid.UUID, leg_id: uuid.UUID, body: dict
+) -> dict:
+    j = await owned(db, sess, journey_id)
+    await _stay_target(db, j)
+    leg = await _owned_stay(db, j, leg_id)
+    snap = await _stay_snapshot(db, j, body)
+    fresh = leg_row(j, leg.seq, snap, "stay")
+    for f in (
+        "mode",
+        "offer_provider_id",
+        "offer_snapshot",
+        "depart_at",
+        "arrive_at",
+        "price_min_minor",
+        "price_max_minor",
+        "provenance",
+        "booking_mode",
+        "handoff_url",
+    ):
+        setattr(leg, f, getattr(fresh, f))
+    leg.version += 1
+    await db.flush()
+    await _refresh_end(db, j)
+    await brepo.add_event(
+        db, j.id, "STAY_CHANGED", "user", leg_id=leg.id, payload={"city_id": body["city_id"]}
+    )
+    await db.commit()
+    return await read_model(db, j)
+
+
+async def remove_stay(db: AsyncSession, sess: AppSession, journey_id: uuid.UUID, leg_id: uuid.UUID) -> dict:
+    j = await owned(db, sess, journey_id)
+    await _stay_target(db, j)
+    leg = await _owned_stay(db, j, leg_id)
+    leg.is_active = False
+    leg.version += 1
+    await db.flush()
+    await _refresh_end(db, j)
+    await brepo.add_event(db, j.id, "STAY_REMOVED", "user", leg_id=leg.id, payload={})
     await db.commit()
     return await read_model(db, j)
 

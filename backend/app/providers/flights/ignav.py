@@ -11,6 +11,7 @@ from datetime import datetime
 from typing import Any
 
 import httpx
+import structlog
 
 from app.config import get_settings
 from app.domain.enums import Mode, Provenance
@@ -27,6 +28,7 @@ from app.providers.base import (
 )
 from app.providers.flights.common import flight_option
 
+log = structlog.get_logger()
 BASE = "https://ignav.com/api"
 
 
@@ -34,7 +36,7 @@ def _dt(s: str) -> datetime:
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
-def normalize(raw: dict[str, Any], q: LegQuery, label: Provenance, fetched_at: datetime) -> list[LegOption]:
+def _rows(raw: dict[str, Any], q: LegQuery, label: Provenance, fetched_at: datetime) -> list[LegOption]:
     out = []
     for it in raw.get("itineraries", []):
         ob = it.get("outbound") or {}
@@ -80,6 +82,21 @@ def normalize(raw: dict[str, Any], q: LegQuery, label: Provenance, fetched_at: d
     return out
 
 
+def normalize(raw: dict[str, Any], q: LegQuery, label: Provenance, fetched_at: datetime) -> list[LegOption]:
+    """Row by row: one malformed itinerary is skipped (and logged), never drops the rest (D-030)."""
+    items = raw.get("itineraries") if isinstance(raw, dict) else None
+    out: list[LegOption] = []
+    skipped = 0
+    for it in items if isinstance(items, list) else []:
+        try:
+            out += _rows({"itineraries": [it]}, q, label, fetched_at)
+        except (KeyError, TypeError, ValueError, AttributeError, IndexError):
+            skipped += 1
+    if skipped:
+        log.warning("ignav_rows_skipped", skipped=skipped)
+    return out
+
+
 class IgnavAdapter(ProviderAdapter):
     id = "ignav"
     mode = Mode.FLIGHT
@@ -108,7 +125,13 @@ class IgnavAdapter(ProviderAdapter):
             raise ProviderServerError(f"ignav {r.status_code}")
         if r.status_code >= 400:
             raise ProviderRejected(f"ignav {r.status_code}: {r.text[:200]}")
-        return r.json()
+        try:
+            data = r.json()
+        except ValueError as e:
+            raise ProviderServerError("ignav returned a body that is not JSON") from e
+        if not isinstance(data, dict):
+            raise ProviderServerError("ignav returned an unexpected JSON shape")
+        return data
 
     async def fetch(self, q: LegQuery, origin: str, dest: str) -> dict:
         return await self._post(

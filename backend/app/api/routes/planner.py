@@ -5,7 +5,7 @@ import uuid
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import Idem, get_db, rate_limit, require_session
+from app.api.deps import WRITE, Idem, get_db, rate_limit, require_session
 from app.db_models import AppSession
 from app.domain.models import TripRequirements
 from app.schemas.common import ERROR_RESPONSES
@@ -15,7 +15,7 @@ from app.services import planner_service, search_service
 router = APIRouter(prefix="/planner/sessions", tags=["planner"], responses=ERROR_RESPONSES)
 
 
-@router.post("", response_model=SearchSessionOut, status_code=201)
+@router.post("", response_model=SearchSessionOut, status_code=201, dependencies=[Depends(WRITE)])
 async def create(
     idem: Idem = Depends(), db: AsyncSession = Depends(get_db), session: AppSession = Depends(require_session)
 ):
@@ -36,7 +36,7 @@ async def get(
     return await search_service.session_out(db, ss)
 
 
-@router.put("/{ss_id}/requirements", response_model=RequirementsState)
+@router.put("/{ss_id}/requirements", response_model=RequirementsState, dependencies=[Depends(WRITE)])
 async def put_requirements(
     ss_id: uuid.UUID,
     body: TripRequirements,
@@ -57,7 +57,10 @@ async def put_requirements(
     "/{ss_id}/search",
     response_model=SearchStarted,
     status_code=202,
-    dependencies=[Depends(rate_limit("search", "rl_search_per_10min", 600))],
+    dependencies=[
+        Depends(rate_limit("search", "rl_search_per_10min", 600)),
+        Depends(rate_limit("search_day", "rl_search_ip_per_day", 86400, per="ip")),
+    ],
 )
 async def start_search(
     ss_id: uuid.UUID,
@@ -75,7 +78,10 @@ async def start_search(
 @router.post(
     "/{ss_id}/messages",
     response_model=ChatTurnOut,
-    dependencies=[Depends(rate_limit("chat", "rl_chat_per_10min", 600))],
+    dependencies=[
+        Depends(rate_limit("chat", "rl_chat_per_10min", 600)),
+        Depends(rate_limit("chat_day", "rl_chat_per_day", 86400)),
+    ],
 )
 async def message(
     ss_id: uuid.UUID,

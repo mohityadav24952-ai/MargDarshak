@@ -182,12 +182,15 @@ def test_registry_mirror_rows():
         "road_estimate",
         "bus_handoff",
         "osm_hotels",
+        "stay_handoff",
+        "serpapi_hotels",
         "sim_bus",
         "sim_rooms",
         "sim_supplier",
     }
     assert rows["sim_bus"]["is_simulated"] and not rows["ignav"]["is_simulated"]
     assert rows["ignav"]["capabilities"] == ["SEARCH", "HANDOFF"]
+    assert rows["stay_handoff"]["capabilities"] == ["HANDOFF"] and not rows["stay_handoff"]["is_simulated"]
 
 
 def test_for_booking_routes_and_isolation():

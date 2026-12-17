@@ -13,6 +13,7 @@ from typing import Any
 from urllib.parse import quote
 
 from app.clock import IST
+from app.domain.money import whole_rupees
 from app.providers.buses.handoff import bus_route_links
 
 IRCTC_SEARCH = "https://www.irctc.co.in/nget/train-search"
@@ -55,7 +56,7 @@ def _attr(attrs: dict, key: str) -> Any:
 
 
 def _rupees(minor: int | None) -> str:
-    return f"₹{minor // 100:,}"
+    return f"₹{whole_rupees(minor):,}"
 
 
 def _fare(snap: dict) -> str | None:

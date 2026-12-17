@@ -168,3 +168,17 @@ def test_mobile_and_caption_fields():
 def test_agra_shows_agra_monuments():
     names = {b.site_name for b in _pick("city:agra", limit=5)}
     assert names & {"Taj Mahal", "Agra Fort", "Akbar's Tomb", "Tomb of I'timād-ud-Daulah", "Fatehpur Sikri"}
+
+
+def test_destination_site_is_shown_first_when_one_is_drawn():
+    from app.services.heritage_service import TIERS, pick_backdrops
+
+    dest = (31.1048, 77.1734)  # Shimla
+    city = _site("asi:city", 31.10, 77.17, "Himachal Pradesh")
+    near = [_site(f"asi:near{i}", 29.97 - i * 0.01, 76.85, "Haryana") for i in range(5)]  # ~150 km away
+    for v in range(20):
+        out = pick_backdrops([city, *near], dest, None, variant=v)
+        tiers = [b.tier for b in out]
+        assert tiers == sorted(tiers, key=TIERS.index)
+        if "city" in tiers:
+            assert out[0].tier == "city"

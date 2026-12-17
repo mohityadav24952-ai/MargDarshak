@@ -6,7 +6,8 @@ import { useHotels } from "@/lib/api/hooks/journeys";
 import type { HotelChoice } from "@/lib/api/types";
 import { ProvenanceBadge } from "@/components/provenance/ProvenanceBadge";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { providerLinks } from "@/lib/stays";
+import { LiveHotelOffers } from "./LiveHotelOffers";
 import { rupees } from "@/lib/format";
 
 type Room = { offer_ref: string; room_name: string; total_minor: number; price_per_night_minor: number; policy: string; rooms_left: number };
@@ -24,6 +25,7 @@ export function HotelSection({ cityId, arriveDate, onChange }: { cityId: string;
   const checkOut = addDays(arriveDate, nights);
   const q = useHotels(cityId, arriveDate, checkOut);
   const props = (q.data?.properties ?? []) as Prop[];
+  const cityName = cityId.replace(/^city:/, "").split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
   function pick(v: string) {
     setValue(v);
     if (v === "none") return onChange(null);
@@ -38,9 +40,21 @@ export function HotelSection({ cityId, arriveDate, onChange }: { cityId: string;
         <input type="number" min={1} max={30} value={nights} onChange={(e) => { setNights(Math.max(1, Number(e.target.value) || 1)); pick("none"); }}
           className="field-input w-20" />
       </label>
+      <LiveHotelOffers cityId={cityId} cityName={cityName} checkIn={arriveDate} checkOut={checkOut} adults={1} />
       {q.isLoading && <p className="text-sm">Loading places to stay…</p>}
       {q.isError && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
-      {q.data && props.length === 0 && <EmptyState title="No properties in our map data for this city" />}
+      {q.data && props.length === 0 && (
+        <div className="grid gap-2">
+          <p className="text-sm">OpenStreetMap has no mapped properties for this city in our data. You can still search for a stay on a provider&apos;s site;
+            after booking, add the stay from your journey page.</p>
+          <div className="stay-providers" role="group" aria-label="Search stays on a provider's site">
+            {providerLinks({ cityName, checkIn: arriveDate, nights, guests: 1, rooms: 1 }).filter((l) => l.prefilled).map((l) => (
+              <a key={l.name} className="dest-chip" href={l.url} target="_blank" rel="noopener noreferrer">{l.name}<span className="sr-only"> (opens in a new tab)</span></a>
+            ))}
+          </div>
+          <ProvenanceBadge tag={{ label: "HANDOFF", note: "external provider search; no prices here" }} />
+        </div>
+      )}
       {q.data?.note && <p className="text-sm text-ink-muted">{q.data.note}</p>}
       {props.length > 0 && (
         <RadioGroup value={value} onChange={pick} className="grid gap-2">

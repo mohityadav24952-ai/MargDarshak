@@ -10,8 +10,9 @@ import { useLocationPoints } from "@/lib/api/hooks/locations";
 import { MODE_LABEL } from "@/lib/format";
 
 export type MapLeg = { from: string; to: string; mode: string; label?: string };
-/** A live point on the map (D-027): the traveller's phone (never sent anywhere) or a matched aircraft. */
-export type MapMarker = { id: string; kind: "phone" | "aircraft"; lat: number; lon: number; label: string; trackDeg?: number | null };
+/** A point on the map (D-027): the traveller's device location (never sent anywhere), a matched aircraft, or, in Demo Mode
+ * only, a simulated vehicle from the trip preview (D-030), drawn as a dashed lilac ring and labelled "Simulated". */
+export type MapMarker = { id: string; kind: "phone" | "aircraft" | "sim"; lat: number; lon: number; label: string; trackDeg?: number | null };
 
 const STYLE: Record<string, { stroke: string; dash?: string; width: number }> = {
   FLIGHT: { stroke: "var(--mode-flight)", dash: "2 7", width: 3 },
@@ -107,7 +108,12 @@ export function RouteMap({ originId, destinationId, legs, markers = [], classNam
         ))}
         {live.map((m) => (
           <g key={m.id} role="img" aria-label={m.label} className={`map-marker map-marker-${m.kind}`}>
-            {m.kind === "phone" ? (
+            {m.kind === "sim" ? (
+              <>
+                <circle cx={m.xy[0]} cy={m.xy[1]} r={11 * scale} fill="var(--sim-tint)" stroke="var(--sim)" strokeWidth={2 * scale} strokeDasharray={`${3 * scale} ${2.5 * scale}`} />
+                <circle cx={m.xy[0]} cy={m.xy[1]} r={4 * scale} fill="var(--sim)" />
+              </>
+            ) : m.kind === "phone" ? (
               <>
                 <circle cx={m.xy[0]} cy={m.xy[1]} r={11 * scale} fill="none" stroke="var(--champagne)" strokeWidth={2 * scale} />
                 <circle cx={m.xy[0]} cy={m.xy[1]} r={4.5 * scale} fill="var(--champagne)" />
@@ -116,9 +122,9 @@ export function RouteMap({ originId, destinationId, legs, markers = [], classNam
               <path d={`M0,-10 L6,8 L0,4 L-6,8 Z`} fill="var(--gold)" stroke="var(--night-0)" strokeWidth={1}
                 transform={`translate(${m.xy[0]} ${m.xy[1]}) scale(${scale}) rotate(${m.trackDeg ?? 0})`} />
             )}
-            <text x={m.kind === "phone" ? m.xy[0] : m.xy[0] + 14 * scale} y={m.kind === "phone" ? m.xy[1] + 26 * scale : m.xy[1] - 10 * scale}
-              textAnchor={m.kind === "phone" ? "middle" : "start"} fontSize={12 * scale} fontWeight={600} fill="var(--champagne)"
-              paintOrder="stroke" stroke="var(--surface)" strokeWidth={3 * scale}>{m.kind === "phone" ? "Your phone" : m.label.split(":")[0]}</text>
+            <text x={m.kind === "aircraft" ? m.xy[0] + 14 * scale : m.xy[0]} y={m.kind === "aircraft" ? m.xy[1] - 10 * scale : m.xy[1] + 26 * scale}
+              textAnchor={m.kind === "aircraft" ? "start" : "middle"} fontSize={12 * scale} fontWeight={600} fill={m.kind === "sim" ? "var(--sim)" : "var(--champagne)"}
+              paintOrder="stroke" stroke="var(--surface)" strokeWidth={3 * scale}>{m.kind === "phone" ? "Your device" : m.kind === "sim" ? "Simulated" : m.label.split(":")[0]}</text>
           </g>
         ))}
       </svg>

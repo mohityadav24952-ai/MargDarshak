@@ -19,6 +19,18 @@ class HotelChoice(StrictModel):
     nights: int | None = Field(None, ge=1, le=30)
 
 
+class StayIn(StrictModel):
+    """A stay added to an existing journey (D-035): at a stop or the destination, with or without a mapped property."""
+
+    city_id: str = Field(max_length=80)
+    check_in: date
+    check_out: date
+    guests: int = Field(1, ge=1, le=20)
+    rooms: int = Field(1, ge=1, le=10)
+    hotel_id: str | None = Field(None, max_length=120)
+    room_offer_ref: str | None = Field(None, max_length=64)
+
+
 class JourneyCreate(StrictModel):
     option_id: uuid.UUID
     hotel: HotelChoice | None = None
@@ -105,6 +117,7 @@ class JourneyLegOut(BaseModel):
     is_simulated: bool
     property: dict[str, Any] | None = None
     room: dict[str, Any] | None = None
+    party: dict[str, int] | None = None
     active_booking: BookingOut | None
     actions: list[str]
     version: int
@@ -240,6 +253,19 @@ class HotelSearchOut(BaseModel):
     attribution: str | None
     properties: list[dict[str, Any]]
     note: str | None
+
+
+class HotelOffersOut(BaseModel):
+    city_id: str
+    check_in: date
+    check_out: date
+    adults: int
+    source: str
+    search_url: str
+    label: str
+    fetched_at: datetime | None
+    reason: str | None
+    offers: list[dict[str, Any]]
 
 
 class NotificationOut(BaseModel):

@@ -5,7 +5,7 @@ import uuid
 from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import Idem, get_db, require_session
+from app.api.deps import BOOKING, PROVIDER, WRITE, Idem, get_db, require_session
 from app.booking import orchestrator
 from app.db_models import AppSession
 from app.errors import NotFound, ValidationFailed
@@ -22,6 +22,7 @@ from app.schemas.journeys import (
     JourneyOut,
     JourneySummary,
     ReturnPlanned,
+    StayIn,
     TravellersIn,
 )
 from app.services import (
@@ -35,7 +36,7 @@ from app.services import (
 router = APIRouter(prefix="/journeys", tags=["journeys"], responses=ERROR_RESPONSES)
 
 
-@router.post("", response_model=JourneyOut, status_code=201)
+@router.post("", response_model=JourneyOut, status_code=201, dependencies=[Depends(WRITE)])
 async def create_journey(
     body: JourneyCreate,
     idem: Idem = Depends(),
@@ -63,7 +64,7 @@ async def get_journey(
     return await journey_service.get(db, session, journey_id)
 
 
-@router.put("/{journey_id}/travellers", response_model=JourneyOut)
+@router.put("/{journey_id}/travellers", response_model=JourneyOut, dependencies=[Depends(WRITE)])
 async def put_travellers(
     journey_id: uuid.UUID,
     body: TravellersIn,
@@ -79,7 +80,61 @@ async def put_travellers(
     return await idem(work)
 
 
-@router.post("/{journey_id}/legs/{leg_id}/book", response_model=BookAccepted, status_code=202)
+@router.post("/{journey_id}/stays", response_model=JourneyOut, status_code=201, dependencies=[Depends(WRITE)])
+async def add_stay(
+    journey_id: uuid.UUID,
+    body: StayIn,
+    idem: Idem = Depends(),
+    db: AsyncSession = Depends(get_db),
+    session: AppSession = Depends(require_session),
+):
+    """Add a stay at a stop or the destination (D-035). Not a booking: book it like any other leg."""
+
+    async def work():
+        return await journey_service.add_stay(db, session, journey_id, body.model_dump())
+
+    return await idem(work, 201)
+
+
+@router.put("/{journey_id}/stays/{leg_id}", response_model=JourneyOut, dependencies=[Depends(WRITE)])
+async def update_stay(
+    journey_id: uuid.UUID,
+    leg_id: uuid.UUID,
+    body: StayIn,
+    idem: Idem = Depends(),
+    db: AsyncSession = Depends(get_db),
+    session: AppSession = Depends(require_session),
+):
+    """Change an unbooked stay's dates, party or property. Booked stays must be cancelled first."""
+
+    async def work():
+        return await journey_service.update_stay(db, session, journey_id, leg_id, body.model_dump())
+
+    return await idem(work)
+
+
+@router.delete("/{journey_id}/stays/{leg_id}", response_model=JourneyOut, dependencies=[Depends(WRITE)])
+async def remove_stay(
+    journey_id: uuid.UUID,
+    leg_id: uuid.UUID,
+    idem: Idem = Depends(),
+    db: AsyncSession = Depends(get_db),
+    session: AppSession = Depends(require_session),
+):
+    """Remove an unbooked stay. Transport legs are never changed."""
+
+    async def work():
+        return await journey_service.remove_stay(db, session, journey_id, leg_id)
+
+    return await idem(work)
+
+
+@router.post(
+    "/{journey_id}/legs/{leg_id}/book",
+    response_model=BookAccepted,
+    status_code=202,
+    dependencies=[Depends(BOOKING)],
+)
 async def book_leg(
     journey_id: uuid.UUID,
     leg_id: uuid.UUID,
@@ -94,7 +149,9 @@ async def book_leg(
     return await idem(work, 202)
 
 
-@router.post("/{journey_id}/book-all", response_model=BookAccepted, status_code=202)
+@router.post(
+    "/{journey_id}/book-all", response_model=BookAccepted, status_code=202, dependencies=[Depends(BOOKING)]
+)
 async def book_all(
     journey_id: uuid.UUID,
     idem: Idem = Depends(),
@@ -108,7 +165,9 @@ async def book_all(
     return await idem(work, 202)
 
 
-@router.post("/{journey_id}/legs/{leg_id}/handoff/opened", response_model=JourneyOut)
+@router.post(
+    "/{journey_id}/legs/{leg_id}/handoff/opened", response_model=JourneyOut, dependencies=[Depends(WRITE)]
+)
 async def handoff_opened(
     journey_id: uuid.UUID,
     leg_id: uuid.UUID,
@@ -124,7 +183,9 @@ async def handoff_opened(
     return await idem(work)
 
 
-@router.post("/{journey_id}/legs/{leg_id}/handoff/confirm", response_model=JourneyOut)
+@router.post(
+    "/{journey_id}/legs/{leg_id}/handoff/confirm", response_model=JourneyOut, dependencies=[Depends(WRITE)]
+)
 async def handoff_confirm(
     journey_id: uuid.UUID,
     leg_id: uuid.UUID,
@@ -141,7 +202,9 @@ async def handoff_confirm(
     return await idem(work)
 
 
-@router.post("/{journey_id}/legs/{leg_id}/cancel", response_model=ApprovalOut)
+@router.post(
+    "/{journey_id}/legs/{leg_id}/cancel", response_model=ApprovalOut, dependencies=[Depends(BOOKING)]
+)
 async def cancel_leg(
     journey_id: uuid.UUID,
     leg_id: uuid.UUID,
@@ -157,7 +220,12 @@ async def cancel_leg(
     return await idem(work)
 
 
-@router.post("/{journey_id}/plan-return", response_model=ReturnPlanned, status_code=201)
+@router.post(
+    "/{journey_id}/plan-return",
+    response_model=ReturnPlanned,
+    status_code=201,
+    dependencies=[Depends(BOOKING)],
+)
 async def plan_return(
     journey_id: uuid.UUID,
     idem: Idem = Depends(),
@@ -238,7 +306,11 @@ async def calendar_ics(
     )
 
 
-@router.get("/{journey_id}/legs/{leg_id}/flight-position", response_model=FlightPositionOut)
+@router.get(
+    "/{journey_id}/legs/{leg_id}/flight-position",
+    response_model=FlightPositionOut,
+    dependencies=[Depends(PROVIDER)],
+)
 async def flight_position(
     journey_id: uuid.UUID,
     leg_id: uuid.UUID,

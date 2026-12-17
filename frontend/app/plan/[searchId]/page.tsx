@@ -13,6 +13,7 @@ import { RouteCard } from "@/components/results/RouteCard";
 import { ResultsToolbar, type SortKey } from "@/components/results/ResultsToolbar";
 import { SearchActivity } from "@/components/results/SearchActivity";
 import { InterruptedRun } from "@/components/results/InterruptedRun";
+import { MissingModeNotice } from "@/components/results/MissingModeNotice";
 import { ReturnDateForm } from "@/components/search/ReturnDateForm";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -147,6 +148,7 @@ export default function PlanPage({ params }: { params: Promise<{ searchId: strin
           {run.data?.status === "completed" && (
             <>
               {run.data.explanation && <p className="results-explain">{run.data.explanation}</p>}
+              <MissingModeNotice run={run.data} allowedModes={req.modes} />
               <ResultsToolbar
                 sort={sort}
                 onSort={(k) => { setSort(k); emitRahii({ type: "results.sorted", by: k }); }}

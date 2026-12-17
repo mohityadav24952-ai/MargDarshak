@@ -1,4 +1,4 @@
-# PROGRESS.md: resume checkpoint (2026-12-16, session 7)
+# PROGRESS.md: resume checkpoint (2026-12-17, session 9)
 
 Resume rule: read this file, then `CLAUDE.md`, `docs/DECISIONS.md` (D-020…D-028) and `USER_ACTION_CHECKLIST.md`.
 
@@ -71,6 +71,54 @@ Tooling:
 | 11 Responsive, a11y, performance pass | Built: leftover ad-hoc styles moved to Night Route classes (mode switch dialog, policy drawer, chat, return date, hotels, notifications, mode tag, 404, error page); mobile nav wraps instead of hiding items; button glow removed; approval countdown no longer announced every second; desktop 1440 and mobile 390 screenshots reviewed for every screen |
 | **R Rahii (D-024: SVG + CSS, pure engine; 3D dropped for now)** | **Step 1 done (2026-12-15):** pure engine in `frontend/components/rahii/engine/` (types, config, events, planner, arbiter, context, machine, speech, ambient, rng, index) + `frontend/tests/rahii-engine.test.mts` (25 tests, fake clock, seeded RNG) in `pnpm test:unit`. No screen, artwork or API changed; the current SVG companion is still what users see. Steps 2–8 to do: (2) character SVG parts + expression table, (3) CSS motion library + actor layers, (4) provider/store, slot, bubble, settings + `/rahii-preview` lab (dev only), (5) event lines added to `rahii.json` (existing 50 kept), (6) replace `MascotDialogue`/`Companion` per screen with bridges + e2e, (7) on user approval: remove panda/cat/picker/3D mascot code, (8) a11y + performance pass. Earlier 3D attempts (Meshy, Hunyuan, Tripo, Mint) are history in D-023. |
 
+## Session 9d (2026-12-17): cinematic homepage, D-033 (uncommitted)
+- Home rebuilt: Commons photo hero behind the header, "India is waiting. Find your way.", primary Rahii on a ledge,
+  the real planner ("Plan your journey", "Explore Journeys"), Explore India (8 cards), Why MargDarshak, quiet second
+  Rahii, richer footer. New /destinations page (20 destinations, working filters). Cards prefill the planner.
+- Files: app/page.tsx, app/destinations/page.tsx, lib/destinations.ts, components/home/*, SearchForm (prefill,
+  submitLabel), AppShell (nav labels, footer), PolicyAssistantDrawer (Help), globals.css, rahii_events.json (RE026),
+  e2e/home.spec.ts, e2e/showcase.spec.ts, e2e/rahii.spec.ts.
+- D-034 restyle (dark theme kept, existing screens only), done so far:
+  - /destinations: search by place or state, category filters, empty state; cards open /destinations/[slug].
+  - New /destinations/[slug] (20 static pages): photo hero, about, well-known sights, "Plan a journey" (prefills the
+    planner, states the gateway city when the place isn't covered), related places.
+  - My Journeys: Upcoming / In progress / Completed tabs from stored times, photo cards (the destination's own photo
+    only when it's a catalogue city; a plain panel otherwise).
+  - Journey page header: banner on the destination's own photo when there is one, with credit.
+  - About and Demo Centre: shared PhotoBanner (credited Commons photo); About has a quiet RahiiFigure.
+  - Chat: three starter prompts, sent as ordinary chat text through the same request.
+  - Footer: forest green and gold, full width, all pages.
+  - New shared pieces: PhotoBanner, RahiiFigure, page-head/page-title, seg-tabs, photoForPlace().
+- Verified: lint, typecheck, unit 65/65, build, e2e 31 passed / 3 skipped (home, rahii, showcase, smoke, workspace,
+  tracking, companion3d). Screens checked by screenshot at 1440 (home also 390 and 360).
+- Still to do (D-034 scope): deeper restyle of the plan results cards, option detail timeline, booking cards, trip
+  tracking panel and the journey calendar section. They work and keep the current dark styling; nothing is blocked
+  on the user. Old hero/map CSS in globals.css is unused and can be removed.
+
+## Session 9c (2026-12-17): live flights verified, D-032 (uncommitted)
+- Keys detected (check_config + running server /readyz). Ignav works; SerpApi fixed (no `gl=in`, empty answer is
+  not a failure, timeout 15 s); fallback verified live. Handoff flight legs now always have a supplier link.
+- Live and Demo searches (Delhi → Lucknow) return real LIVE flights; Demo never relabels them SIMULATED.
+- Verified: backend unit 399 passed, ruff clean; DB-backed integration + API 40 passed.
+- Quota used: Ignav 12/30 today (12/900 lifetime); SerpApi about 6/200 this month.
+
+## Session 9b (2026-12-17): D-031 (uncommitted)
+- Flights: root cause is configuration (no IGNAV/SERPAPI key, empty flight cache); results page now says so.
+  Resolved in 9c: the user set both keys (no simulated flights).
+- Double Book on confirmed legs (optimistic cache update), "Device location" copy, 45 s location refresh,
+  arrival dialog (demo preview + live completion, once per journey).
+- Verified: frontend lint, typecheck, unit, build; e2e workspace + tracking + showcase 17/17. No backend change.
+
+## Session 9 (2026-12-17): end-to-end bug report fixes, D-030 (uncommitted)
+- Fixed: misleading "Already in progress." (error mapping + lingering errors + travellers guard), handoff link opens
+  at once and is not blocked by a Saga, stale idempotency reservations released after 60 s, reference validation
+  ("done" rejected; "Mark as booked"), flexible last leg planned with a SAFE margin (no more "0 min spare" on every
+  route), city names instead of `city:` ids, honest destination-photo caption + destination first, LLM summary as
+  plain text with the card's exact prices, Demo trip preview (simulated clock, client-only).
+- Not done as asked, by rule: no lock bypass in Demo Mode (rule 7), no generated PNR for handoff legs (rule 1).
+- Verified: backend unit 394 passed, ruff clean; frontend lint, typecheck, unit 65 passed, verification build,
+  mocked e2e workspace + showcase passed (new demo-preview step); DB-backed integration + API 40 passed.
+
 ## Session 8 (2026-12-16): backend completion mission (uncommitted)
 - Done: D-029 handoff card (train/bus/flight/hotel), search completes before the LLM explanation, phase timing,
   booking tests for partial failure, cancel failure and duplicate requests.
@@ -99,3 +147,44 @@ Tooling:
 
 ## Blockers (all on the user)
 No GitHub remote; not deployed.
+
+## Session 9e (2026-12-17): Visual modes, hero artwork, stays along the journey (D-035)
+- Look switch (Minimalist / Cinematic) under the mode notice on every page; stored in localStorage, applied before
+  paint (lib/look-boot.ts inline script), no reload, no state loss. Cinematic: forest green / ivory / gold tokens,
+  serif headings, page entrance, animated itinerary rails, card lift, scroll reveals, desktop hero parallax; all off
+  under reduced motion and Rahii "still". Minimalist: original navy UI, decorative photos hidden.
+  Files: lib/look.ts, lib/look-boot.ts, components/shell/LookSwitch.tsx, app/layout.tsx, AppShell.tsx, globals.css.
+- Home hero now uses the user's image prompts/UI2/WhatsApp Image 2026-12-15 at 03.05.25.jpeg: scenic centre
+  cropped, "Arrived" chip removed, public/scenery/hero-journey.webp, captioned as a sample-route illustration.
+- Stays: journey page "Where you'll stay" (components/hotels/StayPlanner.tsx, lib/stays.ts): per stop and
+  destination, multiple stays, check-in / nights / check-out / guests / rooms, add/edit/remove, OSM properties
+  (STATIC + UNAVAILABLE price), provider handoffs (Booking.com and Google Hotels prefilled; MakeMyTrip, Goibibo,
+  OYO, Agoda open their sites), states Selected / Handoff started / user-reported booked / couldn't book.
+  Option page empty state offers the same prefilled searches. Quotes: TravelQuote in the stays header.
+- Tests: new e2e "look switch and stays" in e2e/tracking.spec.ts (passes). Unit 65/65, lint, typecheck, build OK.
+  The home Rahii-line e2e (rahii.spec.ts:23) is intermittent under load (2 of 3 in one repeat run); being checked.
+
+- Server-side stays done (user approved; D-035a): POST/PUT/DELETE /journeys/{id}/stays, stay legs booked like any
+  leg, provider `stay_handoff` (auto-synced; restart the backend once so the row exists). StayPlanner now uses the
+  API. Unit test tests/unit/test_stays.py; API test test_stays_add_edit_remove_and_book_by_handoff.
+
+### Held for the user's approval
+- (none) Hotel prices done with SerpApi Google Hotels (D-036, approved).
+- Real hotel inventory/prices: needs partner/API access (Booking.com Affiliate/Demand API, Agoda, MakeMyTrip/
+  Goibibo partner programmes) and keys. None is available, so only handoffs are shown.
+
+### Still to do
+- Deeper Cinematic layouts for plan results cards, option timeline, booking cards, tracking panel (currently get the
+  Cinematic palette, surfaces, headings and motion, not new compositions); quotes in more empty states.
+- Verification after D-035a (2026-12-17): backend unit 404 passed; ruff clean; stays API test passed on the
+  Supabase test project; frontend lint, typecheck, unit 65/65, build OK; e2e tracking (incl. look switch + stays),
+  workspace, home, showcase, smoke: 26 passed + 1 browser-teardown error in showcase that passed on rerun (5/5).
+  Open: rahii.spec.ts:23 intermittent under load (1 of 4); full DB suite not rerun this session.
+  Action for the user: restart the backend once so the `stay_handoff` provider row is created.
+
+## Session 9f (2026-12-17): Live hotel prices (D-036) and Cinematic screens
+- Backend: app/providers/hotels/serpapi_hotels.py, hotel_service.offers, GET /hotels/offers, shared SerpApi quota;
+  tests tests/unit/providers/test_serpapi_hotels.py (5). One live call verified (Delhi: 12 priced properties).
+- Frontend: components/hotels/LiveHotelOffers.tsx (on request; in each stay and on the option page), option page
+  photo banner + quote, Cinematic CSS for results, itinerary, tracking, calendar, booking. CSP allows Google thumbs.
+- Restart the backend once: new provider rows `stay_handoff` and `serpapi_hotels` are synced at startup.

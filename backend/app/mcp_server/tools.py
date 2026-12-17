@@ -42,15 +42,43 @@ def _err(e: AppError) -> dict[str, Any]:
     return {"error": {"code": e.code, "message": e.message}}
 
 
+def safe(fn):
+    """Every tool returns {"error": {code, message}} instead of raising: rate limit, validation, not found and
+    unexpected failures (no internal detail leaks to the client)."""
+    import functools
+
+    import structlog
+
+    log = structlog.get_logger()
+
+    @functools.wraps(fn)
+    async def wrapper(*args, **kwargs):
+        try:
+            return await fn(*args, **kwargs)
+        except AppError as e:
+            return _err(e)
+        except ValueError as e:
+            return {"error": {"code": "VALIDATION_ERROR", "message": str(e)[:300]}}
+        except Exception:  # noqa: BLE001
+            log.exception("mcp_tool_failed", tool=fn.__name__)
+            return {"error": {"code": "INTERNAL", "message": "The tool failed; try again later."}}
+
+    return wrapper
+
+
+@safe
 async def search_locations(query: str, limit: int = 8) -> dict[str, Any]:
     _limit()
     from app.services import location_service
 
+    if not query.strip():
+        raise ValueError("query must not be empty")
     async with session_scope() as db:
         out = await location_service.search(db, query[:80], None, max(1, min(limit, 20)))
     return {"results": [x.model_dump(mode="json") for x in out]}
 
 
+@safe
 async def plan_journey(
     origin_id: str,
     destination_id: str,
@@ -96,14 +124,16 @@ async def plan_journey(
         return {"error": {"code": "VALIDATION_ERROR", "message": str(e)}}
 
 
+@safe
 async def get_journey_option(option_id: str) -> dict[str, Any]:
     _limit()
     from app.services import search_service
 
+    oid = uuid.UUID(option_id)
     try:
         async with session_scope() as db:
             sess = await demo_session(db)
-            row, _run, ss = await search_service.get_option(db, sess, uuid.UUID(option_id))
+            row, _run, ss = await search_service.get_option(db, sess, oid)
             return search_service.option_out(row, ss.is_demo).model_dump(mode="json")
     except (AppError, ValueError) as e:
         return (
@@ -111,15 +141,17 @@ async def get_journey_option(option_id: str) -> dict[str, Any]:
         )
 
 
+@safe
 async def get_journey_status(journey_id: str) -> dict[str, Any]:
     _limit()
     from app.repositories import journeys as jrepo
     from app.services import journey_service
 
+    jid = uuid.UUID(journey_id)
     try:
         async with session_scope() as db:
             sess = await demo_session(db)
-            j = await jrepo.get_owned(db, uuid.UUID(journey_id), sess.id)
+            j = await jrepo.get_owned(db, jid, sess.id)
             if j is None:
                 raise NotFound("Journey not found.")
             return _jsonable(await journey_service.read_model(db, j))
@@ -129,15 +161,19 @@ async def get_journey_status(journey_id: str) -> dict[str, Any]:
         )
 
 
+@safe
 async def ask_policy(question: str) -> dict[str, Any]:
     _limit()
     from app.agents.llm.router import get_router
     from app.services import planner_service
 
+    if not question.strip():
+        raise ValueError("question must not be empty")
     async with session_scope() as db:
         return await planner_service.policy_answer(db, get_router(), question[:500])
 
 
+@safe
 async def list_demo_scenarios() -> dict[str, Any]:
     _limit()
     from app.services import demo_service

@@ -5,7 +5,7 @@ import uuid
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import Idem, get_db, require_session
+from app.api.deps import BOOKING, Idem, get_db, require_session
 from app.db_models import AppSession
 from app.schemas.common import ERROR_RESPONSES
 from app.schemas.journeys import ChooseOption, ChooseOut, RecoveryOut
@@ -21,7 +21,7 @@ async def get_case(
     return await recovery_service.read(db, session.id, case_id)
 
 
-@router.post("/{case_id}/choose", response_model=ChooseOut)
+@router.post("/{case_id}/choose", response_model=ChooseOut, dependencies=[Depends(BOOKING)])
 async def choose(
     case_id: uuid.UUID,
     body: ChooseOption,

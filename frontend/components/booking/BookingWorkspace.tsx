@@ -2,7 +2,8 @@
 /** Journey booking workspace (§8.2; cinematic stage 6, D-023): the journey as three steps — travellers, bookings,
  * history — beside its progress, map and calendar. Every action is one the server lists for the leg
  * (`leg.actions`); irreversible ones go through ApprovalDialog. Status words come from the backend status only. */
-import { useState, type ReactNode } from "react";
+import { photoForPlace } from "@/lib/destinations";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowsClockwise, ShieldWarning, Stamp } from "@phosphor-icons/react";
@@ -26,7 +27,9 @@ import { TripProgress } from "./TripProgress";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { ModeTag } from "@/components/ui/ModeTag";
 import { CalendarPanel } from "./CalendarPanel";
+import { TripCompleteDialog, arrivalShown, liveTripComplete, markArrivalShown } from "./TripCompleteDialog";
 import { dayDate, time } from "@/lib/format";
+import { StayPlanner } from "@/components/hotels/StayPlanner";
 import { useBusyNotice } from "@/lib/busy";
 
 export function BookingWorkspace({ j, companion }: { j: JourneyOut; companion?: ReactNode }) {
@@ -40,7 +43,32 @@ export function BookingWorkspace({ j, companion }: { j: JourneyOut; companion?: 
   const ret = usePlanReturn(j.id);
   const [approvalId, setApprovalId] = useState<string | null>(null);
   const busy = j.active_saga?.status === "RUNNING";
-  const err = book.error ?? all.error ?? cancel.error ?? opened.error ?? confirm.error ?? disrupt.error ?? ret.error;
+  // Only the latest action's error is shown (D-030): an old "add travellers first" no longer lingers after the
+  // travellers are saved and makes the page look stuck.
+  const mutations = { book, all, cancel, opened, confirm, disrupt, ret };
+  const [lastAction, setLastAction] = useState<keyof typeof mutations | null>(null);
+  const start = (k: keyof typeof mutations) => {
+    for (const [name, m] of Object.entries(mutations)) if (name !== k) m.reset();
+    setLastAction(k);
+  };
+  const err = lastAction ? mutations[lastAction].error : null;
+  // Arrival dialog (D-031): opens by itself once per journey (localStorage mark), from the demo preview's
+  // simulated arrival or, for a Live journey, when every confirmed leg has arrived by schedule.
+  const [arrival, setArrival] = useState<null | "simulated" | "live">(null);
+  const openArrival = useCallback((kind: "simulated" | "live") => {
+    if (arrivalShown(j.id)) return;
+    markArrivalShown(j.id);
+    setArrival(kind);
+  }, [j.id]);
+  const onSimulatedArrival = useCallback(() => openArrival("simulated"), [openArrival]);
+  useEffect(() => {
+    if (j.is_demo) return;
+    const check = () => { if (liveTripComplete(j, Date.now())) openArrival("live"); };
+    check();
+    const t = setInterval(check, 60_000);
+    return () => clearInterval(t);
+  }, [j, openArrival]);
+  const planReturn = () => { start("ret"); ret.mutate(undefined, { onSuccess: (r) => router.push(`/plan/${r.search_session_id}`) }); };
   const pending = j.pending_approvals[0];
   const active = j.legs.filter((l) => l.is_active).sort((a, b) => a.seq - b.seq);
   const replaced = j.legs.filter((l) => !l.is_active);
@@ -62,11 +90,22 @@ export function BookingWorkspace({ j, companion }: { j: JourneyOut; companion?: 
     body: "Creating a new search for the way back. It opens in a moment.",
   } : null);
 
+  const photo = photoForPlace(j.destination_id);
   return (
     <section aria-labelledby="jh" className="journey-page">
       <Link href="/journeys" className="back-link"><ArrowLeft aria-hidden size={16} /> All journeys</Link>
 
-      <header className="journey-head">
+      <header className={`journey-head ${photo ? "has-photo" : ""}`}>
+        {photo && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element -- Commons serves pre-sized thumbnails (D-033) */}
+            <img src={photo.src.replace("/500px-", "/960px-")} srcSet={photo.srcSet} sizes="(min-width: 1200px) 1200px, 100vw" alt=""
+              width={960} height={600} className="journey-head-img" onError={(e) => { e.currentTarget.hidden = true; }} />
+            <a className="journey-head-credit" href={photo.credit.source} target="_blank" rel="noopener noreferrer">
+              {photo.name}. Photo: {photo.credit.author}, {photo.credit.license}
+            </a>
+          </>
+        )}
         <div className="min-w-0 grid gap-2">
           <h1 id="jh" className="option-title">{j.title}</h1>
           <p className="option-meta">
@@ -116,7 +155,7 @@ export function BookingWorkspace({ j, companion }: { j: JourneyOut; companion?: 
             <div className="step-row">
               <h2 id="step-book" className="step-h"><span className="step-n" aria-hidden>2</span>Bookings</h2>
               {j.can_book_all && (
-                <Button isDisabled={!j.travellers_complete || all.isPending || busy} onPress={() => all.mutate(undefined)} className="btn btn-primary">
+                <Button isDisabled={!j.travellers_complete || all.isPending || busy} onPress={() => { if (all.isPending) return; start("all"); all.mutate(undefined); }} className="btn btn-primary">
                   {all.isPending ? "Starting…" : j.is_demo ? "Book all remaining legs (demo)" : "Start booking all legs"}
                 </Button>
               )}
@@ -128,14 +167,15 @@ export function BookingWorkspace({ j, companion }: { j: JourneyOut; companion?: 
                 <LegBookingCard
                   key={leg.id}
                   leg={leg}
-                  busy={busy || book.isPending}
-                  onBook={() => book.mutate(leg.id)}
-                  onCancel={() => cancel.mutate(leg.id, { onSuccess: (a) => setApprovalId((a as { id: string }).id) })}
-                  onHandoffOpened={() => opened.mutate(leg.id)}
-                  onHandoffConfirm={(outcome, reference) => confirm.mutate({ legId: leg.id, outcome, reference })}
+                  busy={(leg.booking_mode === "HANDOFF" ? false : busy) || book.isPending || confirm.isPending}
+                  travellersComplete={j.travellers_complete}
+                  onBook={() => { if (book.isPending) return; start("book"); book.mutate(leg.id); }}
+                  onCancel={() => { start("cancel"); cancel.mutate(leg.id, { onSuccess: (a) => setApprovalId((a as { id: string }).id) }); }}
+                  onHandoffOpened={() => { start("opened"); opened.mutate(leg.id); }}
+                  onHandoffConfirm={(outcome, reference) => { start("confirm"); confirm.mutate({ legId: leg.id, outcome, reference }); }}
                   demoControls={
                     j.is_demo && leg.status === "CONFIRMED" ? (
-                      <Button className="btn btn-demo sim-hatch" onPress={() => disrupt.mutate(leg.id)} isDisabled={disrupt.isPending}>
+                      <Button className="btn btn-demo sim-hatch" onPress={() => { start("disrupt"); disrupt.mutate(leg.id); }} isDisabled={disrupt.isPending}>
                         Disrupt this leg now (demo)
                       </Button>
                     ) : null
@@ -148,12 +188,14 @@ export function BookingWorkspace({ j, companion }: { j: JourneyOut; companion?: 
                 <summary>Replaced legs ({replaced.length})</summary>
                 <div className="mt-2 grid gap-2">
                   {replaced.map((leg) => (
-                    <LegBookingCard key={leg.id} leg={leg} busy onBook={() => {}} onCancel={() => {}} onHandoffOpened={() => {}} onHandoffConfirm={() => {}} />
+                    <LegBookingCard key={leg.id} leg={leg} busy travellersComplete={j.travellers_complete} onBook={() => {}} onCancel={() => {}} onHandoffOpened={() => {}} onHandoffConfirm={() => {}} />
                   ))}
                 </div>
               </details>
             )}
           </section>
+
+          <StayPlanner j={j} />
 
           <section aria-labelledby="step-hist" className="step">
             <h2 id="step-hist" className="step-h"><span className="step-n" aria-hidden>3</span>History</h2>
@@ -162,14 +204,14 @@ export function BookingWorkspace({ j, companion }: { j: JourneyOut; companion?: 
         </div>
 
         <aside className="option-aside" aria-label="Trip overview">
-          <TripProgress j={j} />
+          <TripProgress j={j} onSimulatedArrival={onSimulatedArrival} />
           <section aria-labelledby="tools-h" className="summary-card">
             <h2 id="tools-h" className="summary-title">Take it with you</h2>
             <div className="grid gap-2">
               <CalendarPanel j={j} />
               {!j.parent_journey_id && (
                 <Button className="btn btn-secondary justify-center" isDisabled={ret.isPending}
-                  onPress={() => ret.mutate(undefined, { onSuccess: (r) => router.push(`/plan/${r.search_session_id}`) })}>
+                  onPress={planReturn}>
                   <ArrowsClockwise aria-hidden size={18} /> {ret.isPending ? "Starting…" : "Plan the return trip"}
                 </Button>
               )}
@@ -177,6 +219,15 @@ export function BookingWorkspace({ j, companion }: { j: JourneyOut; companion?: 
           </section>
         </aside>
       </div>
+      {arrival && (
+        <TripCompleteDialog
+          j={j}
+          simulated={arrival === "simulated"}
+          onClose={() => setArrival(null)}
+          onPlanReturn={j.parent_journey_id ? undefined : planReturn}
+          returnPending={ret.isPending}
+        />
+      )}
       {approvalId && <ApprovalDialog approvalId={approvalId} journeyId={j.id} onClose={() => setApprovalId(null)} />}
     </section>
   );

@@ -1,5 +1,8 @@
 /** About (cinematic stage 10, D-023): how a plan is made, what every label means, Demo vs Live, privacy, and the
  * sources and credits behind the data, maps, photos and artwork. Facts here mirror docs/DATA_SOURCES.md. */
+import { PhotoBanner } from "@/components/ui/PhotoBanner";
+import { RahiiFigure } from "@/components/home/RahiiFigure";
+import { FORT_PHOTO } from "@/lib/destinations";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProvenanceBadge } from "@/components/provenance/ProvenanceBadge";
@@ -34,13 +37,14 @@ const SOURCES = [
 export default function About() {
   return (
     <article className="about-page" aria-labelledby="h1">
-      <header className="about-intro">
-        <h1 id="h1" className="option-title">A travel planner that shows its working</h1>
+      <PhotoBanner photo={{ ...FORT_PHOTO }} eyebrow="About MargDarshak" aside={<RahiiFigure size={130} />}>
+        <h1 id="h1" className="page-title">A travel planner that shows its working</h1>
         <p className="about-lead">
           MargDarshak plans a whole journey across India: bus, train, flight and a place to stay, as one connected route.
           Every price and time carries a label saying where it came from, so you always know what is real, what is estimated and what is only a demo.
         </p>
-      </header>
+        <Link href="/destinations" className="place-cta banner-cta">Explore India</Link>
+      </PhotoBanner>
 
       <section aria-labelledby="how-h" className="about-section">
         <h2 id="how-h" className="step-h">How a plan is made</h2>

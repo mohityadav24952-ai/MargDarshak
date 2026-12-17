@@ -6,7 +6,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import Idem, get_db, require_session
+from app.api.deps import PROVIDER, Idem, get_db, require_session
 from app.db_models import AppSession
 from app.schemas.common import ERROR_RESPONSES
 from app.schemas.search import AlternativesOut, HandoffLinksOut, OptionOut, SwapLegIn, SwapLegOut
@@ -23,7 +23,9 @@ async def get_option(
     return await search_service.option_detail(db, row, ss.is_demo)
 
 
-@router.get("/{option_id}/legs/{seq}/alternatives", response_model=AlternativesOut)
+@router.get(
+    "/{option_id}/legs/{seq}/alternatives", response_model=AlternativesOut, dependencies=[Depends(PROVIDER)]
+)
 async def alternatives(
     option_id: uuid.UUID,
     seq: int,
@@ -36,7 +38,9 @@ async def alternatives(
     return await search_service.alternatives(db, row, ss, run, seq, filters, sort)
 
 
-@router.post("/{option_id}/legs/{seq}/handoff-link", response_model=HandoffLinksOut)
+@router.post(
+    "/{option_id}/legs/{seq}/handoff-link", response_model=HandoffLinksOut, dependencies=[Depends(PROVIDER)]
+)
 async def handoff_link(
     option_id: uuid.UUID,
     seq: int,
@@ -51,7 +55,7 @@ async def handoff_link(
     return await idem(work)
 
 
-@router.post("/{option_id}/swap-leg", response_model=SwapLegOut)
+@router.post("/{option_id}/swap-leg", response_model=SwapLegOut, dependencies=[Depends(PROVIDER)])
 async def swap_leg(
     option_id: uuid.UUID,
     body: SwapLegIn,

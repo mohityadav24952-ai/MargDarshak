@@ -96,7 +96,7 @@ test("phone location: opt-in, labelled as the phone, estimates a risky connectio
   await mockApi(page, { trip: trainTrip, requests });
   await page.goto(`/journeys/${J}`);
 
-  const block = page.getByRole("region", { name: "Your phone’s location" });
+  const block = page.getByRole("region", { name: "Device location" });
   await expect(block).toContainText("not where the train is");
   await block.getByRole("button", { name: "Share my location" }).click();
   await expect(block).toContainText("(straight line) from New Delhi");
@@ -104,7 +104,7 @@ test("phone location: opt-in, labelled as the phone, estimates a risky connectio
   await expect(block.locator('[data-provenance="ESTIMATED"]')).toBeVisible();
   await expect(block.getByRole("alert")).toContainText("connection to IndiGo 6E2131");
   await expect(block.getByRole("alert")).toContainText("the plan needs 60 min");
-  await expect(page.getByRole("img", { name: "Your phone’s location" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Device location" })).toBeVisible();
   await block.scrollIntoViewIfNeeded();
   await page.screenshot({ path: "test-results/showcase/20-phone-tracking.png", fullPage: true });
 
@@ -117,7 +117,7 @@ test("phone location: opt-in, labelled as the phone, estimates a risky connectio
 
   await block.getByRole("button", { name: "Stop sharing" }).click();
   await expect(block.getByRole("button", { name: "Share my location" })).toBeVisible();
-  await expect(page.getByRole("img", { name: "Your phone’s location" })).toHaveCount(0);
+  await expect(page.getByRole("img", { name: "Device location" })).toHaveCount(0);
 });
 
 test("phone location: a denied permission explains how to allow it", async ({ page, context }) => {
@@ -130,7 +130,7 @@ test("phone location: a denied permission explains how to allow it", async ({ pa
     });
   });
   await page.goto(`/journeys/${J}`);
-  const block = page.getByRole("region", { name: "Your phone’s location" });
+  const block = page.getByRole("region", { name: "Device location" });
   await block.getByRole("button", { name: "Share my location" }).click();
   await expect(block).toContainText("Location permission is blocked for this site");
 });
@@ -186,4 +186,80 @@ test("calendar: only confirmed tickets are offered; unconfirmed legs say why", a
   // Reminders: at most three.
   await cal.getByLabel("15 min before").check();
   await expect(cal.getByLabel("30 min before")).toBeDisabled();
+});
+
+test("look switch and stays (D-035): mode persists without losing the page; a stop stay is added, edited and removed via the API", async ({ page }) => {
+  // Stateful fixture: the stay endpoints change this copy of the journey like the server would.
+  const trip = structuredClone(trainTrip) as unknown as { legs: Record<string, unknown>[] };
+  const calls: string[] = [];
+  const stayLeg = (id: string, b: { city_id: string; check_in: string; check_out: string; guests: number; rooms: number }) => ({
+    id, seq: 9, kind: "stay", mode: "HOTEL", status: "NOT_STARTED", booking_mode: "HANDOFF", offer_provider_id: "stay_handoff",
+    service_name: "Stay in Delhi", from_location_id: null, to_location_id: null, from_city: b.city_id, to_city: b.city_id,
+    depart_at: `${b.check_in}T08:30:00Z`, arrive_at: `${b.check_out}T05:30:00Z`, price_min_minor: null, price_max_minor: null,
+    provenance: { schedule: tag("STATIC"), price: tag("UNAVAILABLE"), availability: tag("UNAVAILABLE"), booking: tag("HANDOFF") },
+    handoff_url: "https://www.booking.com/searchresults.html?ss=Delhi", is_active: true, replaced_by_leg_id: null, is_simulated: false,
+    version: 0, actions: ["book"], active_booking: null, property: null, room: null, party: { guests: b.guests, rooms: b.rooms },
+  });
+  await mockApi(page, { trip });
+  let offerCalls = 0;
+  await page.route(/\/api\/v1\/hotels\/offers/, (r) => {
+    offerCalls += 1;
+    return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+      city_id: "city:delhi", check_in: "2026-01-01", check_out: "2026-01-03", adults: 3, source: "Google Hotels via SerpApi",
+      search_url: "https://www.google.com/travel/search?q=hotels", label: "LIVE", fetched_at: new Date().toISOString(), reason: null,
+      offers: [{ name: "Fixture Residency", type: "hotel", per_night_minor: 320000, total_minor: 640000, total_before_taxes_minor: null,
+        rating: 4.2, reviews: 812, hotel_class: 4, amenities: ["Free Wi-Fi"], check_in_time: null, check_out_time: null, thumbnail: null,
+        sources: [{ source: "Fixture OTA", per_night_minor: 315000 }], link: "https://example.test/hotel" }] }) });
+  });
+  await page.route(/\/api\/v1\/(hotels\/search|journeys\/[^/]+\/stays)/, async (r) => {
+    const req = r.request(); const url = new URL(req.url());
+    const json = (b: unknown, status = 200) => r.fulfill({ status, contentType: "application/json", body: JSON.stringify(b) });
+    if (url.pathname.endsWith("/hotels/search")) return json({ city_id: "city:delhi", check_in: "2026-01-01", check_out: "2026-01-02", is_demo: false, note: null,
+      attribution: "© OpenStreetMap contributors",
+      properties: [{ id: "osm:1", name: "Fixture Guest House", kind: "guest_house", address: "Paharganj", stars: null, handoff_url: "https://example.test/stay", room_offers: [] }] });
+    calls.push(`${req.method()} ${req.headers()["idempotency-key"] ? "keyed" : "NO-KEY"}`);
+    const legId = url.pathname.split("/stays/")[1];
+    if (req.method() === "POST") trip.legs.push(stayLeg("stay-1", req.postDataJSON()));
+    if (req.method() === "PUT") trip.legs = trip.legs.map((l) => (l.id === legId ? stayLeg(legId!, req.postDataJSON()) : l));
+    if (req.method() === "DELETE") trip.legs = trip.legs.filter((l) => l.id !== legId);
+    return json(trip, req.method() === "POST" ? 201 : 200);
+  });
+  await page.goto(`/journeys/${J}`);
+  const look = page.getByRole("radiogroup", { name: "Look" });
+  await expect(page.locator("html")).toHaveAttribute("data-look", "cinematic");
+  await look.getByRole("radio", { name: "Minimalist" }).check({ force: true });
+  await expect(page.locator("html")).toHaveAttribute("data-look", "minimal");
+  await expect(page).toHaveURL(new RegExp(`/journeys/${J}$`));
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-look", "minimal");
+  await page.getByRole("radiogroup", { name: "Look" }).getByRole("radio", { name: "Cinematic" }).check({ force: true });
+  await expect(page.locator("html")).toHaveAttribute("data-look", "cinematic");
+
+  const stays = page.getByRole("region", { name: "Where you'll stay" });
+  await expect(stays).toContainText("Delhi stop, arrive");
+  await stays.getByRole("button", { name: "Add a stay at this stop" }).first().click();
+  const form = stays.getByRole("form", { name: "Stay in Delhi" });
+  await form.getByLabel("Nights").fill("2");
+  await form.getByLabel("Guests").fill("3");
+  await form.getByRole("button", { name: "Save stay" }).click();
+  await expect(stays.getByRole("heading", { name: "2 nights in Delhi" })).toBeVisible();
+  await expect(stays).toContainText("3 guests");
+  await expect(stays).toContainText("Not booked yet");
+  await expect(stays.getByRole("link", { name: /^Booking\.com/ })).toHaveAttribute("href", /ss=Delhi&checkin=\d{4}-\d\d-\d\d&checkout=\d{4}-\d\d-\d\d&group_adults=3&no_rooms=1/);
+  await expect(stays.getByText("Fixture Guest House")).toBeVisible();
+  expect(offerCalls).toBe(0); // live prices spend shared quota: only on request
+  await stays.getByRole("button", { name: "Show live hotel prices in Delhi" }).click();
+  const live = stays.getByRole("region", { name: "Live hotel prices in Delhi" });
+  await expect(live).toContainText("Fixture Residency");
+  await expect(live).toContainText("₹6,400");
+  await expect(live).toContainText("4.2 on Google (812 reviews)");
+  await expect(live.getByText("Live", { exact: true }).first()).toBeVisible();
+  await expect(live.getByRole("link", { name: /View and book/ })).toHaveAttribute("href", "https://example.test/hotel");
+  await stays.getByRole("button", { name: "Edit dates" }).click();
+  await stays.getByRole("form", { name: "Stay in Delhi" }).getByLabel("Nights").fill("1");
+  await stays.getByRole("button", { name: "Save stay" }).click();
+  await expect(stays.getByRole("heading", { name: "1 night in Delhi" })).toBeVisible();
+  await stays.getByRole("button", { name: "Remove stay" }).click();
+  await expect(stays.getByRole("heading", { name: "1 night in Delhi" })).toHaveCount(0);
+  expect(calls).toEqual(["POST keyed", "PUT keyed", "DELETE keyed"]);
 });

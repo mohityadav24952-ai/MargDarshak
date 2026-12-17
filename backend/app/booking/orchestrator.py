@@ -6,6 +6,7 @@ Every POST is idempotent at the API layer; the click is the consent (BOOK_REQUES
 
 from __future__ import annotations
 
+import re
 import uuid
 from typing import Any
 
@@ -25,6 +26,23 @@ from app.repositories import saga as saga_repo
 from app.services import due
 
 BOOKABLE = {S.NOT_STARTED, S.FAILED}
+
+# A supplier reference as printed on a ticket: PNR, booking ID or confirmation code. Letters, digits and simple
+# separators, at least one digit, so a filler word ("done", "ok", "yes") is never stored as a confirmation.
+_REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 /_-]{2,63}$")
+
+
+def clean_reference(reference: str | None) -> str:
+    ref = (reference or "").strip()
+    if not ref:
+        raise ValidationFailed("Enter the booking reference from the supplier.")
+    if not _REF_RE.fullmatch(ref) or not any(c.isdigit() for c in ref):
+        raise ValidationFailed(
+            "That does not look like a booking reference. Copy the PNR or booking ID from the supplier's "
+            "confirmation (letters and digits, for example 4512367890 or TS7K2M91).",
+            details={"field": "reference"},
+        )
+    return ref
 
 
 async def _ensure_travellers(db: AsyncSession, journey: Journey) -> None:
@@ -189,8 +207,7 @@ async def handoff_confirm(
         raise NotFound("Leg not found.")
     now = clock.now()
     if outcome == "booked":
-        if not reference or not reference.strip():
-            raise ValidationFailed("Enter the booking reference from the supplier.")
+        reference = clean_reference(reference)
         if leg.status == S.HANDOFF_REQUIRED:
             await steps_mod.leg_transition(db, journey, leg, E.HANDOFF_OPENED, "user")
         if leg.status != S.AWAITING_EXTERNAL_CONFIRMATION:
@@ -203,7 +220,7 @@ async def handoff_confirm(
             idempotency_key=f"user:{uuid.uuid4().hex}",
             status="CONFIRMED",
             confirmation_source="USER_REPORTED",
-            supplier_ref=reference.strip()[:64],
+            supplier_ref=reference,
             price_basis={"reported_by_user": True},
             requested_at=now,
             confirmed_at=now,

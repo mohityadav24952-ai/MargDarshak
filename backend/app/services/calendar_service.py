@@ -27,6 +27,7 @@ from app import clock
 from app.db_models import Booking, Journey
 from app.repositories import journeys as jrepo
 from app.repositories import locations as locrepo
+from app.services.search_service import city_names, humanize_place_ids, place_label
 
 IST = ZoneInfo("Asia/Kolkata")
 GOOGLE_TEMPLATE = "https://calendar.google.com/calendar/render"
@@ -76,6 +77,7 @@ async def events(db: AsyncSession, j: Journey) -> dict[str, Any]:
     places = await locrepo.get_many(
         db, sorted({x for leg in legs for x in (leg.from_location_id, leg.to_location_id) if x})
     )
+    names = await city_names(db)
 
     def place(loc_id: str | None, city: str | None) -> str:
         p = places.get(loc_id or "")
@@ -89,7 +91,7 @@ async def events(db: AsyncSession, j: Journey) -> dict[str, Any]:
         reason = exclusion_reason(leg.status, b, j.is_demo, bool(leg.depart_at and leg.arrive_at))
         snap = leg.offer_snapshot or {}
         name = snap.get("service_name") or MODE_WORD.get(leg.mode, leg.mode.title())
-        route = f"{snap.get('from_city') or '?'} to {snap.get('to_city') or '?'}"
+        route = f"{place_label(names, snap.get('from_city'))} to {place_label(names, snap.get('to_city'))}"
         if reason or b is None or leg.depart_at is None or leg.arrive_at is None:
             left_out.append(
                 {
@@ -151,12 +153,14 @@ def google_link(title: str, start: datetime, end: datetime, details: str, locati
     return f"{GOOGLE_TEMPLATE}?{urlencode(q)}"
 
 
-def whole_journey(j: Journey, evs: list[dict[str, Any]]) -> dict[str, Any] | None:
+def whole_journey(
+    j: Journey, evs: list[dict[str, Any]], names: dict[str, str] | None = None
+) -> dict[str, Any] | None:
     if not evs:
         return None
     first, last = evs[0], evs[-1]
     demo = any(e["is_demo_booking"] for e in evs)
-    title = f"{'[Demo] ' if demo else ''}{j.title}"
+    title = f"{'[Demo] ' if demo else ''}{humanize_place_ids(j.title, names or {})}"
     lines = [f"{len(evs)} confirmed {'leg' if len(evs) == 1 else 'legs'}:"]
     for e in evs:
         lines.append(f"- {e['title']}: {_ist(e['start'])} to {_ist(e['end'])}")
@@ -185,7 +189,7 @@ async def calendar(db: AsyncSession, j: Journey) -> dict[str, Any]:
         "is_demo": j.is_demo,
         "events": evs,
         "left_out": data["left_out"],
-        "whole_journey": whole_journey(j, evs),
+        "whole_journey": whole_journey(j, evs, await city_names(db)),
         "all_confirmed": total > 0 and not data["left_out"],
         "reminder_choices": list(ALLOWED_REMINDERS),
         "default_reminders": list(DEFAULT_REMINDERS),

@@ -3,7 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import Idem, get_db, ip_rate_limit, require_session
+from app.api.deps import WRITE, Idem, get_db, ip_rate_limit, require_session
 from app.db_models import AppSession
 from app.schemas.common import ERROR_RESPONSES
 from app.schemas.sessions import SessionCreated, SessionOut, SessionPatch
@@ -30,7 +30,7 @@ async def get_me(session: AppSession = Depends(require_session)) -> SessionOut:
     return session_service.to_out(session)
 
 
-@router.patch("/me", response_model=SessionOut)
+@router.patch("/me", response_model=SessionOut, dependencies=[Depends(WRITE)])
 async def patch_me(
     patch: SessionPatch,
     idem: Idem = Depends(),

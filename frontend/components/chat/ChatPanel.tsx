@@ -12,6 +12,9 @@ import { RequirementSummary } from "./RequirementSummary";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useAppStore } from "@/lib/store";
 
+/** Starting points; sent as ordinary chat text through the same request. */
+const SUGGESTIONS = ["Kal Delhi se Jaipur, 2 log", "Mumbai to Goa next Friday, under ₹6,000", "Bengaluru to Udaipur, 3 adults"];
+
 export function ChatPanel() {
   const router = useRouter();
   const setLast = useAppStore((s) => s.setLastSearchId);
@@ -24,6 +27,18 @@ export function ChatPanel() {
     content: m.content as string,
     citations: ((m.meta as { citations?: Citation[] } | undefined)?.citations ?? []) as Citation[],
   }));
+  const send = (text: string) =>
+    turn.mutate(
+      { searchId, text },
+      {
+        onSuccess: ({ searchId: id, turn: t }) => {
+          setSearchId(id);
+          setLast(id);
+          setLastTurn(t);
+          if (t.run_id) router.push(`/plan/${id}?run=${t.run_id}`);
+        },
+      },
+    );
   return (
     <section aria-labelledby="chat-h" className="grid gap-3 rounded-[var(--radius-md)] border border-line bg-surface p-3">
       <div className="flex items-center gap-3">
@@ -37,22 +52,17 @@ export function ChatPanel() {
       <ChatThread messages={msgs} />
       {last && <RequirementSummary state={last.state} />}
       {turn.isError && <ErrorState error={turn.error} />}
+      {msgs.length === 0 && (
+        <div className="chat-suggest" role="group" aria-label="Try asking">
+          {SUGGESTIONS.map((t) => (
+            <button key={t} type="button" className="dest-chip" disabled={turn.isPending} onClick={() => send(t)}>{t}</button>
+          ))}
+        </div>
+      )}
       <ChatComposer
         busy={turn.isPending}
         placeholder="Where are you going, when, and how many people?"
-        onSend={(text) =>
-          turn.mutate(
-            { searchId, text },
-            {
-              onSuccess: ({ searchId: id, turn: t }) => {
-                setSearchId(id);
-                setLast(id);
-                setLastTurn(t);
-                if (t.run_id) router.push(`/plan/${id}?run=${t.run_id}`);
-              },
-            },
-          )
-        }
+        onSend={(text) => send(text)}
       />
     </section>
   );

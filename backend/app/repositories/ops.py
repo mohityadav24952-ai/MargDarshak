@@ -117,6 +117,21 @@ async def complete_idempotency(
     )
 
 
+async def release_stale_idempotency(
+    db: AsyncSession, session_id: uuid.UUID, key: str, older_than: datetime
+) -> bool:
+    """Delete an unfinished reservation older than `older_than` (its request died with the process)."""
+    res = await db.execute(
+        delete(ApiIdempotency).where(
+            ApiIdempotency.session_id == session_id,
+            ApiIdempotency.key == key,
+            ApiIdempotency.status_code.is_(None),
+            ApiIdempotency.created_at < older_than,
+        )
+    )
+    return bool(res.rowcount)
+
+
 async def delete_idempotency(db: AsyncSession, session_id: uuid.UUID, key: str) -> None:
     await db.execute(
         delete(ApiIdempotency).where(ApiIdempotency.session_id == session_id, ApiIdempotency.key == key)

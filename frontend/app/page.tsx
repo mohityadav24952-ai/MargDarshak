@@ -1,44 +1,77 @@
 "use client";
-/** Home (D-023, cinematic direction approved 2026-12-15): a night scene with India in relief (3D on capable
- * devices, SVG otherwise) marking only the places the traveller picked, Rahii on a ledge with one contextual
- * line, the editorial headline, and the planner (form or chat, both real) overlapping the scene. A heritage photo
- * of the destination replaces the drawn sky once one is chosen. No route, vehicle or price appears before a search. */
-import { useCallback, useEffect, useState } from "react";
-import { preload } from "react-dom";
+/** Home (D-033, D-035): the train-and-plane route illustration (user-supplied artwork, cropped) behind the header, the editorial
+ * headline, the one primary Rahii on a ledge, and the real planner (form or chat) floating over the photo's foot.
+ * Below: Explore India (8 of the 20 destinations, each opening the planner with that place set), Why MargDarshak, and
+ * a quiet second Rahii. No route, vehicle or price appears before a search. */
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Tab, TabList, TabPanel, Tabs } from "react-aria-components";
-import { AirplaneTilt, Bed, Bus, ChatCircleText, Compass, Train } from "@phosphor-icons/react";
-import { SearchForm, type PlannerRoute } from "@/components/search/SearchForm";
+import { ArrowRight, ChatCircleText, Compass } from "@phosphor-icons/react";
+import { SearchForm, type PlannerPrefill, type PlannerRoute } from "@/components/search/SearchForm";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { HeritageBackdrop } from "@/components/heritage/HeritageBackdrop";
 import { Ledge } from "@/components/heritage/Ledge";
-import { HeroIndiaMap } from "@/components/map/HeroIndiaMap";
-import { RELIEF_TEXTURE } from "@/components/map/IndiaRelief";
-import { CompassRose } from "@/components/brand/CompassRose";
 import { Rahii } from "@/components/rahii/Rahii";
 import { usePlannerBridge } from "@/components/rahii/bridges";
-import { TravelQuote } from "@/components/content/TravelQuote";
+import { DestinationCard } from "@/components/home/DestinationCard";
+import { WhyMargDarshak } from "@/components/home/WhyMargDarshak";
+import { RahiiCompanion } from "@/components/home/RahiiCompanion";
 import { contextFor } from "@/lib/content/selector";
 import { destinationThemes } from "@/lib/quotes";
+import { DESTINATIONS, FEATURED, destinationBySlug, type Destination } from "@/lib/destinations";
 
-const FEATURES = [
-  { icon: Train, title: "Trains", note: "Timetables to plan, booking on IRCTC" },
-  { icon: AirplaneTilt, title: "Flights", note: "Fares labelled with their source" },
-  { icon: Bus, title: "Buses", note: "Combined with rail and air" },
-  { icon: Bed, title: "Hotels", note: "Near where you arrive" },
-  { icon: ChatCircleText, title: "Plan by chatting", note: "In English or Hinglish" },
-];
+function Tricolour() {
+  return (
+    <svg aria-hidden viewBox="0 0 18 12" width="18" height="12" className="tricolour">
+      <rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" />
+      <rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.5" fill="none" stroke="#000080" strokeWidth="0.6" />
+    </svg>
+  );
+}
+
+const featured = FEATURED.map((s) => destinationBySlug(s)).filter((d): d is Destination => d !== null);
 
 export default function Home() {
-  // Perf (D-025): the relief texture is the hero's largest image; fetch it with the HTML, not after hydration.
-  preload(RELIEF_TEXTURE, { as: "image", fetchPriority: "high" });
   const [route, setRoute] = useState<PlannerRoute>({ from: null, to: null, travellers: 1 });
   const [firstVisit, setFirstVisit] = useState(false);
+  const [prefill, setPrefill] = useState<PlannerPrefill | null>(null);
+  const [note, setNote] = useState("");
+  const plannerRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // The photo starts at the top of the page, behind the header and the mode notice: measure how far down this
+  // page begins and pull the photo layer up by that much.
+  useLayoutEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const set = () => el.style.setProperty("--landing-top", `${Math.max(0, el.getBoundingClientRect().top + window.scrollY)}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(document.body);
+    return () => ro.disconnect();
+  }, []);
+
+  const pick = useCallback((d: Destination, scroll = true) => {
+    setPrefill({ to: { id: d.plan.cityId, kind: "city", name: d.plan.cityName, city_id: null, city_name: null, code: null, state: d.region }, key: Date.now() });
+    setNote(d.plan.straightKm
+      ? `MargDarshak doesn't plan to ${d.name} yet, so the destination is set to ${d.plan.cityName}, the nearest city it covers (about ${d.plan.straightKm} km away in a straight line). Now choose where you're starting from.`
+      : `Destination set to ${d.name}. Now choose where you're starting from.`);
+    if (scroll) {
+      const el = plannerRef.current;
+      el?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+      window.setTimeout(() => el?.querySelector<HTMLInputElement>('[role="combobox"]')?.focus({ preventScroll: true }), 50);
+    }
+  }, []);
+
   useEffect(() => {
     try {
       setFirstVisit(!localStorage.getItem("md.visited"));
       localStorage.setItem("md.visited", "1");
     } catch { /* private mode */ }
-  }, []);
+    const d = destinationBySlug(new URLSearchParams(window.location.search).get("to"));
+    if (d) pick(d);
+  }, [pick]);
+
   const onRouteChange = useCallback((r: PlannerRoute) => setRoute(r), []);
   const destId = route.to ? route.to.city_id ?? route.to.id : null;
   const originId = route.from ? route.from.city_id ?? route.from.id : null;
@@ -50,75 +83,74 @@ export default function Home() {
   usePlannerBridge(originId, destId);
 
   return (
-    <div className="home">
-      <section aria-labelledby="h1" className="hero">
-        <div className="hero-scene">
-          <HeritageBackdrop destinationId={destId} originId={originId} destinationName={destName} />
-          <div aria-hidden className="cloud cloud-a" />
-          <div aria-hidden className="cloud cloud-b" />
-          <div aria-hidden className="cloud cloud-c" />
-        </div>
-        <HeroIndiaMap originId={originId} destinationId={destId} />
-        <CompassRose className="hero-compass" />
+    <div className="landing" ref={rootRef}>
+      <div className="landing-sky">
+        {/* eslint-disable-next-line @next/next/no-img-element -- static WebP in /public, already sized (D-035) */}
+        <img src="/scenery/hero-journey.webp" alt="" width={670} height={625} fetchPriority="high" decoding="async" className="landing-art" />
+        {destId && <div className="landing-heritage"><HeritageBackdrop destinationId={destId} originId={originId} destinationName={destName} /></div>}
+      </div>
 
-        <div className="hero-stage">
-          <div className="hero-companion">
-            <Rahii size={180} context={context} contextKey={destId ?? ""} themes={themes} partySize={party} />
-            <Ledge className="hero-ledge" />
-          </div>
-          <div className="hero-copy">
-            <p className="hero-kicker">{chosen ? "Your journey" : "Not just a journey…"}</p>
-            <h1 id="h1" className="hero-title">
-              {chosen && route.from && route.to ? (
-                <span className="route-title">
-                  <span>{route.from.city_name ?? route.from.name}</span>
-                  <span aria-hidden className="route-arrow">→</span>
-                  <span className="sr-only"> to </span>
-                  <span>{destName}</span>
-                </span>
-              ) : (
-                <>A deeper exploration of <span className="hero-accent">India</span></>
-              )}
-            </h1>
-            <svg className="hero-rule" viewBox="0 0 240 16" aria-hidden focusable="false">
-              <path d="M2 12 C 70 2, 160 2, 238 9" fill="none" stroke="var(--gold)" strokeWidth="1.6" strokeLinecap="round" />
-            </svg>
-            <p className="hero-sub">Bus, train, flight and hotel planned as one journey. Every price and time shows where it came from.</p>
-          </div>
+      <section aria-labelledby="h1" className="landing-hero">
+        <div className="landing-copy">
+          <p className="landing-eyebrow"><Tricolour />{chosen ? "Your journey" : "Discover India"}</p>
+          <h1 id="h1" className="landing-title">
+            {chosen && route.from && route.to ? (
+              <span className="route-title">
+                <span>{route.from.city_name ?? route.from.name}</span>
+                <span aria-hidden className="route-arrow">→</span>
+                <span className="sr-only"> to </span>
+                <span>{destName}</span>
+              </span>
+            ) : (
+              <>India is waiting.<br /><em className="landing-accent">Find your way.</em></>
+            )}
+          </h1>
+          <p className="landing-sub">From mountain mornings to coastal sunsets. One journey, thoughtfully planned.</p>
         </div>
-
-        <div className="hero-planner">
-          <Tabs className="planner-tabs" defaultSelectedKey="form">
-            <TabList aria-label="How to plan" className="planner-tablist">
-              <Tab id="form" className="planner-tab"><Compass aria-hidden size={18} />Plan a journey</Tab>
-              <Tab id="chat" className="planner-tab"><ChatCircleText aria-hidden size={18} />Plan by chatting</Tab>
-            </TabList>
-            <TabPanel id="form" shouldForceMount className="planner-panel">
-              <SearchForm onRouteChange={onRouteChange} />
-            </TabPanel>
-            <TabPanel id="chat" shouldForceMount className="planner-panel planner-panel-chat">
-              <ChatPanel />
-            </TabPanel>
-          </Tabs>
+        <div className="landing-rahii">
+          <Rahii size={180} side="left" context={context} contextKey={destId ?? ""} themes={themes} partySize={party} />
+          <Ledge className="landing-ledge" />
         </div>
-
-        <ul className="hero-features" aria-label="What you can plan">
-          {FEATURES.map(({ icon: Icon, title, note }) => (
-            <li key={title}>
-              <Icon aria-hidden size={26} weight="light" />
-              <span><strong>{title}</strong><span>{note}</span></span>
-            </li>
-          ))}
-        </ul>
+        {!destId && <p className="landing-photo-credit">Illustration of a sample route, not live data</p>}
       </section>
 
-      <section className="home-secondary" aria-labelledby="companion-h">
-        <TravelQuote context={destId ? "destination_selected" : firstVisit ? "welcome" : "home"} themes={themes} partySize={party} />
-        <div className="home-companion">
-          <h2 id="companion-h" className="signature">With Rahii, your travel companion</h2>
-          <p className="text-ink-muted">Rahii reacts to what happens on each screen: searches, bookings and anything that needs your attention. You can hide Rahii or turn off its speech and movement at the bottom of the page.</p>
+      <div className="landing-planner" id="plan" ref={plannerRef}>
+        <div className="landing-planner-head">
+          <h2 className="landing-planner-title">Plan your journey</h2>
+          <span className="landing-planner-tag">Smart · Reliable · Multimodal</span>
+        </div>
+        <p className="landing-note" aria-live="polite">{note}</p>
+        <Tabs className="planner-tabs" defaultSelectedKey="form">
+          <TabList aria-label="How to plan" className="planner-tablist">
+            <Tab id="form" className="planner-tab"><Compass aria-hidden size={18} />Plan a journey</Tab>
+            <Tab id="chat" className="planner-tab"><ChatCircleText aria-hidden size={18} />Plan by chatting</Tab>
+          </TabList>
+          <TabPanel id="form" shouldForceMount className="planner-panel">
+            <SearchForm onRouteChange={onRouteChange} prefill={prefill} submitLabel="Explore Journeys" />
+          </TabPanel>
+          <TabPanel id="chat" shouldForceMount className="planner-panel planner-panel-chat">
+            <ChatPanel />
+          </TabPanel>
+        </Tabs>
+      </div>
+
+      <section className="explore" aria-labelledby="explore-h">
+        <div className="section-head">
+          <div>
+            <h2 id="explore-h" className="section-title">Explore India</h2>
+            <p className="section-sub">From the Himalayas to the Backwaters, discover incredible destinations.</p>
+          </div>
+          <Link href="/destinations" className="section-link">View all {DESTINATIONS.length} destinations <ArrowRight aria-hidden size={16} /></Link>
+        </div>
+        <div className="dest-grid">
+          {featured.map((d) => <DestinationCard key={d.slug} d={d} onSelect={pick} />)}
         </div>
       </section>
+
+      <div className="landing-lower">
+        <WhyMargDarshak />
+        <RahiiCompanion />
+      </div>
     </div>
   );
 }

@@ -90,3 +90,24 @@ def test_flight_keeps_its_exact_fare_link_and_hotel_its_property_link():
     assert "google.com/travel/flights" in g["links"][0]["url"] and "JAI" in g["links"][0]["url"]
     h = card({"mode": "HOTEL", "handoff_url": "https://hotel.example", "property": {"name": "Hotel A"}})
     assert h["links"][0]["url"] == "https://hotel.example" and "own site" in h["note"]
+
+
+def test_live_ignav_flight_leg_gets_a_supplier_link():
+    """D-032: an Ignav fare has no handoff_url; the journey leg falls back to the card's flight search link."""
+    from app.services.journey_service import _handoff_url
+
+    snap = {
+        "mode": "FLIGHT",
+        "offer_provider_id": "ignav",
+        "from_loc": "apt:DEL",
+        "to_loc": "apt:LKO",
+        "depart_at": "2027-01-08T01:25:00+00:00",
+        "arrive_at": "2027-01-08T02:40:00+00:00",
+        "attributes": {"airline": "IndiGo", "flight_numbers": ["6E6304"]},
+        "handoff_url": None,
+    }
+    url = _handoff_url(snap, "HANDOFF")
+    assert url and url.startswith("https://www.google.com/travel/flights?q=")
+    assert "DEL" in url and "LKO" in url and "2027-01-08" in url
+    assert _handoff_url(snap, "SIMULATED") is None  # demo bookings run in the simulator, no supplier page
+    assert _handoff_url({**snap, "handoff_url": "https://x.example/f"}, "HANDOFF") == "https://x.example/f"

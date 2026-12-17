@@ -9,6 +9,11 @@ def rupees(r: float) -> int:
     return int(round(r * 100))
 
 
+def whole_rupees(minor: int) -> int:
+    """Paise → whole rupees for display, half up: the same value the UI shows (Math.round(minor / 100))."""
+    return (minor + 50) // 100
+
+
 class PriceRange(BaseModel):
     """Per-passenger price range in paise. An exact price has min == max."""
 

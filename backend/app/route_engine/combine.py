@@ -1,8 +1,8 @@
 """Beam join, pruning and flexible-leg resolution (§4.6). Pure; no I/O.
 
 Flexible-timing legs (road estimates) carry only a duration. They are scheduled backwards from the next
-fixed leg, aiming for a SAFE margin when the earliest-departure bound allows it (D-009), forwards when
-last, and two consecutive flexible legs merge into one road estimate.
+fixed leg, aiming for a SAFE margin when the earliest-departure bound allows it (D-009), forwards with a
+SAFE margin after the required buffer when last (D-030), and two consecutive flexible legs merge into one road estimate.
 """
 
 from __future__ import annotations
@@ -180,7 +180,16 @@ def finalize(p: Partial, ctx: JoinContext, template: str) -> Itinerary | None:
         if legs:
             prev = legs[-1]
             tr, same, _ = _transfer_min(ctx, prev, flex)
-            dep = prev.arrive_at + timedelta(minutes=required_buffer(prev, flex, tr, same))
+            # A flexible road leg has no timetable: the traveller leaves when they choose. Plan it with a SAFE
+            # margin after the required buffer (as the backwards case does, D-009); scheduling it at the bare
+            # minimum made every such connection "0 min spare" and RISKY by construction.
+            # A deadline still wins: the slack shrinks (never below the required buffer) to arrive in time.
+            earliest = prev.arrive_at + timedelta(minutes=required_buffer(prev, flex, tr, same))
+            dep = earliest + timedelta(minutes=SAFE_MARGIN)
+            if ctx.req.arrive_by:
+                egress = ctx.egress(flex.to_loc) if ctx.req.arrive_by_point == "city_centre" else 0
+                latest = ctx.req.arrive_by - timedelta(minutes=flex.duration_min + egress)
+                dep = max(earliest, min(dep, latest))
         else:
             start = max(ctx.window_from, datetime.combine(ctx.depart_date, FLEX_DEFAULT_START, tzinfo=IST))
             dep = start if start <= ctx.window_to else ctx.window_from

@@ -21,6 +21,8 @@ import { RouteMap, type MapLeg } from "@/components/map/RouteMap";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ModeTag } from "@/components/ui/ModeTag";
+import { photoForPlace } from "@/lib/destinations";
+import { TravelQuote } from "@/components/content/TravelQuote";
 import { dayDate, duration, money, MODE_LABEL, placeName, time } from "@/lib/format";
 
 export default function OptionPage({ params }: { params: Promise<{ searchId: string; optionId: string }> }) {
@@ -38,13 +40,22 @@ export default function OptionPage({ params }: { params: Promise<{ searchId: str
   const last = o.legs[o.legs.length - 1];
   if (!first || !last) return <ErrorState error={new Error("This option has no legs. Go back to the results and pick another route.")} />;
   const mapLegs: MapLeg[] = o.legs.map((l) => ({ from: l.from_loc, to: l.to_loc, mode: l.mode, label: l.service_name }));
+  const photo = photoForPlace(last.to_city);
   const changes = o.transfers === 0 ? "Direct" : `${o.transfers} ${o.transfers === 1 ? "change" : "changes"}`;
 
   return (
     <section aria-labelledby="h1" className="option-page">
       <Link href={`/plan/${searchId}`} className="back-link"><ArrowLeft aria-hidden size={16} /> Back to results</Link>
 
-      <header className="option-head">
+      <header className={`option-head${photo ? " journey-head has-photo option-photo" : ""}`}>
+        {photo && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element -- Commons photo (D-033) */}
+            <img src={photo.src.replace("/500px-", "/960px-")} alt="" width={960} height={540} className="journey-head-img" fetchPriority="high" />
+            <a className="journey-head-credit" href={photo.credit.source} target="_blank" rel="noopener noreferrer">Photo: {photo.credit.author}, {photo.credit.license}<span className="sr-only"> (opens in a new tab)</span></a>
+          </>
+        )}
+        <div className="grid gap-2">
         <h1 id="h1" className="option-title">
           {placeName(first.from_city)} <span aria-hidden className="option-arrow">→</span><span className="sr-only"> to </span> {placeName(last.to_city)}
         </h1>
@@ -54,7 +65,9 @@ export default function OptionPage({ params }: { params: Promise<{ searchId: str
           <span>{changes}</span>
           <ModeTag isDemo={o.is_demo} />
         </p>
+        </div>
       </header>
+      <TravelQuote context="route_selected" className="option-quote" />
 
       {o.contains_simulated && (
         <p className="sim-note sim-hatch">This route includes simulated demo inventory. Booking it issues no real ticket.</p>

@@ -10,6 +10,7 @@ import { NotificationBell } from "./NotificationBell";
 import { RahiiRuntime } from "@/components/rahii/runtime";
 import { RahiiSettings } from "@/components/rahii/RahiiSettings";
 import { PolicyAssistantDrawer } from "@/components/chat/PolicyAssistantDrawer";
+import { LookSwitch } from "./LookSwitch";
 import { CompassMark } from "@/components/brand/CompassMark";
 import { useAppStore } from "@/lib/store";
 import { useSessionMe } from "@/lib/api/hooks/session";
@@ -21,9 +22,9 @@ function SessionSync() {
 }
 
 const NAV = [
-  { href: "/", label: "Plan", match: (p: string) => p === "/" || p.startsWith("/plan") },
-  { href: "/journeys", label: "My journeys", match: (p: string) => p.startsWith("/journeys") || p.startsWith("/recovery") },
-  { href: "/demo", label: "Demo centre", match: (p: string) => p.startsWith("/demo") },
+  { href: "/", label: "Home", match: (p: string) => p === "/" || p.startsWith("/plan") || p.startsWith("/destinations") },
+  { href: "/journeys", label: "My Journeys", match: (p: string) => p.startsWith("/journeys") || p.startsWith("/recovery") },
+  { href: "/demo", label: "Demo Centre", match: (p: string) => p.startsWith("/demo") },
   { href: "/about", label: "About", match: (p: string) => p.startsWith("/about") },
 ];
 
@@ -49,6 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="site-tools"><NotificationBell /></div>
       </header>
       <DemoBanner />
+      <LookSwitch />
       <SessionSync />
       <RahiiRuntime />
       <main id="main" className="site-main">
@@ -56,7 +58,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </main>
       <BusyNotice />
       <footer className="site-footer">
-        <p>Every price and time is labelled with where it came from. Simulated data appears only in Demo Mode.</p>
+        <div className="footer-brand">
+          <CompassMark size={32} />
+          <p><strong>MargDarshak</strong> plans bus, train, flight and hotel as one journey across India.</p>
+        </div>
+        <nav aria-label="Footer" className="footer-nav">
+          <Link href="/destinations">Explore destinations</Link>
+          <Link href="/journeys">My Journeys</Link>
+          <Link href="/demo">Demo Centre</Link>
+          <Link href="/about">About</Link>
+        </nav>
+        <p className="footer-note">Every price and time is labelled with where it came from. Simulated data appears only in Demo Mode.
+          Bookings handed to a supplier are finished on the supplier&apos;s own site. Destination photos: Wikimedia Commons, credited on each photo.</p>
         <RahiiSettings />
       </footer>
       <div aria-live="polite" id="status-live" className="sr-only" />

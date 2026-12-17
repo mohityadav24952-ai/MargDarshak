@@ -16,7 +16,10 @@ router = APIRouter(prefix="/assist", tags=["assist"], responses=ERROR_RESPONSES)
 @router.post(
     "/policy",
     response_model=PolicyAnswer,
-    dependencies=[Depends(rate_limit("policy", "rl_chat_per_10min", 600))],
+    dependencies=[
+        Depends(rate_limit("policy", "rl_chat_per_10min", 600)),
+        Depends(rate_limit("policy_hour", "rl_policy_per_hour", 3600)),
+    ],
 )
 async def policy(
     body: PolicyQuestion,

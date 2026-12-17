@@ -71,15 +71,17 @@ export function useCreateJourney() {
   });
 }
 
+function invalidateJourney(qc: ReturnType<typeof useQueryClient>, id: string) {
+  qc.invalidateQueries({ queryKey: jKey(id) });
+  qc.invalidateQueries({ queryKey: ["journey-events", id] });
+  qc.invalidateQueries({ queryKey: ["notifications"] });
+}
+
 function useJourneyMutation<TArgs>(id: string, fn: (args: TArgs) => Promise<unknown>) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: fn,
-    onSettled: () => {
-      qc.invalidateQueries({ queryKey: jKey(id) });
-      qc.invalidateQueries({ queryKey: ["journey-events", id] });
-      qc.invalidateQueries({ queryKey: ["notifications"] });
-    },
+    onSettled: () => invalidateJourney(qc, id),
   });
 }
 
@@ -89,14 +91,50 @@ export function useSaveTravellers(id: string) {
   );
 }
 
+/** The state a leg is in right after its book request is accepted, applied to the cached journey at once
+ * (D-031). Until the refetch arrived the card kept its "Book" button, and a second click reached a leg the
+ * simulator had already confirmed ("cannot be booked right now (it is confirmed)"). A handoff leg shows its
+ * supplier link and reference form; any other leg shows as processing with no actions. Errors restore the
+ * server's state by refetching (onSettled invalidates). */
+function markBooking(j: JourneyOut, legIds: Set<string>): JourneyOut {
+  return {
+    ...j,
+    can_book_all: false,
+    legs: j.legs.map((l) =>
+      !legIds.has(l.id) || !l.actions.includes("book")
+        ? l
+        : l.booking_mode === "HANDOFF"
+          ? { ...l, status: "HANDOFF_REQUIRED", actions: ["handoff_open", "handoff_confirm"] }
+          : { ...l, status: "PROCESSING", actions: [] },
+    ),
+  };
+}
+
 export function useBookLeg(id: string) {
-  return useJourneyMutation(id, (legId: string) =>
-    unwrap(api.POST("/api/v1/journeys/{journey_id}/legs/{leg_id}/book", { params: { path: { journey_id: id, leg_id: legId } } })),
-  );
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (legId: string) =>
+      unwrap(api.POST("/api/v1/journeys/{journey_id}/legs/{leg_id}/book", { params: { path: { journey_id: id, leg_id: legId } } })),
+    onMutate: async (legId: string) => {
+      await qc.cancelQueries({ queryKey: jKey(id) });
+      qc.setQueryData<JourneyOut>(jKey(id), (j) => (j ? markBooking(j, new Set([legId])) : j));
+    },
+    onSettled: () => invalidateJourney(qc, id),
+  });
 }
 
 export function useBookAll(id: string) {
-  return useJourneyMutation(id, () => unwrap(api.POST("/api/v1/journeys/{journey_id}/book-all", { params: { path: { journey_id: id } } })));
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.POST("/api/v1/journeys/{journey_id}/book-all", { params: { path: { journey_id: id } } })),
+    onMutate: async () => {
+      await qc.cancelQueries({ queryKey: jKey(id) });
+      qc.setQueryData<JourneyOut>(jKey(id), (j) =>
+        j ? markBooking(j, new Set(j.legs.filter((l) => l.is_active && l.status === "NOT_STARTED").map((l) => l.id))) : j,
+      );
+    },
+    onSettled: () => invalidateJourney(qc, id),
+  });
 }
 
 export function useHandoffOpened(id: string) {
@@ -255,5 +293,31 @@ export function useFlightPosition(journeyId: string, legId: string | null) {
     },
     refetchIntervalInBackground: false,
     retry: 0,
+  });
+}
+
+/** Stays on an existing journey (D-035): stay legs, booked like any other leg. */
+export type StayBody = { city_id: string; check_in: string; check_out: string; guests: number; rooms: number; hotel_id?: string | null };
+export function useAddStay(id: string) {
+  return useJourneyMutation(id, (body: StayBody) =>
+    unwrap(api.POST("/api/v1/journeys/{journey_id}/stays", { params: { path: { journey_id: id } }, body })));
+}
+export function useUpdateStay(id: string) {
+  return useJourneyMutation(id, ({ legId, body }: { legId: string; body: StayBody }) =>
+    unwrap(api.PUT("/api/v1/journeys/{journey_id}/stays/{leg_id}", { params: { path: { journey_id: id, leg_id: legId } }, body })));
+}
+export function useRemoveStay(id: string) {
+  return useJourneyMutation(id, (legId: string) =>
+    unwrap(api.DELETE("/api/v1/journeys/{journey_id}/stays/{leg_id}", { params: { path: { journey_id: id, leg_id: legId } } })));
+}
+
+/** Live hotel prices (D-036): Google Hotels via SerpApi, cached server-side for 6 h. */
+export function useHotelOffers(cityId: string | null, checkIn: string, checkOut: string, adults: number, enabled = true) {
+  return useQuery({
+    queryKey: ["hotel-offers", cityId, checkIn, checkOut, adults],
+    enabled: enabled && !!cityId && !!checkIn && !!checkOut,
+    staleTime: 10 * 60_000,
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/hotels/offers", { params: { query: { city_id: cityId!, check_in: checkIn, check_out: checkOut, adults } } })),
   });
 }

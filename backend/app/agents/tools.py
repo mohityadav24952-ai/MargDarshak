@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db_models import SearchSession
+from app.domain.money import whole_rupees
 from app.security.pii import scrub
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -81,7 +82,7 @@ class _NameArgs(BaseModel):
 def _rupees(min_minor: int | None, max_minor: int | None) -> str | None:
     if min_minor is None:
         return None
-    lo, hi = min_minor // 100, (max_minor if max_minor is not None else min_minor) // 100
+    lo, hi = whole_rupees(min_minor), whole_rupees(max_minor if max_minor is not None else min_minor)
     return f"₹{lo:,}" if lo == hi else f"₹{lo:,}–₹{hi:,}"
 
 

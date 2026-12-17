@@ -5,7 +5,7 @@ import uuid
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import Idem, demo_only, get_db
+from app.api.deps import WRITE, Idem, demo_only, get_db
 from app.db_models import AppSession
 from app.schemas.common import ERROR_RESPONSES
 from app.schemas.journeys import FaultIn, JourneyOut, ScenarioOut
@@ -19,7 +19,12 @@ async def scenarios(db: AsyncSession = Depends(get_db), session: AppSession = De
     return await demo_service.list_scenarios(db)
 
 
-@router.post("/scenarios/{scenario_id}/start", response_model=JourneyOut, status_code=201)
+@router.post(
+    "/scenarios/{scenario_id}/start",
+    response_model=JourneyOut,
+    status_code=201,
+    dependencies=[Depends(WRITE)],
+)
 async def start(
     scenario_id: str,
     idem: Idem = Depends(),
@@ -33,7 +38,7 @@ async def start(
     return await idem(work, 201)
 
 
-@router.post("/journeys/{journey_id}/faults", response_model=JourneyOut)
+@router.post("/journeys/{journey_id}/faults", response_model=JourneyOut, dependencies=[Depends(WRITE)])
 async def arm_fault(
     journey_id: uuid.UUID,
     body: FaultIn,
@@ -51,7 +56,9 @@ async def arm_fault(
     return await idem(work)
 
 
-@router.post("/journeys/{journey_id}/legs/{leg_id}/disrupt", response_model=JourneyOut)
+@router.post(
+    "/journeys/{journey_id}/legs/{leg_id}/disrupt", response_model=JourneyOut, dependencies=[Depends(WRITE)]
+)
 async def disrupt(
     journey_id: uuid.UUID,
     leg_id: uuid.UUID,
@@ -67,7 +74,7 @@ async def disrupt(
     return await idem(work)
 
 
-@router.post("/reset")
+@router.post("/reset", dependencies=[Depends(WRITE)])
 async def reset(
     idem: Idem = Depends(), db: AsyncSession = Depends(get_db), session: AppSession = Depends(demo_only)
 ):

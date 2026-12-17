@@ -2,7 +2,7 @@
 /** Live tracking blocks for Trip progress (D-027).
  * - FlightTracker: the aircraft's position from OpenSky, LIVE with source and last report, or the honest reason
  *   there is none. Asked only inside the flight window; never interpolated.
- * - PhoneTracker: opt-in browser location for a train or bus leg. Labelled "Your phone's location", never the
+ * - PhoneTracker: opt-in browser location for a train or bus leg. Labelled "Device location", never the
  *   vehicle's. Distances are straight-line; arrival and connection checks are estimates from the leg's own
  *   scheduled pace (lib/tracking.ts). The position stays on this device. */
 import Link from "next/link";
@@ -82,7 +82,7 @@ function AssessmentText({ a, destName, next, nextLeg, j }: {
   a: Assessment; destName: string; next: Connection | null; nextLeg: JourneyLegOut | null; j: JourneyOut;
 }) {
   if (a.kind === "stale") return <p className="track-note">Your last location is {a.ageMin} min old, so no estimate is shown. Check that location is still on.</p>;
-  if (a.kind === "low_accuracy") return <p className="track-note">Your phone&rsquo;s location is only accurate to about {kmText(a.accuracyM / 1000)}, too rough for an estimate.</p>;
+  if (a.kind === "low_accuracy") return <p className="track-note">Device location is only accurate to about {kmText(a.accuracyM / 1000)}, too rough for an estimate.</p>;
   if (a.kind === "before_departure") {
     return (
       <>
@@ -102,13 +102,13 @@ function AssessmentText({ a, destName, next, nextLeg, j }: {
   return (
     <>
       <p className="track-line">
-        {a.atEnd ? `You are at ${destName}.` : `Your phone is ${kmText(a.kmToEnd)} (straight line) from ${destName}.`}
+        {a.atEnd ? `You are at ${destName}.` : `Your device is ${kmText(a.kmToEnd)} (straight line) from ${destName}.`}
       </p>
       {a.offRoute ? (
-        <p className="track-note">Your phone seems far from this leg&rsquo;s route, so no arrival estimate is shown.</p>
+        <p className="track-note">Your device seems far from this leg&rsquo;s route, so no arrival estimate is shown.</p>
       ) : a.projectedArrival !== undefined && !a.atEnd ? (
         <p className="track-line">
-          <ProvenanceBadge tag={{ label: "ESTIMATED", source: "your phone and the schedule", note: "Assumes the leg keeps its scheduled average pace from where your phone is now." }} />
+          <ProvenanceBadge tag={{ label: "ESTIMATED", source: "your device and the schedule", note: "Assumes the leg keeps its scheduled average pace from where your device is now." }} />
           <span>
             Around {time(new Date(a.projectedArrival).toISOString())}
             {a.delayMin !== undefined && Math.abs(a.delayMin) >= 5 ? `, about ${Math.abs(a.delayMin)} min ${a.delayMin > 0 ? "later" : "earlier"} than scheduled` : ", close to the schedule"}
@@ -151,14 +151,14 @@ export function PhoneTracker({ j, leg, now, phone }: {
 
   return (
     <section className="track-block" aria-labelledby={`ph-${leg.id}`}>
-      <h3 id={`ph-${leg.id}`} className="track-h"><Crosshair aria-hidden size={16} /> Your phone&rsquo;s location</h3>
+      <h3 id={`ph-${leg.id}`} className="track-h"><Crosshair aria-hidden size={16} /> Device location</h3>
       <p className="track-sub">
-        For {leg.service_name ?? "this leg"}, {placeName(leg.from_city ?? "")} to {placeName(leg.to_city ?? "")}. This shows where your phone is, not where the {leg.mode === "BUS" ? "bus" : leg.mode === "TRAIN" ? "train" : "vehicle"} is.
+        For {leg.service_name ?? "this leg"}, {placeName(leg.from_city ?? "")} to {placeName(leg.to_city ?? "")}. This shows where your device is, not where the {leg.mode === "BUS" ? "bus" : leg.mode === "TRAIN" ? "train" : "vehicle"} is.
       </p>
       {!on ? (
         <>
           <p className="track-note">
-            {phone.message ?? "Share your phone's location to see how far you are from the next stop and whether your connection is at risk. It stays on this device; MargDarshak's server never receives it."}
+            {phone.message ?? "Share your device location to see how far you are from the next stop and whether your connection is at risk. It stays on this device; MargDarshak's server never receives it."}
           </p>
           {phone.status !== "unsupported" && (
             <Button className="btn btn-secondary justify-center" onPress={phone.start}>Share my location</Button>

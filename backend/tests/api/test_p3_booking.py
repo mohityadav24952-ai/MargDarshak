@@ -368,3 +368,134 @@ async def test_duplicate_book_request_with_same_key_starts_one_saga(client, sess
     assert r1.status_code == r2.status_code == 202 and r1.json() == r2.json()
     j = await _settle(client, h, j["id"])
     assert sum(1 for x in j["legs"] if x["active_booking"]) == 1
+
+
+async def _other(client) -> dict:
+    r = await client.post("/api/v1/sessions", headers=ik())
+    assert r.status_code == 201, r.text
+    return {"X-Session-Token": r.json()["token"]}
+
+
+async def test_another_session_cannot_read_or_act_on_a_journey(client, session_headers):
+    """Task 1 security: every journey, leg, booking, traveller, approval and option is scoped to its session."""
+    h = session_headers
+    j = await _journey(client, h)
+    leg = j["legs"][0]
+    await client.post(f"/api/v1/journeys/{j['id']}/legs/{leg['id']}/book", headers={**h, **ik()})
+    j = await _settle(client, h, j["id"])
+    a = (
+        await client.post(f"/api/v1/journeys/{j['id']}/legs/{leg['id']}/cancel", headers={**h, **ik()})
+    ).json()
+    x = await _other(client)
+    base = f"/api/v1/journeys/{j['id']}"
+    for path in (
+        base,
+        f"{base}/events",
+        f"{base}/itinerary",
+        f"{base}/calendar",
+        f"/api/v1/approvals/{a['id']}",
+    ):
+        r = await client.get(path, headers=x)
+        assert r.status_code == 404, (path, r.status_code)
+    writes = [
+        (f"{base}/travellers", {"travellers": [{"full_name": "Intruder"}]}, "put"),
+        (f"{base}/legs/{leg['id']}/book", None, "post"),
+        (f"{base}/book-all", None, "post"),
+        (f"{base}/legs/{leg['id']}/cancel", None, "post"),
+        (f"{base}/legs/{leg['id']}/handoff/confirm", {"outcome": "booked", "reference": "X1"}, "post"),
+        (
+            f"/api/v1/approvals/{a['id']}/decision",
+            {"decision": "approve", "payload_hash": a["payload_hash"]},
+            "post",
+        ),
+    ]
+    for path, body, verb in writes:
+        r = await getattr(client, verb)(path, json=body, headers={**x, **ik()})
+        assert r.status_code == 404, (path, r.status_code, r.text)
+    assert (await client.get("/api/v1/journeys", headers=x)).json() == []
+    # the owner still sees everything unchanged, travellers included
+    mine = (await client.get(base, headers=h)).json()
+    assert next(t for t in mine["legs"] if t["seq"] == 1)["status"] == "CANCELLATION_PENDING_APPROVAL"
+    assert "Intruder" not in str(mine)
+
+
+async def test_booking_and_write_routes_are_rate_limited(client, session_headers, monkeypatch):
+    from app.config import get_settings
+
+    h = session_headers
+    j = await _journey(client, h)
+    monkeypatch.setattr(get_settings(), "rl_write_per_minute", 2)
+    codes = [
+        (
+            await client.post(
+                f"/api/v1/journeys/{j['id']}/legs/{j['legs'][0]['id']}/handoff/opened", headers={**h, **ik()}
+            )
+        ).status_code
+        for _ in range(4)
+    ]
+    assert 429 in codes
+    r = next(
+        r
+        for r in [
+            await client.post(
+                f"/api/v1/journeys/{j['id']}/legs/{j['legs'][0]['id']}/handoff/opened", headers={**h, **ik()}
+            )
+        ]
+    )
+    assert (
+        r.status_code == 429 and r.headers.get("Retry-After") and r.json()["error"]["code"] == "RATE_LIMITED"
+    )
+
+
+async def test_stays_add_edit_remove_and_book_by_handoff(client, session_headers):
+    """D-035: a stay at a stop/destination is a stay leg; transport untouched; only unbooked stays change."""
+    h = session_headers
+    j = await _journey(client, h, demo=False)
+    base = f"/api/v1/journeys/{j['id']}/stays"
+    transport = [(x["id"], x["status"], x["depart_at"]) for x in j["legs"] if x["kind"] == "transport"]
+    city = j["legs"][-1]["to_city"]
+    body = {"city_id": city, "check_in": "2027-01-20", "check_out": "2027-01-22", "guests": 2, "rooms": 1}
+
+    bad = await client.post(base, json={**body, "city_id": "city:nowhere"}, headers={**h, **ik()})
+    assert bad.status_code == 400
+    r = await client.post(base, json=body, headers={**h, **ik()})
+    assert r.status_code == 201, r.text
+    stay = next(x for x in r.json()["legs"] if x["kind"] == "stay")
+    assert stay["status"] == "NOT_STARTED" and stay["booking_mode"] == "HANDOFF" and not stay["is_simulated"]
+    assert stay["offer_provider_id"] == "stay_handoff" and stay["party"] == {"guests": 2, "rooms": 1}
+    assert stay["provenance"]["price"]["label"] == "UNAVAILABLE" and stay["price_min_minor"] is None
+    assert "booking.com" in stay["handoff_url"]
+    assert [
+        (x["id"], x["status"], x["depart_at"]) for x in r.json()["legs"] if x["kind"] == "transport"
+    ] == transport
+
+    u = await client.put(
+        f"{base}/{stay['id']}", json={**body, "check_out": "2027-01-21", "rooms": 2}, headers={**h, **ik()}
+    )
+    assert u.status_code == 200, u.text
+    stay = next(x for x in u.json()["legs"] if x["id"] == stay["id"])
+    assert stay["party"] == {"guests": 2, "rooms": 2} and stay["arrive_at"].startswith("2027-01-21")
+
+    # Booked by handoff + reference: it can no longer be edited or removed here.
+    leg = f"/api/v1/journeys/{j['id']}/legs/{stay['id']}"
+    await client.post(f"{leg}/book", headers={**h, **ik()})
+    await client.post(f"{leg}/handoff/opened", headers={**h, **ik()})
+    c = await client.post(
+        f"{leg}/handoff/confirm", json={"outcome": "booked", "reference": "HTL123"}, headers={**h, **ik()}
+    )
+    assert c.status_code == 200, c.text
+    booked = next(x for x in c.json()["legs"] if x["id"] == stay["id"])
+    assert (
+        booked["status"] == "CONFIRMED" and booked["active_booking"]["confirmation_source"] == "USER_REPORTED"
+    )
+    assert (await client.delete(f"{base}/{stay['id']}", headers={**h, **ik()})).status_code == 409
+
+    # A second, unbooked stay is removed; the journey keeps every transport leg.
+    r2 = await client.post(
+        base, json={**body, "check_in": "2027-01-23", "check_out": "2027-01-24"}, headers={**h, **ik()}
+    )
+    second = next(x for x in r2.json()["legs"] if x["kind"] == "stay" and x["id"] != stay["id"])
+    d = await client.delete(f"{base}/{second['id']}", headers={**h, **ik()})
+    assert d.status_code == 200, d.text
+    assert not next(x for x in d.json()["legs"] if x["id"] == second["id"])["is_active"]
+    assert [x["id"] for x in d.json()["legs"] if x["kind"] == "transport"] == [t[0] for t in transport]

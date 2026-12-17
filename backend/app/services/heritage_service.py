@@ -195,6 +195,9 @@ def pick_backdrops(
                 if len(chosen) < limit and p["file_title"] not in used and p["file_title"] not in seen:
                     chosen.append((t, s, d, p))
                     used.add(p["file_title"])
+    # The page shows the first item: a site in the destination itself always comes first when one was drawn,
+    # so a 185 km "nearby" monument never stands in for the destination (D-030). Order within a tier is kept.
+    chosen.sort(key=lambda c: TIERS.index(c[0]))
     return [_backdrop(t, s, d, p, dest_name) for t, s, d, p in chosen]
 
 
