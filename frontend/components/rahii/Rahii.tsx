@@ -5,6 +5,8 @@
  * mirrors the mood only. Mood comes from the screen's real facts; reactions come from typed events via the store.
  * The page stays complete without Rahii: hiding it in settings leaves an empty slot of the same size. */
 import { useEffect, useRef, useState } from "react";
+import { RAHII_ENABLED } from "@/lib/features";
+
 import type { ContentContext } from "@/lib/content/selector";
 import { resolveMood, type AppFacts } from "./engine/context.ts";
 import { present } from "./engine/machine.ts";
@@ -28,7 +30,11 @@ type Props = {
   outfitHint?: OutfitId | null;
 };
 
-export function Rahii({ facts = {}, size = 72, variant = "primary", side = "right", context = null, contextKey = "",
+export function Rahii(props: Props) {
+  return RAHII_ENABLED ? <RahiiSlot {...props} /> : null;
+}
+
+function RahiiSlot({ facts = {}, size = 72, variant = "primary", side = "right", context = null, contextKey = "",
   themes, partySize, className = "", outfitHint = null }: Props) {
   const live = useRahiiSnapshot();
   const [mounted, setMounted] = useState(false);

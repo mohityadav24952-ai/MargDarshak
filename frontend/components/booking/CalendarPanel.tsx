@@ -6,7 +6,7 @@
  * ones were opened and says so. */
 import { useEffect, useState } from "react";
 import { Button } from "react-aria-components";
-import { CalendarPlus } from "@phosphor-icons/react";
+import { CalendarBlank, DownloadSimple, GoogleLogo } from "@phosphor-icons/react";
 import { api } from "@/lib/api/client";
 import { useCalendar } from "@/lib/api/hooks/journeys";
 import type { CalendarEventOut, JourneyOut } from "@/lib/api/types";
@@ -30,6 +30,7 @@ export function CalendarPanel({ j }: { j: JourneyOut }) {
   const [reminders, setReminders] = useState<number[] | null>(null);
   const [opened, setOpened] = useState<Record<string, string>>({});
   const [download, setDownload] = useState<{ state: "idle" | "busy" | "error"; key?: string }>({ state: "idle" });
+  const [notice, setNotice] = useState<{ tone: "info" | "good"; text: string } | null>(null);
   useEffect(() => setOpened(readOpened()), []);
 
   const d = q.data;
@@ -56,84 +57,128 @@ export function CalendarPanel({ j }: { j: JourneyOut }) {
     a.click();
     URL.revokeObjectURL(url);
     setDownload({ state: "idle" });
+    setNotice({ tone: "good", text: `Itinerary downloaded as ${a.download}. Open the file to add the events to your calendar.` });
   }
 
-  if (q.isLoading) return <p className="text-sm text-ink-muted" aria-busy="true">Checking which tickets are confirmed…</p>;
+  if (q.isLoading) {
+    return (
+      <section className="cal-card" aria-busy="true" aria-label="Your journey, on time">
+        <span className="cal-skel" /><span className="cal-skel short" />
+        <p className="sr-only">Checking which tickets are confirmed…</p>
+      </section>
+    );
+  }
   if (q.isError || !d) {
     return (
-      <div className="cal-panel">
-        <p role="alert" className="text-sm text-danger">Calendar details could not be loaded.</p>
+      <section className="cal-card" aria-label="Your journey, on time">
+        <p role="alert" className="cal-feedback" data-tone="bad">Calendar details could not be loaded. Check your connection and try again.</p>
         <Button className="btn btn-quiet justify-start" onPress={() => q.refetch()}>Try again</Button>
-      </div>
+      </section>
     );
   }
 
-  const openedText = (key: string) => (opened[key] ? `Opened in Google Calendar on ${dayDate(opened[key])}; open again only if you did not save it.` : null);
+  const openedText = (key: string) => (opened[key] ? `Opened in Google Calendar on ${dayDate(opened[key])}. Open it again only if you did not save it.` : null);
+  const wj = d.whole_journey;
+  const confirmedNote = d.all_confirmed ? `All ${d.events.length} confirmed ${d.events.length === 1 ? "ticket" : "tickets"}`
+    : `${d.events.length} confirmed ${d.events.length === 1 ? "ticket" : "tickets"} so far`;
+
+  function openGoogle(key: string) {
+    markOpened(key);
+    setNotice({ tone: "info", text: "Google Calendar opened in a new tab. The event is saved only after you press Save there." });
+  }
 
   return (
-    <section className="cal-panel" aria-labelledby="cal-h">
-      <h3 id="cal-h" className="track-h"><CalendarPlus aria-hidden size={16} /> Add tickets to your calendar</h3>
+    <section className="cal-card" aria-labelledby="cal-h">
+      <div className="cal-head">
+        <span className="cal-icon" aria-hidden>
+          <CalendarBlank size={22} weight="duotone" />
+        </span>
+        <div className="min-w-0">
+          <h3 id="cal-h" className="cal-title">Your journey, on time</h3>
+          <p className="cal-sub">Take your travel plans with you: add confirmed tickets to your calendar.</p>
+        </div>
+      </div>
+
       {d.events.length === 0 ? (
-        <p className="track-note">
+        <p className="cal-empty">
           Tickets appear here once they are confirmed. A booking made on a provider&rsquo;s site counts after you mark it booked with its reference.
         </p>
       ) : (
         <>
-          <fieldset className="cal-reminders">
-            <legend>Reminders in the .ics file (up to 3)</legend>
-            {d.reminder_choices.map((m) => {
-              const on = chosen.includes(m);
-              return (
-                <label key={m}>
-                  <input type="checkbox" checked={on} disabled={!on && chosen.length >= 3}
-                    onChange={() => setReminders(on ? chosen.filter((x) => x !== m) : [...chosen, m].sort((a, b) => a - b))} />
-                  {REMINDER_TEXT[m] ?? `${m} min`} before
-                </label>
-              );
-            })}
-          </fieldset>
-          <p className="cal-left">Google Calendar links use your Google default reminders; pick either the whole journey or single legs there, so nothing is added twice. Importing the .ics file again updates the same events.</p>
-
-          {d.whole_journey && (
-            <div className="cal-item">
-              <span className="cal-item-title">Whole journey: {d.whole_journey.title}</span>
-              <span className="cal-item-meta">
-                {span(d.whole_journey, dayDate(d.whole_journey.start) !== dayDate(d.whole_journey.end))}
-                {d.all_confirmed ? "" : `. Only the ${d.events.length} confirmed ${d.events.length === 1 ? "leg is" : "legs are"} included.`}
+          {wj && (
+            <div className="cal-summary">
+              <span className="cal-route">{wj.title}</span>
+              <span className="cal-when">
+                <span className="tnum">{dayDate(wj.start)}</span>
+                <span className="cal-dot" aria-hidden>·</span>
+                <span className="tnum">Departs {time(wj.start)}</span>
+                {dayDate(wj.start) !== dayDate(wj.end) && <><span className="cal-dot" aria-hidden>·</span><span className="tnum">Arrives {dayDate(wj.end)}, {time(wj.end)}</span></>}
               </span>
-              <span className="cal-actions">
-                <a href={d.whole_journey.google_url} target="_blank" rel="noopener noreferrer" onClick={() => markOpened(`whole:${j.id}`)}>
-                  Add whole journey to Google Calendar
-                </a>
-                <button type="button" onClick={() => void ics()} disabled={download.state === "busy"}>
-                  {download.state === "busy" && download.key === "all" ? "Preparing…" : "Download .ics (every confirmed leg)"}
-                </button>
-              </span>
-              {openedText(`whole:${j.id}`) && <span className="cal-item-meta">{openedText(`whole:${j.id}`)}</span>}
+              <span className="cal-count">{confirmedNote}{d.all_confirmed ? "" : "; only confirmed legs are added"}</span>
             </div>
           )}
 
-          <ul className="cal-list" aria-label="Confirmed legs">
-            {d.events.map((e) => (
-              <li key={e.leg_id} className="cal-item">
-                <span className="cal-item-title">{e.title}</span>
-                <span className="cal-item-meta">
-                  {span(e, e.overnight)}{e.overnight ? " (overnight)" : ""}
-                  {e.booking_ref ? `. Reference ${e.booking_ref}` : ""}
-                </span>
-                <span className="cal-actions">
-                  <a href={e.google_url} target="_blank" rel="noopener noreferrer" onClick={() => markOpened(e.leg_id)}>Google Calendar</a>
-                  <button type="button" onClick={() => void ics(e)} disabled={download.state === "busy"}>
-                    {download.state === "busy" && download.key === e.leg_id ? "Preparing…" : ".ics file"}
-                  </button>
-                </span>
-                {openedText(e.leg_id) && <span className="cal-item-meta">{openedText(e.leg_id)}</span>}
-              </li>
-            ))}
-          </ul>
+          <fieldset className="cal-reminders">
+            <legend>Remind me before departure <span className="cal-hint">(in the downloaded itinerary, up to 3)</span></legend>
+            <div className="cal-chips">
+              {d.reminder_choices.map((m) => {
+                const on = chosen.includes(m);
+                return (
+                  <label key={m} className="cal-chip" data-on={on ? "" : undefined}>
+                    <input type="checkbox" checked={on} disabled={!on && chosen.length >= 3}
+                      onChange={() => setReminders(on ? chosen.filter((x) => x !== m) : [...chosen, m].sort((a, b) => a - b))} />
+                    <span>{REMINDER_TEXT[m] ?? `${m} min`} before</span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <div className="cal-cta">
+            {wj && (
+              <a className="btn btn-primary cal-google magnetic" href={wj.google_url} target="_blank" rel="noopener noreferrer"
+                onClick={() => openGoogle(`whole:${j.id}`)}>
+                <GoogleLogo aria-hidden size={18} weight="bold" /> Add to Google Calendar
+              </a>
+            )}
+            <button type="button" className="btn btn-quiet cal-ics" onClick={() => void ics()} disabled={download.state === "busy"}>
+              <DownloadSimple aria-hidden size={18} />
+              {download.state === "busy" && download.key === "all" ? "Preparing…" : "Download travel itinerary (.ics)"}
+            </button>
+          </div>
+          <p className="cal-fine">Google Calendar uses your Google default reminders; the downloaded itinerary carries the reminders chosen above,
+            and importing it again updates the same events instead of adding copies.</p>
+          {wj && openedText(`whole:${j.id}`) && <p className="cal-fine">{openedText(`whole:${j.id}`)}</p>}
+
+          <details className="cal-legs">
+            <summary>Add single legs instead ({d.events.length})</summary>
+            <ul className="cal-list" aria-label="Confirmed legs">
+              {d.events.map((e) => (
+                <li key={e.leg_id} className="cal-item">
+                  <span className="cal-item-title">{e.title}</span>
+                  <span className="cal-item-meta tnum">
+                    {span(e, e.overnight)}{e.overnight ? " (overnight)" : ""}
+                    {e.booking_ref ? `. Reference ${e.booking_ref}` : ""}
+                  </span>
+                  <span className="cal-actions">
+                    <a href={e.google_url} target="_blank" rel="noopener noreferrer" aria-label="Google Calendar" onClick={() => openGoogle(e.leg_id)}>
+                      <GoogleLogo aria-hidden size={14} /> Google Calendar
+                    </a>
+                    <button type="button" onClick={() => void ics(e)} disabled={download.state === "busy"}>
+                      <DownloadSimple aria-hidden size={14} /> {download.state === "busy" && download.key === e.leg_id ? "Preparing…" : ".ics file"}
+                    </button>
+                  </span>
+                  {openedText(e.leg_id) && <span className="cal-item-meta">{openedText(e.leg_id)}</span>}
+                </li>
+              ))}
+            </ul>
+          </details>
         </>
       )}
-      {download.state === "error" && <p role="alert" className="text-sm text-danger">The calendar file could not be prepared. Try again in a moment.</p>}
+      <div aria-live="polite">
+        {download.state === "error" && <p role="alert" className="cal-feedback" data-tone="bad">The itinerary file could not be prepared. Nothing was downloaded; try again in a moment.</p>}
+        {download.state !== "error" && notice && <p className="cal-feedback" data-tone={notice.tone}>{notice.text}</p>}
+      </div>
       {d.left_out.length > 0 && (
         <details className="leg-details">
           <summary>Not added yet ({d.left_out.length})</summary>

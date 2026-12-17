@@ -2,8 +2,10 @@
 /** Journey booking workspace (§8.2; cinematic stage 6, D-023): the journey as three steps — travellers, bookings,
  * history — beside its progress, map and calendar. Every action is one the server lists for the leg
  * (`leg.actions`); irreversible ones go through ApprovalDialog. Status words come from the backend status only. */
-import { photoForPlace } from "@/lib/destinations";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { photoForCity, ILLUSTRATION, type JourneyPhoto } from "@/lib/journeyPhoto";
+import { departureMood } from "@/lib/mood";
+import { RAHII_ENABLED } from "@/lib/features";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowsClockwise, ShieldWarning, Stamp } from "@phosphor-icons/react";
@@ -27,6 +29,7 @@ import { TripProgress } from "./TripProgress";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { ModeTag } from "@/components/ui/ModeTag";
 import { CalendarPanel } from "./CalendarPanel";
+import { JourneyStickyBar } from "./JourneyStickyBar";
 import { TripCompleteDialog, arrivalShown, liveTripComplete, markArrivalShown } from "./TripCompleteDialog";
 import { dayDate, time } from "@/lib/format";
 import { StayPlanner } from "@/components/hotels/StayPlanner";
@@ -90,22 +93,22 @@ export function BookingWorkspace({ j, companion }: { j: JourneyOut; companion?: 
     body: "Creating a new search for the way back. It opens in a moment.",
   } : null);
 
-  const photo = photoForPlace(j.destination_id);
+  const photo = photoForCity(j.destination_id);
+  const headRef = useRef<HTMLElement>(null);
+  const mood = departureMood(j.start_at);
   return (
-    <section aria-labelledby="jh" className="journey-page" data-rahii-quiet={busy ? "" : undefined}>
+    <section aria-labelledby="jh" className="journey-page" data-rahii-quiet={busy ? "" : undefined} data-mood={mood}>
       <Link href="/journeys" className="back-link"><ArrowLeft aria-hidden size={16} /> All journeys</Link>
+      <JourneyStickyBar watch={headRef} title={j.title} startIso={j.start_at} confirmed={confirmed} total={active.length} />
 
-      <header className={`journey-head ${photo ? "has-photo" : ""}`}>
-        {photo && (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element -- Commons serves pre-sized thumbnails (D-033) */}
-            <img src={photo.src.replace("/500px-", "/960px-")} srcSet={photo.srcSet} sizes="(min-width: 1200px) 1200px, 100vw" alt=""
-              width={960} height={600} className="journey-head-img" onError={(e) => { e.currentTarget.hidden = true; }} />
-            <a className="journey-head-credit" href={photo.credit.source} target="_blank" rel="noopener noreferrer">
-              {photo.name}. Photo: {photo.credit.author}, {photo.credit.license}
-            </a>
-          </>
-        )}
+      <header className="journey-head has-photo" ref={headRef}
+        style={{ "--glow": photo.kind === "illustration" ? undefined : `url("${photo.src}")` } as CSSProperties}>
+        <JourneyHeadImage photo={photo} />
+        {photo.credit ? (
+          <a className="journey-head-credit" href={photo.credit.source} target="_blank" rel="noopener noreferrer">
+            {photo.caption}. Photo: {photo.credit.author}, {photo.credit.license}
+          </a>
+        ) : <span className="journey-head-credit">{photo.caption}</span>}
         <div className="min-w-0 grid gap-2">
           <h1 id="jh" className="option-title">{j.title}</h1>
           <p className="option-meta">
@@ -120,7 +123,7 @@ export function BookingWorkspace({ j, companion }: { j: JourneyOut; companion?: 
             {busy && <span role="status" className="text-sm text-champagne">Working on your bookings…</span>}
           </p>
         </div>
-        {companion && <div className="journey-companion">{companion}</div>}
+        {companion && RAHII_ENABLED && <div className="journey-companion">{companion}</div>}
       </header>
 
       {j.open_recovery_case_id && (
@@ -210,7 +213,7 @@ export function BookingWorkspace({ j, companion }: { j: JourneyOut; companion?: 
             <div className="grid gap-2">
               <CalendarPanel j={j} />
               {!j.parent_journey_id && (
-                <Button className="btn btn-secondary justify-center" isDisabled={ret.isPending}
+                <Button className="btn btn-secondary justify-center magnetic" isDisabled={ret.isPending}
                   onPress={planReturn}>
                   <ArrowsClockwise aria-hidden size={18} /> {ret.isPending ? "Starting…" : "Plan the return trip"}
                 </Button>
@@ -230,5 +233,16 @@ export function BookingWorkspace({ j, companion }: { j: JourneyOut; companion?: 
       )}
       {approvalId && <ApprovalDialog approvalId={approvalId} journeyId={j.id} onClose={() => setApprovalId(null)} />}
     </section>
+  );
+}
+
+/** The header photo; falls back to the illustration if the photo fails, so the header is never an empty block. */
+function JourneyHeadImage({ photo }: { photo: JourneyPhoto }) {
+  const [failed, setFailed] = useState(false);
+  const p = failed ? ILLUSTRATION : photo;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- Commons serves pre-sized thumbnails (D-033)
+    <img key={p.src} src={p.srcSet ? p.src.replace("/500px-", "/960px-") : p.src} srcSet={p.srcSet} sizes="(min-width: 1200px) 1200px, 100vw"
+      alt="" width={960} height={600} className="journey-head-img" onError={() => setFailed(true)} />
   );
 }

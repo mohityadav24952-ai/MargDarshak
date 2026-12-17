@@ -1,8 +1,8 @@
 "use client";
 /** One journey leg: facts with provenance, booking state and the actions the server allows. */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Input, Label, Text, TextField } from "react-aria-components";
-import { AirplaneTilt, ArrowSquareOut, Bed, Bus, Car, Train } from "@phosphor-icons/react";
+import { AirplaneTilt, ArrowSquareOut, Bed, Bus, Car, Copy, Train } from "@phosphor-icons/react";
 import type { JourneyLegOut, ProvenanceTagOut } from "@/lib/api/types";
 import { ProvenanceBadge, ProvenanceRow } from "@/components/provenance/ProvenanceBadge";
 import { StatusPill } from "./StatusPill";
@@ -80,10 +80,14 @@ export function LegBookingCard({
         <div><dt>Fare</dt><dd className="mono">{leg.price_min_minor != null ? `${rupees(leg.price_min_minor)}${leg.price_max_minor && leg.price_max_minor !== leg.price_min_minor ? `–${rupees(leg.price_max_minor)}` : ""}` : "Not available"}</dd></div>
       </dl>
       <ProvenanceRow provenance={facetsOf(leg.provenance)} />
+      {b && <span className="ticket-perf" aria-hidden />}
       {b && (
         <div className="booking-ref">
-          <p>
-            Booking reference <span className="mono">{b.supplier_ref ?? "pending"}</span>, {b.status.toLowerCase().replaceAll("_", " ")}
+          <p className="booking-ref-line">
+            {b.status === "CONFIRMED" && !b.is_demo_booking && <span className="live-dot" aria-hidden />}
+            Booking reference <span className="mono">{b.supplier_ref ?? "pending"}</span>
+            , {b.status.toLowerCase().replaceAll("_", " ")}
+            {b.supplier_ref && <CopyRef value={b.supplier_ref} />}
             {b.amount_minor != null && ` · ${rupees(b.amount_minor)}`}
           </p>
           {b.confirmation_source && (
@@ -165,5 +169,28 @@ export function LegBookingCard({
         {demoControls}
       </div>
     </article>
+  );
+}
+
+/** Copies the exact booking reference; says "Copied!" or explains a blocked clipboard (D-039). */
+function CopyRef({ value }: { value: string }) {
+  const [state, setState] = useState<"idle" | "ok" | "fail">("idle");
+  useEffect(() => {
+    if (state === "idle") return;
+    const t = setTimeout(() => setState("idle"), 2200);
+    return () => clearTimeout(t);
+  }, [state]);
+  async function copy() {
+    try { await navigator.clipboard.writeText(value); setState("ok"); } catch { setState("fail"); }
+  }
+  return (
+    <span className="copy-ref">
+      <button type="button" className="copy-ref-btn" onClick={() => void copy()} aria-label={`Copy booking reference ${value}`}>
+        <Copy aria-hidden size={14} />
+      </button>
+      <span className="copy-ref-toast" role="status" data-state={state}>
+        {state === "ok" ? "Copied!" : state === "fail" ? "Copy blocked: select the reference and copy it" : ""}
+      </span>
+    </span>
   );
 }

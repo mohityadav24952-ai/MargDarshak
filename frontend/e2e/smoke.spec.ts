@@ -27,12 +27,15 @@ async function mockApi(page: Page, opts: { demo?: boolean; healthy?: boolean } =
   });
 }
 
+// D-039: Rahii is switched off by default (lib/features.ts). Rahii checks run only in a build with NEXT_PUBLIC_RAHII=on.
+const RAHII = process.env.NEXT_PUBLIC_RAHII === "on";
+
 test("landing loads after wake, shows the persistent Demo banner and Rahii's invitation", async ({ page }) => {
   await mockApi(page);
   await page.goto("/");
   await expect(page.getByRole("region", { name: "Demo Mode notice" })).toContainText("No real tickets are issued");
-  // D-038: Rahii starts hidden; the hero shows the invitation instead.
-  await expect(page.getByTestId("rahii-invite")).toBeVisible();
+  // D-038: Rahii starts hidden and the hero shows the invitation; D-039: with Rahii switched off, neither shows.
+  await expect(page.getByTestId("rahii-invite")).toHaveCount(RAHII ? 1 : 0);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
@@ -52,7 +55,7 @@ test("wake gate explains a sleeping server instead of a blank page", async ({ pa
   await page.addInitScript(() => { if (!localStorage.getItem("rahii:v1")) localStorage.setItem("rahii:v1", JSON.stringify({ hidden: false, hintSeen: true })); });
   await page.goto("/");
   await expect(page.getByRole("status")).toContainText(/wak|start/i);
-  await expect(page.locator('[data-companion-state="waking"]')).toBeVisible();
+  if (RAHII) await expect(page.locator('[data-companion-state="waking"]')).toBeVisible();
 });
 
 test("keyboard: main navigation is reachable and focus is visible", async ({ page }) => {

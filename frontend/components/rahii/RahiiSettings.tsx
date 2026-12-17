@@ -2,11 +2,17 @@
 /** Rahii preferences in the footer (D-024): show or hide Rahii, speech bubbles, and Rahii's movement. Stored in
  * localStorage ("rahii:v1"). Hiding Rahii never hides information: every screen says the same facts in its text. */
 import { useEffect, useState } from "react";
+import { RAHII_ENABLED } from "@/lib/features";
+
 import { rahiiStore, useRahiiSnapshot } from "./runtime";
 import { OUTFITS, OUTFIT_LABEL } from "./character/wardrobe.ts";
 import type { OutfitPref } from "./engine/outfit.ts";
 
 export function RahiiSettings() {
+  return RAHII_ENABLED ? <RahiiSettingsOn /> : null;
+}
+
+function RahiiSettingsOn() {
   const { prefs } = useRahiiSnapshot();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);

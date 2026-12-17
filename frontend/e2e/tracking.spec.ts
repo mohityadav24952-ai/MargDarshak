@@ -175,8 +175,10 @@ test("flight: no reliable match is said plainly and nothing is drawn", async ({ 
 test("calendar: only confirmed tickets are offered; unconfirmed legs say why", async ({ page }) => {
   await mockApi(page, { trip: trainTrip });
   await page.goto(`/journeys/${J}`);
-  const cal = page.getByRole("region", { name: "Add tickets to your calendar" });
-  await expect(cal.getByRole("link", { name: "Add whole journey to Google Calendar" })).toHaveAttribute("href", /calendar\.google\.com/);
+  const cal = page.getByRole("region", { name: "Your journey, on time" });
+  await expect(cal.getByRole("link", { name: "Add to Google Calendar" })).toHaveAttribute("href", /calendar\.google\.com/);
+  await expect(cal.getByRole("button", { name: /Download travel itinerary/ })).toBeVisible();
+  await cal.getByText("Add single legs instead (1)").click();
   const legs = cal.getByRole("list", { name: "Confirmed legs" }).getByRole("listitem");
   await expect(legs).toHaveCount(1);
   await expect(legs.first()).toContainText("Reference PNR4412");
@@ -186,6 +188,12 @@ test("calendar: only confirmed tickets are offered; unconfirmed legs say why", a
   // Reminders: at most three.
   await cal.getByLabel("15 min before").check();
   await expect(cal.getByLabel("30 min before")).toBeDisabled();
+  // Opening Google Calendar never claims the event is saved.
+  await page.context().route(/calendar\.google\.com/, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<p>stub</p>" }));
+  const popup = page.waitForEvent("popup");
+  await cal.getByRole("link", { name: "Add to Google Calendar" }).click();
+  await (await popup).close();
+  await expect(cal).toContainText("saved only after you press Save there");
 });
 
 test("look switch and stays (D-035): mode persists without losing the page; a stop stay is added, edited and removed via the API", async ({ page }) => {

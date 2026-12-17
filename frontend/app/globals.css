@@ -1043,36 +1043,36 @@ html[data-motion="still"] .busy-glyph-marker { animation: none !important; trans
 
 /* Cinematic palette */
 html[data-look="cinematic"] {
-  --night-0: #06120f; --paper: #0a1a17; --surface: #11292a; --surface-2: #153331; --surface-3: #1a3d39;
+  --night-0: #06120f; --paper: #141210; --surface: #11292a; --surface-2: #153331; --surface-3: #1a3d39;
   --panel-scene: rgb(9 26 23 / 0.88); --line: #2a4a44; --line-gold: #8a6d36;
   --ink: #f6efe0; --ink-muted: #b8c4b6; --gold: #e3b965; --gold-strong: #f3d391; --champagne: #f4ddae; --saffron: #e39a4e;
-  --shadow-panel: 0 22px 48px rgb(2 10 8 / 0.55); --shadow-float: 0 14px 36px rgb(2 10 8 / 0.6);
+  --shadow-panel: 0 22px 48px rgb(4 3 2 / 0.55); --shadow-float: 0 14px 36px rgb(4 3 2 / 0.6);
   background: #06120f;
 }
 html[data-look="cinematic"] body {
   background:
-    radial-gradient(1100px 620px at 85% -8%, rgb(227 185 101 / 0.13), transparent 70%),
+    radial-gradient(1100px 620px at 85% -8%, rgb(212 163 89 / 0.13), transparent 70%),
     radial-gradient(900px 520px at 0% 105%, rgb(214 154 84 / 0.10), transparent 70%),
-    linear-gradient(180deg, #0b1d1a 0%, #0a1a17 40%, #081512 100%);
+    linear-gradient(180deg, #0b1d1a 0%, #141210 40%, #081512 100%);
   background-attachment: fixed;
 }
-html[data-look="cinematic"] .look-switch, html[data-look="cinematic"] .site-nav, html[data-look="cinematic"] .icon-btn { background: rgb(8 24 21 / 0.82); }
-html[data-look="cinematic"] .landing-sky::before { background: radial-gradient(70% 60% at 70% 30%, #1d3a2e, #0a1a17 70%); }
+html[data-look="cinematic"] .look-switch, html[data-look="cinematic"] .site-nav, html[data-look="cinematic"] .icon-btn { background: rgb(24 21 18 / 0.82); }
+html[data-look="cinematic"] .landing-sky::before { background: radial-gradient(70% 60% at 70% 30%, #2a2520, #141210 70%); }
 html[data-look="cinematic"] .landing-sky::after {
   background:
-    linear-gradient(90deg, rgb(8 22 19 / 0.9) 0%, rgb(8 22 19 / 0.55) 38%, rgb(8 22 19 / 0.05) 70%, rgb(8 22 19 / 0.15) 100%),
-    linear-gradient(180deg, rgb(8 22 19 / 0.55) 0%, transparent 22%, transparent 55%, var(--paper) 100%),
-    linear-gradient(210deg, rgb(227 185 101 / 0.18), transparent 50%); }
+    linear-gradient(90deg, rgb(24 21 18 / 0.9) 0%, rgb(24 21 18 / 0.55) 38%, rgb(24 21 18 / 0.05) 70%, rgb(24 21 18 / 0.15) 100%),
+    linear-gradient(180deg, rgb(24 21 18 / 0.55) 0%, transparent 22%, transparent 55%, var(--paper) 100%),
+    linear-gradient(210deg, rgb(212 163 89 / 0.18), transparent 50%); }
 
 /* Cinematic surfaces: hairline gold, layered depth, editorial headings */
 html[data-look="cinematic"] :is(.card, .summary-card, .form-card, .itin-card, .route-card, .booking-card, .progress-card, .cal-panel, .recovery-card, .journey-card) {
-  border-color: rgb(227 185 101 / 0.22);
+  border-color: rgb(212 163 89 / 0.22);
   background: linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 40%), var(--surface);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 14px 34px rgb(2 10 8 / 0.35);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 14px 34px rgb(4 3 2 / 0.35);
 }
 html[data-look="cinematic"] :is(.option-title, .step-h, .summary-title, .page-title) { font-family: var(--font-display); letter-spacing: -0.012em; }
 html[data-look="cinematic"] .step-h { font-size: 24px; line-height: 30px; font-weight: 500; }
-html[data-look="cinematic"] .site-header { border-bottom: 1px solid rgb(227 185 101 / 0.12); }
+html[data-look="cinematic"] .site-header { border-bottom: 1px solid rgb(212 163 89 / 0.12); }
 
 /* Cinematic motion (off for reduced motion and the still setting) */
 @media (prefers-reduced-motion: no-preference) {
@@ -1080,7 +1080,7 @@ html[data-look="cinematic"] .site-header { border-bottom: 1px solid rgb(227 185 
   html[data-look="cinematic"]:not([data-motion="still"]) :is(.route-card, .journey-card, .dest-card, .itin-card) {
     transition: transform 360ms var(--ease-out), box-shadow 360ms var(--ease-out), border-color 200ms ease-out; }
   html[data-look="cinematic"]:not([data-motion="still"]) :is(.route-card, .journey-card, .dest-card):hover {
-    transform: translateY(-4px); box-shadow: 0 24px 48px rgb(2 10 8 / 0.5); border-color: rgb(227 185 101 / 0.45); }
+    transform: translateY(-4px); box-shadow: 0 24px 48px rgb(4 3 2 / 0.5); border-color: rgb(212 163 89 / 0.45); }
   html[data-look="cinematic"]:not([data-motion="still"]) :is(.itin-leg, .itin-gap)::before { transform-origin: top; animation: cine-rail 900ms var(--ease-out) both; }
   html[data-look="cinematic"]:not([data-motion="still"]) .itin > :nth-child(2)::before { animation-delay: 120ms; }
   html[data-look="cinematic"]:not([data-motion="still"]) .itin > :nth-child(3)::before { animation-delay: 240ms; }
@@ -1148,7 +1148,7 @@ html[data-look="cinematic"] .site-header { border-bottom: 1px solid rgb(227 185 
 .stay-report label { display: grid; gap: 4px; }
 .stay-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .stay-card-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
-html[data-look="cinematic"] .stay-card { border-color: rgb(227 185 101 / 0.22); box-shadow: 0 14px 34px rgb(2 10 8 / 0.35); }
+html[data-look="cinematic"] .stay-card { border-color: rgb(212 163 89 / 0.22); box-shadow: 0 14px 34px rgb(4 3 2 / 0.35); }
 @media (prefers-reduced-motion: no-preference) {
   html[data-look="cinematic"]:not([data-motion="still"]) .stay-card { animation: cine-enter 520ms var(--ease-out) both; }
 }
@@ -1165,10 +1165,10 @@ html[data-look="cinematic"] .stay-card { border-color: rgb(227 185 101 / 0.22); 
 .hotel-card-name { font-family: var(--font-display); font-size: 17px; line-height: 22px; }
 .hotel-card-price strong { font-size: 18px; color: var(--champagne); }
 .hotel-card-go { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; }
-html[data-look="cinematic"] .hotel-card { border-color: rgb(227 185 101 / 0.2); box-shadow: 0 12px 28px rgb(2 10 8 / 0.35); }
+html[data-look="cinematic"] .hotel-card { border-color: rgb(212 163 89 / 0.2); box-shadow: 0 12px 28px rgb(4 3 2 / 0.35); }
 @media (prefers-reduced-motion: no-preference) {
   html[data-look="cinematic"]:not([data-motion="still"]) .hotel-card { transition: transform 320ms var(--ease-out), border-color 200ms ease-out; }
-  html[data-look="cinematic"]:not([data-motion="still"]) .hotel-card:hover { transform: translateY(-3px); border-color: rgb(227 185 101 / 0.45); }
+  html[data-look="cinematic"]:not([data-motion="still"]) .hotel-card:hover { transform: translateY(-3px); border-color: rgb(212 163 89 / 0.45); }
 }
 
 /* Cinematic compositions for the working screens (D-036). Presentation only: same markup, same controls. */
@@ -1179,24 +1179,24 @@ html[data-look="cinematic"] .hotel-card { border-color: rgb(227 185 101 / 0.2); 
 /* Results: an editorial ledger of routes, mode-coloured spine, serif fares */
 html[data-look="cinematic"] .route-card { padding-left: 26px; overflow: hidden; }
 html[data-look="cinematic"] .route-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-  background: linear-gradient(180deg, var(--gold), var(--saffron) 55%, rgb(227 185 101 / 0.15)); }
+  background: linear-gradient(180deg, var(--gold), var(--saffron) 55%, rgb(212 163 89 / 0.15)); }
 html[data-look="cinematic"] .route-card-price .mono { font-family: var(--font-display); font-weight: 500; font-size: 28px; letter-spacing: -0.01em; }
 html[data-look="cinematic"] .route-card-time { font-family: var(--font-display); }
-html[data-look="cinematic"] .results-toolbar { border-bottom: 1px solid rgb(227 185 101 / 0.18); padding-bottom: 12px; }
+html[data-look="cinematic"] .results-toolbar { border-bottom: 1px solid rgb(212 163 89 / 0.18); padding-bottom: 12px; }
 html[data-look="cinematic"] .plan-hero { min-height: 300px; }
-html[data-look="cinematic"] .plan-hero::after { background: linear-gradient(180deg, rgb(8 22 19 / 0.35), rgb(8 22 19 / 0.2) 40%, var(--paper)); }
+html[data-look="cinematic"] .plan-hero::after { background: linear-gradient(180deg, rgb(24 21 18 / 0.35), rgb(24 21 18 / 0.2) 40%, var(--paper)); }
 
 /* Itinerary: glowing gold nodes on the rail, serif times */
 html[data-look="cinematic"] .itin-node { background: radial-gradient(circle at 35% 30%, var(--gold-strong), var(--gold) 55%, var(--gold-deep));
-  color: var(--on-accent); box-shadow: 0 0 0 4px rgb(227 185 101 / 0.14), 0 6px 16px rgb(2 10 8 / 0.5); }
+  color: var(--on-accent); box-shadow: 0 0 0 4px rgb(212 163 89 / 0.14), 0 6px 16px rgb(4 3 2 / 0.5); }
 html[data-look="cinematic"] .itin-time { font-family: var(--font-display); }
-html[data-look="cinematic"] .itin-gap { background: linear-gradient(90deg, rgb(227 185 101 / 0.06), transparent 60%); border-radius: var(--radius-sm); }
+html[data-look="cinematic"] .itin-gap { background: linear-gradient(90deg, rgb(212 163 89 / 0.06), transparent 60%); border-radius: var(--radius-sm); }
 
 /* Tracking and progress: map-room green with gold highlights */
 html[data-look="cinematic"] :is(.progress-card, .track-block) {
-  background: radial-gradient(120% 90% at 100% 0%, rgb(227 185 101 / 0.10), transparent 55%), linear-gradient(180deg, #0f2b27, #0b201d); }
+  background: radial-gradient(120% 90% at 100% 0%, rgb(212 163 89 / 0.10), transparent 55%), linear-gradient(180deg, #0f2b27, #0b201d); }
 html[data-look="cinematic"] .progress-headline { font-family: var(--font-display); font-size: 22px; line-height: 28px; }
-html[data-look="cinematic"] .route-map { border: 1px solid rgb(227 185 101 / 0.25); border-radius: var(--radius-lg); box-shadow: 0 18px 44px rgb(2 10 8 / 0.5); overflow: hidden; }
+html[data-look="cinematic"] .route-map { border: 1px solid rgb(212 163 89 / 0.25); border-radius: var(--radius-lg); box-shadow: 0 18px 44px rgb(4 3 2 / 0.5); overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   html[data-look="cinematic"]:not([data-motion="still"]) .progress-mark[data-state="current"],
   html[data-look="cinematic"]:not([data-motion="still"]) .progress-leg[aria-current] .progress-mark { animation: cine-pulse 2.4s ease-in-out infinite; }
@@ -1204,9 +1204,72 @@ html[data-look="cinematic"] .route-map { border: 1px solid rgb(227 185 101 / 0.2
 @keyframes cine-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(227 185 101 / 0.45); } 50% { box-shadow: 0 0 0 8px rgb(227 185 101 / 0); } }
 
 /* Calendar and booking: ivory-on-forest ticket cards */
-html[data-look="cinematic"] .cal-item { border-left: 3px solid var(--gold); padding-left: 12px; background: linear-gradient(90deg, rgb(227 185 101 / 0.07), transparent 70%); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+html[data-look="cinematic"] .cal-item { border-left: 3px solid var(--gold); padding-left: 12px; background: linear-gradient(90deg, rgb(212 163 89 / 0.07), transparent 70%); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 html[data-look="cinematic"] .cal-item-title { font-family: var(--font-display); }
-html[data-look="cinematic"] .booking-card { border-top: 3px solid rgb(227 185 101 / 0.55); }
+html[data-look="cinematic"] .booking-card { border-top: 3px solid rgb(212 163 89 / 0.55); }
 html[data-look="cinematic"] .booking-card-head { font-family: var(--font-display); }
 html[data-look="cinematic"] .summary-total { font-family: var(--font-display); color: var(--champagne); }
 html[data-look="cinematic"] .step-n { background: var(--gold); color: var(--on-accent); }
+.landing-lower.no-companion { grid-template-columns: minmax(0, 1fr); }
+
+/* ── D-039: shared pieces (both looks; Cinematic dressing lives in looks.css) ─────────────────────────────── */
+.tnum { font-variant-numeric: tabular-nums; }
+/* Journey picture: fixed box, shimmer until loaded, never blank */
+.jimg { position: relative; display: block; width: 100%; height: 100%; min-height: inherit; overflow: hidden;
+  background: linear-gradient(100deg, var(--surface-2) 30%, var(--surface-3) 50%, var(--surface-2) 70%) 0 0 / 300% 100%; }
+.jimg:not([data-loaded]) { animation: jimg-shimmer 1.6s linear infinite; }
+.jimg img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 300ms ease; }
+.jimg[data-loaded] img { opacity: 1; }
+.jimg-caption { position: absolute; left: 6px; right: 6px; bottom: 5px; font-size: 10px; line-height: 13px; color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@keyframes jimg-shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+@media (prefers-reduced-motion: reduce) { .jimg:not([data-loaded]) { animation: none; } }
+html[data-motion="still"] .jimg:not([data-loaded]) { animation: none; }
+
+/* Calendar card */
+.cal-card { display: grid; gap: 14px; padding: 18px; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); }
+.cal-head { display: flex; gap: 12px; align-items: flex-start; }
+.cal-icon { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; color: var(--gold);
+  background: var(--surface-2); border: 1px solid var(--line-gold); }
+.cal-title { font-family: var(--font-display); font-size: 20px; line-height: 26px; color: var(--ink); }
+.cal-sub { font-size: var(--text-small); color: var(--ink-muted); }
+.cal-summary { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border-left: 3px solid var(--gold); }
+.cal-route { font-weight: 600; color: var(--ink); }
+.cal-when { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: var(--text-small); color: var(--ink); }
+.cal-dot { color: var(--ink-muted); }
+.cal-count { font-size: 12px; color: var(--ink-muted); }
+.cal-reminders { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.cal-reminders legend { font-size: var(--text-small); font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+.cal-hint { font-weight: 400; color: var(--ink-muted); }
+.cal-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cal-chip { position: relative; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+  font-size: 13px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); transition: background 160ms, border-color 160ms; }
+.cal-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.cal-chip[data-on] { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 18%, var(--surface-2)); font-weight: 600; }
+.cal-chip:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
+.cal-chip:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+.cal-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.cal-cta .btn { display: inline-flex; align-items: center; gap: 8px; }
+.cal-fine { font-size: 12px; color: var(--ink-muted); }
+.cal-empty { font-size: var(--text-small); color: var(--ink-muted); padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px; }
+.cal-legs > summary { cursor: pointer; font-size: var(--text-small); color: var(--ink); min-height: 32px; display: flex; align-items: center; }
+.cal-legs .cal-list { margin-top: 8px; }
+.cal-actions a, .cal-actions button { display: inline-flex; align-items: center; gap: 5px; }
+.cal-feedback { font-size: var(--text-small); padding: 8px 12px; border-radius: 10px; background: var(--surface-2); color: var(--ink); }
+.cal-feedback[data-tone="bad"] { color: var(--danger, #e0685a); }
+.cal-skel { display: block; height: 22px; border-radius: 8px; background: var(--surface-2); }
+.cal-skel.short { width: 60%; }
+
+/* Copy booking reference */
+.copy-ref { position: relative; display: inline-flex; vertical-align: middle; }
+.copy-ref-btn { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-left: 4px; border-radius: 8px; color: var(--ink-muted); }
+.copy-ref-btn:hover { color: var(--ink); background: var(--surface-2); }
+.copy-ref-toast { position: absolute; left: 50%; bottom: calc(100% + 4px); translate: -50% 4px; white-space: nowrap; font-size: 12px; padding: 3px 9px;
+  border-radius: 999px; background: var(--ink); color: var(--paper); opacity: 0; pointer-events: none; transition: opacity 160ms, translate 160ms; }
+.copy-ref-toast:not([data-state="idle"]) { opacity: 1; translate: -50% 0; }
+
+/* Cinematic-only modules: absent in Minimalist so the approved look is unchanged */
+.countdown, .jbar, .ticket-perf, .booking-ref-line .live-dot, .rm-runner { display: none; }
+
+/* D-040: Cinematic home pieces that exist only in that look */
+.landing-golden, .quick-routes, .landing-swash { display: none; }

@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Tab, TabList, TabPanel, Tabs } from "react-aria-components";
-import { ArrowRight, ChatCircleText, Compass } from "@phosphor-icons/react";
+import { ArrowRight, ChatCircleText, Compass, MapPin } from "@phosphor-icons/react";
 import { SearchForm, type PlannerPrefill, type PlannerRoute } from "@/components/search/SearchForm";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { HeritageBackdrop } from "@/components/heritage/HeritageBackdrop";
@@ -15,6 +15,7 @@ import { DestinationCard } from "@/components/home/DestinationCard";
 import { WhyMargDarshak } from "@/components/home/WhyMargDarshak";
 import { RahiiCompanion } from "@/components/home/RahiiCompanion";
 import { HeroCompanion, RahiiScrollHint } from "@/components/home/HeroCompanion";
+import { RAHII_ENABLED } from "@/lib/features";
 import { contextFor } from "@/lib/content/selector";
 import { destinationThemes } from "@/lib/quotes";
 import { DESTINATIONS, FEATURED, destinationBySlug, type Destination } from "@/lib/destinations";
@@ -24,6 +25,39 @@ function Tricolour() {
     <svg aria-hidden viewBox="0 0 18 12" width="18" height="12" className="tricolour">
       <rect width="18" height="4" fill="#FF9933" /><rect y="4" width="18" height="4" fill="#FFFFFF" />
       <rect y="8" width="18" height="4" fill="#138808" /><circle cx="9" cy="6" r="1.5" fill="none" stroke="#000080" strokeWidth="0.6" />
+    </svg>
+  );
+}
+
+/** Shown in the Cinematic hero (D-040). Cities are ids from backend/data/seeds/cities.csv. */
+type QuickCity = { id: string; name: string; state: string };
+type QuickRoute = { from: QuickCity; to: QuickCity };
+const QUICK_ROUTES: QuickRoute[] = [
+  { from: { id: "city:dehradun", name: "Dehradun", state: "Uttarakhand" }, to: { id: "city:goa", name: "Goa", state: "Goa" } },
+  { from: { id: "city:delhi", name: "Delhi", state: "Delhi" }, to: { id: "city:jaipur", name: "Jaipur", state: "Rajasthan" } },
+  { from: { id: "city:mumbai", name: "Mumbai", state: "Maharashtra" }, to: { id: "city:udaipur", name: "Udaipur", state: "Rajasthan" } },
+];
+const cityPick = (c: QuickCity) => ({ id: c.id, kind: "city" as const, name: c.name, city_id: null, city_name: null, code: null, state: c.state });
+
+function QuickRoutes({ onPick }: { onPick: (r: QuickRoute) => void }) {
+  return (
+    <div className="quick-routes" role="group" aria-label="Quick routes">
+      <span className="quick-label">Quick Routes:</span>
+      {QUICK_ROUTES.map((r) => (
+        <button key={r.from.id + r.to.id} type="button" className="quick-chip" onClick={() => onPick(r)}
+          aria-label={`Fill the planner with ${r.from.name} to ${r.to.name}`}>
+          <MapPin aria-hidden size={15} />{r.from.name} <span aria-hidden>→</span> {r.to.name}
+        </button>
+      ))}
+      <Link href="/destinations" className="quick-more" aria-label="See all destinations"><ArrowRight aria-hidden size={16} /></Link>
+    </div>
+  );
+}
+
+function Swash() {
+  return (
+    <svg aria-hidden className="landing-swash" viewBox="0 0 600 24" preserveAspectRatio="none">
+      <path d="M2 18 C 140 6, 330 4, 598 12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -71,6 +105,13 @@ export default function Home() {
     if (d) pick(d);
   }, [pick]);
 
+  // Quick routes fill both planner fields with real city ids; nothing is searched until the traveller presses Explore.
+  const quick = useCallback((r: QuickRoute) => {
+    setPrefill({ from: cityPick(r.from), to: cityPick(r.to), key: Date.now() });
+    setNote(`${r.from.name} to ${r.to.name} is filled in. Pick a date and press Explore Journeys.`);
+    plannerRef.current?.querySelector<HTMLElement>('input[type="date"], [data-field="date"] input')?.focus({ preventScroll: true });
+  }, []);
+
   const onRouteChange = useCallback((r: PlannerRoute) => setRoute(r), []);
   const destId = route.to ? route.to.city_id ?? route.to.id : null;
   const originId = route.from ? route.from.city_id ?? route.from.id : null;
@@ -86,6 +127,10 @@ export default function Home() {
       <div className="landing-sky">
         {/* eslint-disable-next-line @next/next/no-img-element -- static WebP in /public, already sized (D-035) */}
         <img src="/scenery/hero-journey.webp" alt="" width={670} height={625} fetchPriority="high" decoding="async" className="landing-art" />
+        {/* Cinematic only (D-040): the user's reference artwork with its baked-in UI erased (scripts/build_hero_golden.py). */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- static WebP in /public, already sized */}
+        <img src="/scenery/hero-golden-routes.webp" srcSet="/scenery/hero-golden-routes-960.webp 960w, /scenery/hero-golden-routes.webp 1505w"
+          sizes="100vw" alt="" width={1505} height={915} decoding="async" className="landing-golden" />
         {destId && <div className="landing-heritage"><HeritageBackdrop destinationId={destId} originId={originId} destinationName={destName} /></div>}
       </div>
 
@@ -101,14 +146,15 @@ export default function Home() {
                 <span>{destName}</span>
               </span>
             ) : (
-              <>India is waiting.<br /><em className="landing-accent">Find your way.</em></>
+              <>India is waiting.<br /><em className="landing-accent">Find your way.<Swash /></em></>
             )}
           </h1>
           <p className="landing-sub">From mountain mornings to coastal sunsets. One journey, thoughtfully planned.</p>
+          <QuickRoutes onPick={quick} />
         </div>
-        <div className="landing-rahii">
+        {RAHII_ENABLED && <div className="landing-rahii">
           <HeroCompanion size={180} side="left" context={context} contextKey={destId ?? ""} themes={themes} partySize={party} />
-        </div>
+        </div>}
         <RahiiScrollHint />
         {!destId && <p className="landing-photo-credit">Illustration of a sample route, not live data</p>}
       </section>
@@ -146,7 +192,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="landing-lower">
+      <div className={`landing-lower${RAHII_ENABLED ? "" : " no-companion"}`}>
         <WhyMargDarshak />
         <RahiiCompanion />
       </div>

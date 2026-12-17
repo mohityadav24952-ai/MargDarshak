@@ -13,6 +13,7 @@ import { legToTrack } from "@/lib/tracking";
 import { useFlightPosition } from "@/lib/api/hooks/journeys";
 import { FlightTracker, PhoneTracker, inFlightWindow } from "./LiveTracking";
 import { usePhoneLocation } from "./usePhoneLocation";
+import { Countdown } from "./Countdown";
 import { useDemoTripPreview } from "./DemoTripPreview";
 
 const MODE_ICON = { FLIGHT: AirplaneTilt, TRAIN: Train, BUS: Bus, CAB: Car } as const;
@@ -94,6 +95,7 @@ export function TripProgress({ j, onSimulatedArrival }: { j: JourneyOut; onSimul
     <section aria-labelledby="progress-h" className="progress-card">
       <h2 id="progress-h" className="summary-title">Trip progress</h2>
       <p className="progress-headline">{headline}</p>
+      {!demo.active && <Countdown iso={j.start_at} />}
       <p className="progress-note">Progress is by scheduled times and the booking events MargDarshak recorded. Live sources, when there are any, are shown below with their labels.</p>
       <ol className="progress-list">
         {legs.map((l) => {

@@ -1,0 +1,884 @@
+{
+ "city:agra": {
+  "alt": "Taj Mahal, Agra",
+  "credit": {
+   "author": "Biswarup Ganguly",
+   "license": "CC BY 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Fountain_Facing_Assembly_Hall_-_Taj_Mahal_Complex_-_Agra_2014-05-14_3810.JPG"
+  },
+  "km": 3,
+  "name": "Agra",
+  "site": "Taj Mahal",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Fountain_Facing_Assembly_Hall_-_Taj_Mahal_Complex_-_Agra_2014-05-14_3810.JPG/500px-Fountain_Facing_Assembly_Hall_-_Taj_Mahal_Complex_-_Agra_2014-05-14_3810.JPG",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Fountain_Facing_Assembly_Hall_-_Taj_Mahal_Complex_-_Agra_2014-05-14_3810.JPG/500px-Fountain_Facing_Assembly_Hall_-_Taj_Mahal_Complex_-_Agra_2014-05-14_3810.JPG 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Fountain_Facing_Assembly_Hall_-_Taj_Mahal_Complex_-_Agra_2014-05-14_3810.JPG/960px-Fountain_Facing_Assembly_Hall_-_Taj_Mahal_Complex_-_Agra_2014-05-14_3810.JPG 960w",
+  "tier": "city"
+ },
+ "city:ahmedabad": {
+  "alt": "Sidi Saiyyed Mosque, Ahmedabad",
+  "credit": {
+   "author": "Snehrashmi",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Carved_Meshs_of_Sidi_Saiyyed_Mosque_Ahmedabad_Gujarat.jpg"
+  },
+  "km": 1,
+  "name": "Ahmedabad",
+  "site": "Sidi Saiyyed Mosque",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Carved_Meshs_of_Sidi_Saiyyed_Mosque_Ahmedabad_Gujarat.jpg/500px-Carved_Meshs_of_Sidi_Saiyyed_Mosque_Ahmedabad_Gujarat.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Carved_Meshs_of_Sidi_Saiyyed_Mosque_Ahmedabad_Gujarat.jpg/500px-Carved_Meshs_of_Sidi_Saiyyed_Mosque_Ahmedabad_Gujarat.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Carved_Meshs_of_Sidi_Saiyyed_Mosque_Ahmedabad_Gujarat.jpg/960px-Carved_Meshs_of_Sidi_Saiyyed_Mosque_Ahmedabad_Gujarat.jpg 960w",
+  "tier": "city"
+ },
+ "city:ajmer": {
+  "alt": "Brahma Temple, AJMER",
+  "credit": {
+   "author": "Sanketd",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Brahma_Temple.JPG"
+  },
+  "km": 10,
+  "name": "Ajmer",
+  "site": "Brahma Temple",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Brahma_Temple.JPG/500px-Brahma_Temple.JPG",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Brahma_Temple.JPG/500px-Brahma_Temple.JPG 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Brahma_Temple.JPG/960px-Brahma_Temple.JPG 960w",
+  "tier": "city"
+ },
+ "city:amritsar": {
+  "alt": "Summer Palace of Maharaja Ranjit Singh, Amritsar",
+  "credit": {
+   "author": "Harvinder Chandigarh",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Front_view_of_summer_palace_of_Ranjit_Singh,_the_founder_Sikh_Empire,_Amritsar.jpg"
+  },
+  "km": 1,
+  "name": "Amritsar",
+  "site": "Summer Palace of Maharaja Ranjit Singh",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Front_view_of_summer_palace_of_Ranjit_Singh%2C_the_founder_Sikh_Empire%2C_Amritsar.jpg/500px-Front_view_of_summer_palace_of_Ranjit_Singh%2C_the_founder_Sikh_Empire%2C_Amritsar.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Front_view_of_summer_palace_of_Ranjit_Singh%2C_the_founder_Sikh_Empire%2C_Amritsar.jpg/500px-Front_view_of_summer_palace_of_Ranjit_Singh%2C_the_founder_Sikh_Empire%2C_Amritsar.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Front_view_of_summer_palace_of_Ranjit_Singh%2C_the_founder_Sikh_Empire%2C_Amritsar.jpg/960px-Front_view_of_summer_palace_of_Ranjit_Singh%2C_the_founder_Sikh_Empire%2C_Amritsar.jpg 960w",
+  "tier": "city"
+ },
+ "city:aurangabad-br": {
+  "alt": "Rohtasgarh Fort, Rohtas",
+  "credit": {
+   "author": "Amitabha Gupta",
+   "license": "CC BY 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Decorative_elements_of_the_Inner_gate_to_the_royal_premises_inside_Rohtasgarh_Fort_located_in_the_Son_River_valley,_in_the_small_town_of_Rohtas_in_Bihar,_India_03.jpg"
+  },
+  "km": 48,
+  "name": "Aurangabad",
+  "site": "Rohtasgarh Fort",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Decorative_elements_of_the_Inner_gate_to_the_royal_premises_inside_Rohtasgarh_Fort_located_in_the_Son_River_valley%2C_in_the_small_town_of_Rohtas_in_Bihar%2C_India_03.jpg/500px-thumbnail.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Decorative_elements_of_the_Inner_gate_to_the_royal_premises_inside_Rohtasgarh_Fort_located_in_the_Son_River_valley%2C_in_the_small_town_of_Rohtas_in_Bihar%2C_India_03.jpg/500px-thumbnail.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Decorative_elements_of_the_Inner_gate_to_the_royal_premises_inside_Rohtasgarh_Fort_located_in_the_Son_River_valley%2C_in_the_small_town_of_Rohtas_in_Bihar%2C_India_03.jpg/960px-thumbnail.jpg 960w",
+  "tier": "city"
+ },
+ "city:aurangabad-mh": {
+  "alt": "Ellora Caves, Aurangabad",
+  "credit": {
+   "author": "sudhakarsingh bondili",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Beauty_of_Ellora.jpg"
+  },
+  "km": 24,
+  "name": "Aurangabad",
+  "site": "Ellora Caves",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Beauty_of_Ellora.jpg/500px-Beauty_of_Ellora.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Beauty_of_Ellora.jpg/500px-Beauty_of_Ellora.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Beauty_of_Ellora.jpg/960px-Beauty_of_Ellora.jpg 960w",
+  "tier": "city"
+ },
+ "city:belagavi": {
+  "alt": "Mahadev Temple, Tambdi Surla, Goa",
+  "credit": {
+   "author": "SerChevalerie",
+   "license": "CC BY 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Small_ghumti_outside_the_Mahadev_Temple,_Tambdi_Surla.jpg"
+  },
+  "km": 53,
+  "name": "Belagavi",
+  "site": "Mahadev Temple, Tambdi Surla",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Small_ghumti_outside_the_Mahadev_Temple%2C_Tambdi_Surla.jpg/500px-Small_ghumti_outside_the_Mahadev_Temple%2C_Tambdi_Surla.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Small_ghumti_outside_the_Mahadev_Temple%2C_Tambdi_Surla.jpg/500px-Small_ghumti_outside_the_Mahadev_Temple%2C_Tambdi_Surla.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Small_ghumti_outside_the_Mahadev_Temple%2C_Tambdi_Surla.jpg/960px-Small_ghumti_outside_the_Mahadev_Temple%2C_Tambdi_Surla.jpg 960w",
+  "tier": "city"
+ },
+ "city:bengaluru": {
+  "alt": "Bengaluru Fort, Bangalore",
+  "credit": {
+   "author": "Pavithrah",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Old_Bangalore_Fort,_Inside_View.JPG"
+  },
+  "km": 2,
+  "name": "Bengaluru",
+  "site": "Bengaluru Fort",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Old_Bangalore_Fort%2C_Inside_View.JPG/500px-Old_Bangalore_Fort%2C_Inside_View.JPG",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Old_Bangalore_Fort%2C_Inside_View.JPG/500px-Old_Bangalore_Fort%2C_Inside_View.JPG 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Old_Bangalore_Fort%2C_Inside_View.JPG/960px-Old_Bangalore_Fort%2C_Inside_View.JPG 960w",
+  "tier": "city"
+ },
+ "city:bhopal": {
+  "alt": "Bhimbetka rock shelters, Raisen",
+  "credit": {
+   "author": "Hansallumia verma",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:BHIMBETKA_ROCK_CAVES.jpg"
+  },
+  "km": 41,
+  "name": "Bhopal",
+  "site": "Bhimbetka rock shelters",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/BHIMBETKA_ROCK_CAVES.jpg/500px-BHIMBETKA_ROCK_CAVES.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/BHIMBETKA_ROCK_CAVES.jpg/500px-BHIMBETKA_ROCK_CAVES.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/BHIMBETKA_ROCK_CAVES.jpg/960px-BHIMBETKA_ROCK_CAVES.jpg 960w",
+  "tier": "city"
+ },
+ "city:bhubaneswar": {
+  "alt": "Lingaraja Temple, Khurda",
+  "credit": {
+   "author": "Pattnaik.chandan",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Lingaraj_temple_Bhubaneswar.jpg"
+  },
+  "km": 6,
+  "name": "Bhubaneswar",
+  "site": "Lingaraja Temple",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Lingaraj_temple_Bhubaneswar.jpg/500px-Lingaraj_temple_Bhubaneswar.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Lingaraj_temple_Bhubaneswar.jpg/500px-Lingaraj_temple_Bhubaneswar.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Lingaraj_temple_Bhubaneswar.jpg/960px-Lingaraj_temple_Bhubaneswar.jpg 960w",
+  "tier": "city"
+ },
+ "city:bilaspur-cg": {
+  "alt": "Chaiturgarh Fort, Korba",
+  "credit": {
+   "author": "Ms Sarah Welch",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Singh_Dwar,_Chaiturgarh_Fort_Chhattisgarh.jpg"
+  },
+  "km": 50,
+  "name": "Bilaspur",
+  "site": "Chaiturgarh Fort",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Singh_Dwar%2C_Chaiturgarh_Fort_Chhattisgarh.jpg/500px-Singh_Dwar%2C_Chaiturgarh_Fort_Chhattisgarh.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Singh_Dwar%2C_Chaiturgarh_Fort_Chhattisgarh.jpg/500px-Singh_Dwar%2C_Chaiturgarh_Fort_Chhattisgarh.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Singh_Dwar%2C_Chaiturgarh_Fort_Chhattisgarh.jpg/960px-Singh_Dwar%2C_Chaiturgarh_Fort_Chhattisgarh.jpg 960w",
+  "tier": "city"
+ },
+ "city:bilaspur-hp": {
+  "alt": "Barsela Monuments, Mandi, Mandi",
+  "credit": {
+   "author": "Jagdeep sharma",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bersela_Monument_Mandi_Himachal_Pradesh.jpg"
+  },
+  "km": 44,
+  "name": "Bilaspur",
+  "site": "Barsela Monuments, Mandi",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Bersela_Monument_Mandi_Himachal_Pradesh.jpg/500px-Bersela_Monument_Mandi_Himachal_Pradesh.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Bersela_Monument_Mandi_Himachal_Pradesh.jpg/500px-Bersela_Monument_Mandi_Himachal_Pradesh.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Bersela_Monument_Mandi_Himachal_Pradesh.jpg/960px-Bersela_Monument_Mandi_Himachal_Pradesh.jpg 960w",
+  "tier": "city"
+ },
+ "city:chandigarh": {
+  "alt": "Ancient Site, Buddhist Stupa (SGL 11), Fatehgarh Sahib",
+  "credit": {
+   "author": "Satdeep gill",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Remains_of_Buddhist_Stupa-2.JPG"
+  },
+  "km": 37,
+  "name": "Chandigarh",
+  "site": "Ancient Site, Buddhist Stupa (SGL 11)",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Remains_of_Buddhist_Stupa-2.JPG/500px-Remains_of_Buddhist_Stupa-2.JPG",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Remains_of_Buddhist_Stupa-2.JPG/500px-Remains_of_Buddhist_Stupa-2.JPG 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Remains_of_Buddhist_Stupa-2.JPG/960px-Remains_of_Buddhist_Stupa-2.JPG 960w",
+  "tier": "city"
+ },
+ "city:chennai": {
+  "alt": "Shore Temple, Kanchipuram",
+  "credit": {
+   "author": "Shikher Singh",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Abode_of_the_God_-_HighRes_-_SI_01616.jpg"
+  },
+  "km": 52,
+  "name": "Chennai",
+  "site": "Shore Temple",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Abode_of_the_God_-_HighRes_-_SI_01616.jpg/500px-Abode_of_the_God_-_HighRes_-_SI_01616.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Abode_of_the_God_-_HighRes_-_SI_01616.jpg/500px-Abode_of_the_God_-_HighRes_-_SI_01616.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Abode_of_the_God_-_HighRes_-_SI_01616.jpg/960px-Abode_of_the_God_-_HighRes_-_SI_01616.jpg 960w",
+  "tier": "city"
+ },
+ "city:coimbatore": {
+  "alt": "Palakkad Fort, Palakkad",
+  "credit": {
+   "author": "Me haridas",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Palakkad_Fort.JPG"
+  },
+  "km": 43,
+  "name": "Coimbatore",
+  "site": "Palakkad Fort",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Palakkad_Fort.JPG/500px-Palakkad_Fort.JPG",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Palakkad_Fort.JPG/500px-Palakkad_Fort.JPG 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Palakkad_Fort.JPG/960px-Palakkad_Fort.JPG 960w",
+  "tier": "city"
+ },
+ "city:dehradun": {
+  "alt": "Rock edicts of Khalsi, Dehradun",
+  "credit": {
+   "author": "Mishra.prashant89",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kalsi01.jpg"
+  },
+  "km": 29,
+  "name": "Dehradun",
+  "site": "Rock edicts of Khalsi",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Kalsi01.jpg/500px-Kalsi01.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Kalsi01.jpg/500px-Kalsi01.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Kalsi01.jpg/960px-Kalsi01.jpg 960w",
+  "tier": "city"
+ },
+ "city:delhi": {
+  "alt": "Jantar Mantar, New Delhi",
+  "credit": {
+   "author": "Ranjithsiji",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Jantar_Mantar_Delhi_DSC_0585_01.jpg"
+  },
+  "km": 2,
+  "name": "Delhi",
+  "site": "Jantar Mantar",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Jantar_Mantar_Delhi_DSC_0585_01.jpg/500px-Jantar_Mantar_Delhi_DSC_0585_01.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Jantar_Mantar_Delhi_DSC_0585_01.jpg/500px-Jantar_Mantar_Delhi_DSC_0585_01.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Jantar_Mantar_Delhi_DSC_0585_01.jpg/960px-Jantar_Mantar_Delhi_DSC_0585_01.jpg 960w",
+  "tier": "city"
+ },
+ "city:deoghar": {
+  "alt": "Adina Mosque, Maldah",
+  "credit": {
+   "author": "Amitabha Gupta",
+   "license": "CC BY 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Adina_Masjid_basalt_engraved_decoration_01.jpg"
+  },
+  "km": 166,
+  "name": "Deoghar",
+  "site": "Adina Mosque",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Adina_Masjid_basalt_engraved_decoration_01.jpg/500px-Adina_Masjid_basalt_engraved_decoration_01.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Adina_Masjid_basalt_engraved_decoration_01.jpg/500px-Adina_Masjid_basalt_engraved_decoration_01.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Adina_Masjid_basalt_engraved_decoration_01.jpg/960px-Adina_Masjid_basalt_engraved_decoration_01.jpg 960w",
+  "tier": "nearby"
+ },
+ "city:goa": {
+  "alt": "Basilica of Bom Jesus, Goa",
+  "credit": {
+   "author": "Sandeepsea",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Church_of_St._Francis_Xavier,_old_goa.JPG"
+  },
+  "km": 32,
+  "name": "Goa",
+  "site": "Basilica of Bom Jesus",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Church_of_St._Francis_Xavier%2C_old_goa.JPG/500px-Church_of_St._Francis_Xavier%2C_old_goa.JPG",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Church_of_St._Francis_Xavier%2C_old_goa.JPG/500px-Church_of_St._Francis_Xavier%2C_old_goa.JPG 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Church_of_St._Francis_Xavier%2C_old_goa.JPG/960px-Church_of_St._Francis_Xavier%2C_old_goa.JPG 960w",
+  "tier": "city"
+ },
+ "city:gorakhpur": {
+  "alt": "Parinirvana Stupa, Kushinagar",
+  "credit": {
+   "author": "myself",
+   "license": "CC BY-SA 2.5",
+   "source": "https://commons.wikimedia.org/wiki/File:Kusinara.jpg"
+  },
+  "km": 53,
+  "name": "Gorakhpur",
+  "site": "Parinirvana Stupa",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Kusinara.jpg/500px-Kusinara.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Kusinara.jpg/500px-Kusinara.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Kusinara.jpg/960px-Kusinara.jpg 960w",
+  "tier": "city"
+ },
+ "city:guwahati": {
+  "alt": "Sri Kameswar Temple, Kamrup ( R )",
+  "credit": {
+   "author": "Gaurav M Kumar",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kameshwar_mandir.jpg"
+  },
+  "km": 23,
+  "name": "Guwahati",
+  "site": "Sri Kameswar Temple",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Kameshwar_mandir.jpg/500px-Kameshwar_mandir.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Kameshwar_mandir.jpg/500px-Kameshwar_mandir.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Kameshwar_mandir.jpg/960px-Kameshwar_mandir.jpg 960w",
+  "tier": "city"
+ },
+ "city:gwalior": {
+  "alt": "Gwalior Fort, Gwalior",
+  "credit": {
+   "author": "Shiralitiwari!",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Beauty_in_black!.jpg"
+  },
+  "km": 2,
+  "name": "Gwalior",
+  "site": "Gwalior Fort",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Beauty_in_black%21.jpg/500px-Beauty_in_black%21.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Beauty_in_black%21.jpg/500px-Beauty_in_black%21.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Beauty_in_black%21.jpg/960px-Beauty_in_black%21.jpg 960w",
+  "tier": "city"
+ },
+ "city:haridwar": {
+  "alt": "Jantar Mantar, New Delhi",
+  "credit": {
+   "author": "Ranjithsiji",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Jantar_Mantar_Delhi_DSC_0585_01.jpg"
+  },
+  "km": 173,
+  "name": "Haridwar",
+  "site": "Jantar Mantar",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Jantar_Mantar_Delhi_DSC_0585_01.jpg/500px-Jantar_Mantar_Delhi_DSC_0585_01.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Jantar_Mantar_Delhi_DSC_0585_01.jpg/500px-Jantar_Mantar_Delhi_DSC_0585_01.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Jantar_Mantar_Delhi_DSC_0585_01.jpg/960px-Jantar_Mantar_Delhi_DSC_0585_01.jpg 960w",
+  "tier": "nearby"
+ },
+ "city:hubballi": {
+  "alt": "Chandramouleshwara Temple, Unkal, Dharwad",
+  "credit": {
+   "author": "Chetuln",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chandramouleshware_Temple.JPG"
+  },
+  "km": 2,
+  "name": "Hubballi",
+  "site": "Chandramouleshwara Temple, Unkal",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Chandramouleshware_Temple.JPG/500px-Chandramouleshware_Temple.JPG",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Chandramouleshware_Temple.JPG/500px-Chandramouleshware_Temple.JPG 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Chandramouleshware_Temple.JPG/960px-Chandramouleshware_Temple.JPG 960w",
+  "tier": "city"
+ },
+ "city:hyderabad": {
+  "alt": "Charminar, Hyderabad",
+  "credit": {
+   "author": "Oleg Yunakov",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Charminar_-_11.jpg"
+  },
+  "km": 3,
+  "name": "Hyderabad",
+  "site": "Charminar",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Charminar_-_11.jpg/500px-Charminar_-_11.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Charminar_-_11.jpg/500px-Charminar_-_11.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Charminar_-_11.jpg/960px-Charminar_-_11.jpg 960w",
+  "tier": "city"
+ },
+ "city:indore": {
+  "alt": "Ancient Mound (Vishya Tekri), Ujjain",
+  "credit": {
+   "author": "Sunil Ujjain",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:VAISHYA_TEKRI_1.jpg"
+  },
+  "km": 55,
+  "name": "Indore",
+  "site": "Ancient Mound (Vishya Tekri)",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/VAISHYA_TEKRI_1.jpg/500px-VAISHYA_TEKRI_1.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/VAISHYA_TEKRI_1.jpg/500px-VAISHYA_TEKRI_1.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/VAISHYA_TEKRI_1.jpg/960px-VAISHYA_TEKRI_1.jpg 960w",
+  "tier": "city"
+ },
+ "city:jaipur": {
+  "alt": "Jagat Shiromani Temple, Jaipur",
+  "credit": {
+   "author": "Chetan",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sri_Jagat_Siromani_ji_temple.JPG"
+  },
+  "km": 11,
+  "name": "Jaipur",
+  "site": "Jagat Shiromani Temple",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Sri_Jagat_Siromani_ji_temple.JPG/500px-Sri_Jagat_Siromani_ji_temple.JPG",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Sri_Jagat_Siromani_ji_temple.JPG/500px-Sri_Jagat_Siromani_ji_temple.JPG 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Sri_Jagat_Siromani_ji_temple.JPG/960px-Sri_Jagat_Siromani_ji_temple.JPG 960w",
+  "tier": "city"
+ },
+ "city:jammu": {
+  "alt": "Akhnoor Fort, Jammu",
+  "credit": {
+   "author": "Illyas Ahmed",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Akhnoor_Fort_-_Jammu_-_Jammu_and_Kashmir_-_DSC_0001.jpg"
+  },
+  "km": 22,
+  "name": "Jammu",
+  "site": "Akhnoor Fort",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Akhnoor_Fort_-_Jammu_-_Jammu_and_Kashmir_-_DSC_0001.jpg/500px-Akhnoor_Fort_-_Jammu_-_Jammu_and_Kashmir_-_DSC_0001.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Akhnoor_Fort_-_Jammu_-_Jammu_and_Kashmir_-_DSC_0001.jpg/500px-Akhnoor_Fort_-_Jammu_-_Jammu_and_Kashmir_-_DSC_0001.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Akhnoor_Fort_-_Jammu_-_Jammu_and_Kashmir_-_DSC_0001.jpg/960px-Akhnoor_Fort_-_Jammu_-_Jammu_and_Kashmir_-_DSC_0001.jpg 960w",
+  "tier": "city"
+ },
+ "city:jhansi": {
+  "alt": "Jhansi Fort, Jhansi",
+  "credit": {
+   "author": "Pinakpani",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Inside_the_Rani_Laxmibai%27s_Jhansi_Fort_in_Jhansi,_Uttar_Pradesh_04.jpg"
+  },
+  "km": 1,
+  "name": "Jhansi",
+  "site": "Jhansi Fort",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Inside_the_Rani_Laxmibai%27s_Jhansi_Fort_in_Jhansi%2C_Uttar_Pradesh_04.jpg/500px-Inside_the_Rani_Laxmibai%27s_Jhansi_Fort_in_Jhansi%2C_Uttar_Pradesh_04.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Inside_the_Rani_Laxmibai%27s_Jhansi_Fort_in_Jhansi%2C_Uttar_Pradesh_04.jpg/500px-Inside_the_Rani_Laxmibai%27s_Jhansi_Fort_in_Jhansi%2C_Uttar_Pradesh_04.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Inside_the_Rani_Laxmibai%27s_Jhansi_Fort_in_Jhansi%2C_Uttar_Pradesh_04.jpg/960px-Inside_the_Rani_Laxmibai%27s_Jhansi_Fort_in_Jhansi%2C_Uttar_Pradesh_04.jpg 960w",
+  "tier": "city"
+ },
+ "city:jodhpur": {
+  "alt": "Kumbhalgarh, RAJSAMAND",
+  "credit": {
+   "author": "Yayawar monk",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:A_view_of_a_walled_city_of_kumbhalgarh.jpg"
+  },
+  "km": 133,
+  "name": "Jodhpur",
+  "site": "Kumbhalgarh",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/A_view_of_a_walled_city_of_kumbhalgarh.jpg/500px-A_view_of_a_walled_city_of_kumbhalgarh.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/A_view_of_a_walled_city_of_kumbhalgarh.jpg/500px-A_view_of_a_walled_city_of_kumbhalgarh.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/A_view_of_a_walled_city_of_kumbhalgarh.jpg/960px-A_view_of_a_walled_city_of_kumbhalgarh.jpg 960w",
+  "tier": "nearby"
+ },
+ "city:kanpur": {
+  "alt": "Portuguese Cemetery, Kanpur",
+  "credit": {
+   "author": "Anamika2909",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Katcheri_cemetery_picture_3.jpg"
+  },
+  "km": 4,
+  "name": "Kanpur",
+  "site": "Portuguese Cemetery",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Katcheri_cemetery_picture_3.jpg/500px-Katcheri_cemetery_picture_3.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Katcheri_cemetery_picture_3.jpg/500px-Katcheri_cemetery_picture_3.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Katcheri_cemetery_picture_3.jpg/960px-Katcheri_cemetery_picture_3.jpg 960w",
+  "tier": "city"
+ },
+ "city:kochi": {
+  "alt": "St. Francis Church, Ernakulam:",
+  "credit": {
+   "author": "Vis M",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:St._Francis_Church_2025.jpg"
+  },
+  "km": 5,
+  "name": "Kochi",
+  "site": "St. Francis Church",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/St._Francis_Church_2025.jpg/500px-St._Francis_Church_2025.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/St._Francis_Church_2025.jpg/500px-St._Francis_Church_2025.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/St._Francis_Church_2025.jpg/960px-St._Francis_Church_2025.jpg 960w",
+  "tier": "city"
+ },
+ "city:kolkata": {
+  "alt": "Sayyid Jamaluddin Mosque, Hugli",
+  "credit": {
+   "author": "Paramanu Sarkar",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sayed_Jamaluddin_Mosque_graves,_Saptagram.jpg"
+  },
+  "km": 43,
+  "name": "Kolkata",
+  "site": "Sayyid Jamaluddin Mosque",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Sayed_Jamaluddin_Mosque_graves%2C_Saptagram.jpg/500px-Sayed_Jamaluddin_Mosque_graves%2C_Saptagram.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Sayed_Jamaluddin_Mosque_graves%2C_Saptagram.jpg/500px-Sayed_Jamaluddin_Mosque_graves%2C_Saptagram.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Sayed_Jamaluddin_Mosque_graves%2C_Saptagram.jpg/960px-Sayed_Jamaluddin_Mosque_graves%2C_Saptagram.jpg 960w",
+  "tier": "city"
+ },
+ "city:kota": {
+  "alt": "Kanswa Temple, Kota",
+  "credit": {
+   "author": "Ritukejai",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Shiv_temple_kansua,_kota.jpg"
+  },
+  "km": 8,
+  "name": "Kota",
+  "site": "Kanswa Temple",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Shiv_temple_kansua%2C_kota.jpg/500px-Shiv_temple_kansua%2C_kota.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Shiv_temple_kansua%2C_kota.jpg/500px-Shiv_temple_kansua%2C_kota.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Shiv_temple_kansua%2C_kota.jpg/960px-Shiv_temple_kansua%2C_kota.jpg 960w",
+  "tier": "city"
+ },
+ "city:lonavala": {
+  "alt": "Elephanta Caves, Raigad",
+  "credit": {
+   "author": "SudeshnaM27",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:History_keeps_itself.jpg"
+  },
+  "km": 55,
+  "name": "Lonavala",
+  "site": "Elephanta Caves",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/History_keeps_itself.jpg/500px-History_keeps_itself.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/History_keeps_itself.jpg/500px-History_keeps_itself.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/History_keeps_itself.jpg/960px-History_keeps_itself.jpg 960w",
+  "tier": "city"
+ },
+ "city:lucknow": {
+  "alt": "Bara Imambara, Lucknow",
+  "credit": {
+   "author": "Saiyednabeel",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bada_imambada_lucknow.jpg"
+  },
+  "km": 4,
+  "name": "Lucknow",
+  "site": "Bara Imambara",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Bada_imambada_lucknow.jpg/500px-Bada_imambada_lucknow.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Bada_imambada_lucknow.jpg/500px-Bada_imambada_lucknow.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Bada_imambada_lucknow.jpg/960px-Bada_imambada_lucknow.jpg 960w",
+  "tier": "city"
+ },
+ "city:madurai": {
+  "alt": "Dindigul Fort, Dindigul",
+  "credit": {
+   "author": "Arivukkadal",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Outer_view_of_the_fort.jpg"
+  },
+  "km": 51,
+  "name": "Madurai",
+  "site": "Dindigul Fort",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Outer_view_of_the_fort.jpg/500px-Outer_view_of_the_fort.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Outer_view_of_the_fort.jpg/500px-Outer_view_of_the_fort.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Outer_view_of_the_fort.jpg/960px-Outer_view_of_the_fort.jpg 960w",
+  "tier": "city"
+ },
+ "city:mangaluru": {
+  "alt": "Sultan Battery, South Kanara",
+  "credit": {
+   "author": "Athulvis",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sultan_Battery,_Mangaluru_3.jpg"
+  },
+  "km": 5,
+  "name": "Mangaluru",
+  "site": "Sultan Battery",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Sultan_Battery%2C_Mangaluru_3.jpg/500px-Sultan_Battery%2C_Mangaluru_3.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Sultan_Battery%2C_Mangaluru_3.jpg/500px-Sultan_Battery%2C_Mangaluru_3.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Sultan_Battery%2C_Mangaluru_3.jpg/960px-Sultan_Battery%2C_Mangaluru_3.jpg 960w",
+  "tier": "city"
+ },
+ "city:mathura": {
+  "alt": "Taj Mahal, Agra",
+  "credit": {
+   "author": "Biswarup Ganguly",
+   "license": "CC BY 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Fountain_Facing_Assembly_Hall_-_Taj_Mahal_Complex_-_Agra_2014-05-14_3810.JPG"
+  },
+  "km": 51,
+  "name": "Mathura",
+  "site": "Taj Mahal",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Fountain_Facing_Assembly_Hall_-_Taj_Mahal_Complex_-_Agra_2014-05-14_3810.JPG/500px-Fountain_Facing_Assembly_Hall_-_Taj_Mahal_Complex_-_Agra_2014-05-14_3810.JPG",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Fountain_Facing_Assembly_Hall_-_Taj_Mahal_Complex_-_Agra_2014-05-14_3810.JPG/500px-Fountain_Facing_Assembly_Hall_-_Taj_Mahal_Complex_-_Agra_2014-05-14_3810.JPG 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Fountain_Facing_Assembly_Hall_-_Taj_Mahal_Complex_-_Agra_2014-05-14_3810.JPG/960px-Fountain_Facing_Assembly_Hall_-_Taj_Mahal_Complex_-_Agra_2014-05-14_3810.JPG 960w",
+  "tier": "city"
+ },
+ "city:meerut": {
+  "alt": "Delhi Gate, Central",
+  "credit": {
+   "author": "IshiSenpai",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Delhi_Gate_Side_View.jpg"
+  },
+  "km": 59,
+  "name": "Meerut",
+  "site": "Delhi Gate",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Delhi_Gate_Side_View.jpg/500px-Delhi_Gate_Side_View.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Delhi_Gate_Side_View.jpg/500px-Delhi_Gate_Side_View.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Delhi_Gate_Side_View.jpg/960px-Delhi_Gate_Side_View.jpg 960w",
+  "tier": "city"
+ },
+ "city:moradabad": {
+  "alt": "iron pillar of Delhi, South",
+  "credit": {
+   "author": "Mittal.abhigyaa",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ashokan_pillar-delhi-delhi-DSC.003.jpg"
+  },
+  "km": 159,
+  "name": "Moradabad",
+  "site": "iron pillar of Delhi",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Ashokan_pillar-delhi-delhi-DSC.003.jpg/500px-Ashokan_pillar-delhi-delhi-DSC.003.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Ashokan_pillar-delhi-delhi-DSC.003.jpg/500px-Ashokan_pillar-delhi-delhi-DSC.003.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Ashokan_pillar-delhi-delhi-DSC.003.jpg/960px-Ashokan_pillar-delhi-delhi-DSC.003.jpg 960w",
+  "tier": "nearby"
+ },
+ "city:mumbai": {
+  "alt": "Elephanta Caves, Raigad",
+  "credit": {
+   "author": "SudeshnaM27",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:History_keeps_itself.jpg"
+  },
+  "km": 14,
+  "name": "Mumbai",
+  "site": "Elephanta Caves",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/History_keeps_itself.jpg/500px-History_keeps_itself.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/History_keeps_itself.jpg/500px-History_keeps_itself.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/History_keeps_itself.jpg/960px-History_keeps_itself.jpg 960w",
+  "tier": "city"
+ },
+ "city:mysuru": {
+  "alt": "Chennakesava Temple at Somanathapura Mysore, Mysore",
+  "credit": {
+   "author": "Vinayaraj",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chennakesava_Temple,_Somanathapura_-_during_PHMSTBGP-2020_(27).jpg"
+  },
+  "km": 26,
+  "name": "Mysuru",
+  "site": "Chennakesava Temple at Somanathapura Mysore",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Chennakesava_Temple%2C_Somanathapura_-_during_PHMSTBGP-2020_%2827%29.jpg/500px-Chennakesava_Temple%2C_Somanathapura_-_during_PHMSTBGP-2020_%2827%29.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Chennakesava_Temple%2C_Somanathapura_-_during_PHMSTBGP-2020_%2827%29.jpg/500px-Chennakesava_Temple%2C_Somanathapura_-_during_PHMSTBGP-2020_%2827%29.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Chennakesava_Temple%2C_Somanathapura_-_during_PHMSTBGP-2020_%2827%29.jpg/960px-Chennakesava_Temple%2C_Somanathapura_-_during_PHMSTBGP-2020_%2827%29.jpg 960w",
+  "tier": "city"
+ },
+ "city:nagpur": {
+  "alt": "Stone circles of Junapani, Nagpur",
+  "credit": {
+   "author": "Kailash Mohankar",
+   "license": "CC BY 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Stone_circles_of_Junapani_-_panoramio.jpg"
+  },
+  "km": 11,
+  "name": "Nagpur",
+  "site": "Stone circles of Junapani",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Stone_circles_of_Junapani_-_panoramio.jpg/500px-Stone_circles_of_Junapani_-_panoramio.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Stone_circles_of_Junapani_-_panoramio.jpg/500px-Stone_circles_of_Junapani_-_panoramio.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Stone_circles_of_Junapani_-_panoramio.jpg/960px-Stone_circles_of_Junapani_-_panoramio.jpg 960w",
+  "tier": "city"
+ },
+ "city:nashik": {
+  "alt": "Trimbakeshwar Shiva Temple, Nasik",
+  "credit": {
+   "author": "Bgada9",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Raining_at_trimbakeshwar.jpg"
+  },
+  "km": 28,
+  "name": "Nashik",
+  "site": "Trimbakeshwar Shiva Temple",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Raining_at_trimbakeshwar.jpg/500px-Raining_at_trimbakeshwar.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Raining_at_trimbakeshwar.jpg/500px-Raining_at_trimbakeshwar.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Raining_at_trimbakeshwar.jpg/960px-Raining_at_trimbakeshwar.jpg 960w",
+  "tier": "city"
+ },
+ "city:patna": {
+  "alt": "Relic Stupa of Vaishali, Vaishali",
+  "credit": {
+   "author": "myself",
+   "license": "CC BY-SA 2.5",
+   "source": "https://commons.wikimedia.org/wiki/File:Relicstupa-vaishali.jpg"
+  },
+  "km": 45,
+  "name": "Patna",
+  "site": "Relic Stupa of Vaishali",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Relicstupa-vaishali.jpg/500px-Relicstupa-vaishali.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Relicstupa-vaishali.jpg/500px-Relicstupa-vaishali.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Relicstupa-vaishali.jpg/960px-Relicstupa-vaishali.jpg 960w",
+  "tier": "city"
+ },
+ "city:prayagraj": {
+  "alt": "Kydganj Cemetery, Allahabad",
+  "credit": {
+   "author": "This Photo was taken by Timothy A. Gonsalves . Feel free to use my photos, but please mention me as the author. I would much appreciate if you send me an email tagooty@yahoo.com or write on my talk page , for my information. Please contact me before commercial use. Please do not upload an edited ima",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Centre_NW_Kydganj_Cemetery_Allahabad_Jan24_A7C_08613.jpg"
+  },
+  "km": 0,
+  "name": "Prayagraj",
+  "site": "Kydganj Cemetery",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Centre_NW_Kydganj_Cemetery_Allahabad_Jan24_A7C_08613.jpg/500px-Centre_NW_Kydganj_Cemetery_Allahabad_Jan24_A7C_08613.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Centre_NW_Kydganj_Cemetery_Allahabad_Jan24_A7C_08613.jpg/500px-Centre_NW_Kydganj_Cemetery_Allahabad_Jan24_A7C_08613.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Centre_NW_Kydganj_Cemetery_Allahabad_Jan24_A7C_08613.jpg/960px-Centre_NW_Kydganj_Cemetery_Allahabad_Jan24_A7C_08613.jpg 960w",
+  "tier": "city"
+ },
+ "city:pune": {
+  "alt": "Aga Khan Palace, Pune",
+  "credit": {
+   "author": "Rangan Datta Wiki",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Aga_Khan_Palace_1a.jpg"
+  },
+  "km": 6,
+  "name": "Pune",
+  "site": "Aga Khan Palace",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Aga_Khan_Palace_1a.jpg/500px-Aga_Khan_Palace_1a.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Aga_Khan_Palace_1a.jpg/500px-Aga_Khan_Palace_1a.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Aga_Khan_Palace_1a.jpg/960px-Aga_Khan_Palace_1a.jpg 960w",
+  "tier": "city"
+ },
+ "city:raipur": {
+  "alt": "Rajiv Lochan temple, Rajim, Gariaband",
+  "credit": {
+   "author": "Ms Sarah Welch",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:6th_to_7th_century_Rajivalochan_Vishnu_Temple,_Rajim,_Chhattisgarh.jpg"
+  },
+  "km": 41,
+  "name": "Raipur",
+  "site": "Rajiv Lochan temple, Rajim",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/6th_to_7th_century_Rajivalochan_Vishnu_Temple%2C_Rajim%2C_Chhattisgarh.jpg/500px-6th_to_7th_century_Rajivalochan_Vishnu_Temple%2C_Rajim%2C_Chhattisgarh.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/6th_to_7th_century_Rajivalochan_Vishnu_Temple%2C_Rajim%2C_Chhattisgarh.jpg/500px-6th_to_7th_century_Rajivalochan_Vishnu_Temple%2C_Rajim%2C_Chhattisgarh.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/6th_to_7th_century_Rajivalochan_Vishnu_Temple%2C_Rajim%2C_Chhattisgarh.jpg/960px-6th_to_7th_century_Rajivalochan_Vishnu_Temple%2C_Rajim%2C_Chhattisgarh.jpg 960w",
+  "tier": "city"
+ },
+ "city:ranchi": {
+  "alt": "Sujata Garh, Gaya",
+  "credit": {
+   "author": "Pavittar",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sujata_Garh.JPG"
+  },
+  "km": 154,
+  "name": "Ranchi",
+  "site": "Sujata Garh",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Sujata_Garh.JPG/500px-Sujata_Garh.JPG",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Sujata_Garh.JPG/500px-Sujata_Garh.JPG 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Sujata_Garh.JPG/960px-Sujata_Garh.JPG 960w",
+  "tier": "nearby"
+ },
+ "city:rishikesh": {
+  "alt": "Jantar Mantar, New Delhi",
+  "credit": {
+   "author": "Ranjithsiji",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Jantar_Mantar_Delhi_DSC_0585_01.jpg"
+  },
+  "km": 192,
+  "name": "Rishikesh",
+  "site": "Jantar Mantar",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Jantar_Mantar_Delhi_DSC_0585_01.jpg/500px-Jantar_Mantar_Delhi_DSC_0585_01.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Jantar_Mantar_Delhi_DSC_0585_01.jpg/500px-Jantar_Mantar_Delhi_DSC_0585_01.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Jantar_Mantar_Delhi_DSC_0585_01.jpg/960px-Jantar_Mantar_Delhi_DSC_0585_01.jpg 960w",
+  "tier": "nearby"
+ },
+ "city:roorkee": {
+  "alt": "Jantar Mantar, New Delhi",
+  "credit": {
+   "author": "Ranjithsiji",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Jantar_Mantar_Delhi_DSC_0585_01.jpg"
+  },
+  "km": 151,
+  "name": "Roorkee",
+  "site": "Jantar Mantar",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Jantar_Mantar_Delhi_DSC_0585_01.jpg/500px-Jantar_Mantar_Delhi_DSC_0585_01.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Jantar_Mantar_Delhi_DSC_0585_01.jpg/500px-Jantar_Mantar_Delhi_DSC_0585_01.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Jantar_Mantar_Delhi_DSC_0585_01.jpg/960px-Jantar_Mantar_Delhi_DSC_0585_01.jpg 960w",
+  "tier": "nearby"
+ },
+ "city:saharanpur": {
+  "alt": "Jantar Mantar, New Delhi",
+  "credit": {
+   "author": "Ranjithsiji",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Jantar_Mantar_Delhi_DSC_0585_01.jpg"
+  },
+  "km": 153,
+  "name": "Saharanpur",
+  "site": "Jantar Mantar",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Jantar_Mantar_Delhi_DSC_0585_01.jpg/500px-Jantar_Mantar_Delhi_DSC_0585_01.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Jantar_Mantar_Delhi_DSC_0585_01.jpg/500px-Jantar_Mantar_Delhi_DSC_0585_01.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Jantar_Mantar_Delhi_DSC_0585_01.jpg/960px-Jantar_Mantar_Delhi_DSC_0585_01.jpg 960w",
+  "tier": "nearby"
+ },
+ "city:shimla": {
+  "alt": "Kangra Fort, Himachal Pradesh, Kangra",
+  "credit": {
+   "author": "Twinkle.luthra",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:A_call_from_Past.jpg"
+  },
+  "km": 140,
+  "name": "Shimla",
+  "site": "Kangra Fort, Himachal Pradesh",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/A_call_from_Past.jpg/500px-A_call_from_Past.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/A_call_from_Past.jpg/500px-A_call_from_Past.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/A_call_from_Past.jpg/960px-A_call_from_Past.jpg 960w",
+  "tier": "nearby"
+ },
+ "city:siliguri": {
+  "alt": "Rabdentse, west sikkim",
+  "credit": {
+   "author": "Jayashree Sengupta",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Coronation_Throne_of_Norbugang_near_Yuksam_pine_tree_03.jpg"
+  },
+  "km": 65,
+  "name": "Siliguri",
+  "site": "Rabdentse",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Coronation_Throne_of_Norbugang_near_Yuksam_pine_tree_03.jpg/500px-Coronation_Throne_of_Norbugang_near_Yuksam_pine_tree_03.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Coronation_Throne_of_Norbugang_near_Yuksam_pine_tree_03.jpg/500px-Coronation_Throne_of_Norbugang_near_Yuksam_pine_tree_03.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Coronation_Throne_of_Norbugang_near_Yuksam_pine_tree_03.jpg/960px-Coronation_Throne_of_Norbugang_near_Yuksam_pine_tree_03.jpg 960w",
+  "tier": "nearby"
+ },
+ "city:surat": {
+  "alt": "Khwaja Dana Saheb's Rouza, Surat",
+  "credit": {
+   "author": "User:M.s.shaikh.111",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:KHAWAJA_DANA_SAHEB_ROUZA.JPG"
+  },
+  "km": 3,
+  "name": "Surat",
+  "site": "Khwaja Dana Saheb's Rouza",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/KHAWAJA_DANA_SAHEB_ROUZA.JPG/500px-KHAWAJA_DANA_SAHEB_ROUZA.JPG",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/KHAWAJA_DANA_SAHEB_ROUZA.JPG/500px-KHAWAJA_DANA_SAHEB_ROUZA.JPG 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/KHAWAJA_DANA_SAHEB_ROUZA.JPG/960px-KHAWAJA_DANA_SAHEB_ROUZA.JPG 960w",
+  "tier": "city"
+ },
+ "city:thiruvananthapuram": {
+  "alt": "Anchuthengu Fort, Thiruvananthapuram",
+  "credit": {
+   "author": "Prasanthvembayam",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Anchutheng_fort.jpg"
+  },
+  "km": 24,
+  "name": "Thiruvananthapuram",
+  "site": "Anchuthengu Fort",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Anchutheng_fort.jpg/500px-Anchutheng_fort.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Anchutheng_fort.jpg/500px-Anchutheng_fort.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Anchutheng_fort.jpg/960px-Anchutheng_fort.jpg 960w",
+  "tier": "city"
+ },
+ "city:tirupati": {
+  "alt": "Mangapuram Venkatesvara Vishnu Temple, Chittoor",
+  "credit": {
+   "author": "Agasthyathepirate",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Srinivasamangapuram_Temple_Tirupati.jpg"
+  },
+  "km": 10,
+  "name": "Tirupati",
+  "site": "Mangapuram Venkatesvara Vishnu Temple",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Srinivasamangapuram_Temple_Tirupati.jpg/500px-Srinivasamangapuram_Temple_Tirupati.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Srinivasamangapuram_Temple_Tirupati.jpg/500px-Srinivasamangapuram_Temple_Tirupati.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Srinivasamangapuram_Temple_Tirupati.jpg/960px-Srinivasamangapuram_Temple_Tirupati.jpg 960w",
+  "tier": "city"
+ },
+ "city:udaipur": {
+  "alt": "Haldighati, RAJSAMAND",
+  "credit": {
+   "author": "Venkatarangan",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Turmeric_colour_soil_in_Haldigthati_.jpg"
+  },
+  "km": 34,
+  "name": "Udaipur",
+  "site": "Haldighati",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Turmeric_colour_soil_in_Haldigthati_.jpg/500px-Turmeric_colour_soil_in_Haldigthati_.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Turmeric_colour_soil_in_Haldigthati_.jpg/500px-Turmeric_colour_soil_in_Haldigthati_.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Turmeric_colour_soil_in_Haldigthati_.jpg/960px-Turmeric_colour_soil_in_Haldigthati_.jpg 960w",
+  "tier": "city"
+ },
+ "city:vadodara": {
+  "alt": "Hazira Maqbara, Vadodara",
+  "credit": {
+   "author": "Kaushik14",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Hazira_Maqbara_during_Emperor_Akbar_In_Vadodara.JPG"
+  },
+  "km": 4,
+  "name": "Vadodara",
+  "site": "Hazira Maqbara",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Hazira_Maqbara_during_Emperor_Akbar_In_Vadodara.JPG/500px-Hazira_Maqbara_during_Emperor_Akbar_In_Vadodara.JPG",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Hazira_Maqbara_during_Emperor_Akbar_In_Vadodara.JPG/500px-Hazira_Maqbara_during_Emperor_Akbar_In_Vadodara.JPG 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Hazira_Maqbara_during_Emperor_Akbar_In_Vadodara.JPG/960px-Hazira_Maqbara_during_Emperor_Akbar_In_Vadodara.JPG 960w",
+  "tier": "city"
+ },
+ "city:varanasi": {
+  "alt": "Chaukhandi Stupa, Varanasi",
+  "credit": {
+   "author": "Rangan Datta Wiki",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Chaukhandi_Stupa,_Sarnath_3.jpg"
+  },
+  "km": 8,
+  "name": "Varanasi",
+  "site": "Chaukhandi Stupa",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Chaukhandi_Stupa%2C_Sarnath_3.jpg/500px-Chaukhandi_Stupa%2C_Sarnath_3.jpg",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Chaukhandi_Stupa%2C_Sarnath_3.jpg/500px-Chaukhandi_Stupa%2C_Sarnath_3.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Chaukhandi_Stupa%2C_Sarnath_3.jpg/960px-Chaukhandi_Stupa%2C_Sarnath_3.jpg 960w",
+  "tier": "city"
+ },
+ "city:vijayawada": {
+  "alt": "Maha Stupa at Amaravati, Guntur",
+  "credit": {
+   "author": "Bhaskaranaidu",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Amaravati_stupa._along_with_ruined_stone_structures_at_Amaravati.JPG"
+  },
+  "km": 32,
+  "name": "Vijayawada",
+  "site": "Maha Stupa at Amaravati",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Amaravati_stupa._along_with_ruined_stone_structures_at_Amaravati.JPG/500px-Amaravati_stupa._along_with_ruined_stone_structures_at_Amaravati.JPG",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Amaravati_stupa._along_with_ruined_stone_structures_at_Amaravati.JPG/500px-Amaravati_stupa._along_with_ruined_stone_structures_at_Amaravati.JPG 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Amaravati_stupa._along_with_ruined_stone_structures_at_Amaravati.JPG/960px-Amaravati_stupa._along_with_ruined_stone_structures_at_Amaravati.JPG 960w",
+  "tier": "city"
+ },
+ "city:visakhapatnam": {
+  "alt": "Dibbesvarasvamipur Temple, Vizianagaram",
+  "credit": {
+   "author": "Adityamadhav83",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Dibbalingeswara_Temple_at_Saripalli_01.JPG"
+  },
+  "km": 56,
+  "name": "Visakhapatnam",
+  "site": "Dibbesvarasvamipur Temple",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Dibbalingeswara_Temple_at_Saripalli_01.JPG/500px-Dibbalingeswara_Temple_at_Saripalli_01.JPG",
+  "srcSet": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Dibbalingeswara_Temple_at_Saripalli_01.JPG/500px-Dibbalingeswara_Temple_at_Saripalli_01.JPG 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Dibbalingeswara_Temple_at_Saripalli_01.JPG/960px-Dibbalingeswara_Temple_at_Saripalli_01.JPG 960w",
+  "tier": "city"
+ }
+}

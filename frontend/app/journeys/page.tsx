@@ -1,9 +1,9 @@
 "use client";
 /** My journeys (D-034): upcoming, in-progress and completed journeys from their stored times, as photo cards. A card
- * shows the destination's own photo only when the destination is one of the catalogue's covered cities. */
+ * always has a picture: the destination's photo, a labelled nearby site, or the illustration (D-039). */
 import Link from "next/link";
 import { Tab, TabList, TabPanel, Tabs } from "react-aria-components";
-import { ArrowRight, Compass, MapTrifold } from "@phosphor-icons/react";
+import { ArrowRight, Compass } from "@phosphor-icons/react";
 import { useJourneys } from "@/lib/api/hooks/journeys";
 import type { JourneySummary } from "@/lib/api/types";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -12,21 +12,16 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { ModeTag } from "@/components/ui/ModeTag";
 import { StatusPill } from "@/components/booking/StatusPill";
 import { dayDate, time } from "@/lib/format";
-import { photoForPlace, titleDestination } from "@/lib/destinations";
+import { photoForJourneyTitle } from "@/lib/journeyPhoto";
+import { JourneyImage } from "@/components/ui/JourneyImage";
 
 function JourneyCard({ j }: { j: JourneySummary }) {
-  const photo = photoForPlace(titleDestination(j.title));
+  const photo = photoForJourneyTitle(j.title);
   return (
     <li>
       <Link href={`/journeys/${j.id}`} className="journey-card">
         <span className="journey-card-media" aria-hidden>
-          {photo ? (
-            // eslint-disable-next-line @next/next/no-img-element -- Commons serves pre-sized thumbnails (D-033)
-            <img src={photo.src} alt="" width={500} height={360} loading="lazy" decoding="async"
-              onError={(e) => { e.currentTarget.hidden = true; }} />
-          ) : (
-            <MapTrifold size={34} weight="light" />
-          )}
+          <JourneyImage photo={photo} />
         </span>
         <span className="journey-card-body">
           <span className="journey-row-title">{j.title}</span>

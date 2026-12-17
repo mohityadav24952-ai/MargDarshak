@@ -3,6 +3,10 @@ import { expect, test, type Page } from "@playwright/test";
 /** Rahii (D-024): one primary slot per screen, real-event driven, preference controls, reduced motion, lab blocked
  * in production, no overlap with planner fields on phones. API is mocked; fixture data is never shown to users. */
 
+// D-039: Rahii is switched off by default (lib/features.ts). Rahii checks run only in a build with NEXT_PUBLIC_RAHII=on.
+const RAHII = process.env.NEXT_PUBLIC_RAHII === "on";
+test.skip(!RAHII, "Rahii is switched off (D-039)");
+
 const SID = "00000000-0000-4000-8000-000000000001";
 
 async function mockApi(page: Page) {

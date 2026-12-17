@@ -694,3 +694,53 @@ not simulated) is upserted from code by `sync_providers_mirror` at startup.
   two unprompted lines per page unless the user taps Rahii; no repeat of the last five. The mood follows the outfit.
 - `rahii.json` is untouched. Tests: tests/rahii-outfit.test.mts (11), store tests now start from a summoned Rahii;
   e2e tests that check a visible Rahii summon it first, new e2e for the hidden default, summon, hint and outfit.
+
+## D-039 (2026-12-18): Final polish: journey photos, Rahii switched off, calendar card, Espresso & Brass cinematic
+- **Journey photos.** Every journey (My Journeys card and journey header) now has a picture, chosen deterministically
+  from the destination: (1) the catalogue destination's own photo, (2) `lib/cityPhotos.json`, built by
+  `frontend/scripts/build_city_photos.py` from the licensed heritage seed (verified, attributed, hero-suitable,
+  landscape images only; best site within 60 km, else within 200 km; deterministic score and tie-break), covering all
+  63 cities (53 with a photo of the city itself), (3) MargDarshak's own illustration. Captions say what the picture
+  is ("<site>, near <city> (about N km)" or "Illustration"), credits keep author and licence, so a nearby or generic
+  picture never passes as the place itself. Shimmer while loading, fixed box (no layout shift), illustration on error.
+  Commons thumbnails are referenced on upload.wikimedia.org (thumb.wikimedia.org redirects there).
+- **Rahii switched off** by `lib/features.ts` (`RAHII_ENABLED`, on only with `NEXT_PUBLIC_RAHII=on`). Every mount
+  (Rahii, hero invitation, scroll hint, companion card, About figure, settings, journey slot) renders nothing and the
+  home lower band becomes one column; no code, artwork, lines or `rahii.json` changed. Rahii e2e tests skip with
+  the reason; a new e2e asserts no Rahii, invitation, hint, bubble, settings or empty slot on /, /about, /journeys.
+- **Calendar card** ("Your journey, on time"): journey summary, reminder chips (the backend's own choices, up to 3,
+  used by the .ics file), primary "Add to Google Calendar", secondary "Download travel itinerary (.ics)", single legs
+  in a disclosure. Feedback is truthful: opening Google says the event is saved only after Save there; the .ics says
+  it downloaded. Same endpoints and de-duplication as D-027. Styled with tokens in both looks.
+- **Cinematic palette** changed from Afterglow teal/violet to Midnight Espresso & Warm Brass (base #0E0D0C, card
+  #181614, brass #D4A359, live #5C8D76, text #F3EDE4/#9C9388, brass hairline 0.14), emerald undertone and amber
+  blooms, grain 2.5 %. Only rules under `html[data-look="cinematic"]` changed.
+- **Cinematic-only additions:** time-of-day mood from the real first departure in IST (`lib/mood.ts`: morning 04–11,
+  day 11–16, evening 16–20, night; missing or invalid gives neutral); countdown module (30 s tick, paused in a hidden
+  tab, hidden when the time is missing or past; no progress bar, since there is no meaningful start point); sticky
+  journey bar (IntersectionObserver on the header; title, real countdown, confirmed count; "Add to Calendar" moves
+  focus to the calendar card's own actions); boarding-pass perforation on booked legs and an emerald dot only on a
+  real, non-demo CONFIRMED booking; a slow light along each leg's own drawn path and a hover ripple on stops; history
+  hover illumination; magnetic Fit route / Plan the return trip / Add to Google Calendar (mouse only, ≤3 px).
+- **Both looks:** a copy button next to a booking reference ("Copied!" or a clear message if the clipboard is
+  blocked). Minimalist otherwise keeps its approved styling; the countdown, bar, perforation, runner and dot are
+  `display: none` there.
+- Alternatives rejected: random stock photos per journey (not deterministic, not licensed); deleting Rahii (the user
+  asked to keep the code); a progress ring on the countdown (no honest start point).
+
+## D-040 (2026-12-18): Cinematic home built on the user's reference artwork
+- The user's design `prompts/UI3/MargDarshak_ Discover India's Golden Routes.png` (1505×1045) is the Cinematic home
+  background. `frontend/scripts/build_hero_golden.py` keeps everything below the header strip and erases every baked-in
+  UI element the page draws for real (look switch, eyebrow, headline, subtitle, quick routes, planner) with a heavily
+  blurred, darkened copy of the same picture under a feathered mask, so no text appears twice. The map labels, compass
+  and coordinates are illustration and stay; the existing "Illustration of a sample route, not live data" note stays.
+  Output: `public/scenery/hero-golden-routes.webp` (1505 px) and `-960.webp`.
+- Desktop positions are the reference's, scaled by `--u` = 100vw / 1505 (copy, title size, quick routes, planner). The hero
+  grows when the copy needs more room (no clipping at 1024–1280 px). Phones and tablets show the artwork above the copy
+  and fade it out before the headline.
+- Real components over it: quick routes (Dehradun → Goa, Delhi → Jaipur, Mumbai → Udaipur; city ids from cities.csv)
+  fill From and To through the planner's prefill and focus Date; nothing is searched until "Explore Journeys". The round
+  arrow opens /destinations. The planner is the existing SearchForm/ChatPanel in one frosted card, with the tabs in its
+  heading row. A gold swash sits under "Find your way.".
+- Cinematic only: the reference image, quick routes and swash are `display: none` in Minimalist (checked by screenshot).
+- The prompt referred to `prompt/UI3/f1`, which does not exist; the image named in the same message was used.

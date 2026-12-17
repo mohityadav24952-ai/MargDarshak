@@ -89,7 +89,7 @@ export function RouteMap({ originId, destinationId, legs, markers = [], classNam
       <div className="route-map-tools">
         <ToggleButtonGroup selectionMode="single" disallowEmptySelection selectedKeys={[zoom]}
           onSelectionChange={(k) => setZoom([...k][0] as "route" | "india")} aria-label="Map zoom" className="flex gap-1">
-          <ToggleButton id="route" className="map-toggle">Fit route</ToggleButton>
+          <ToggleButton id="route" className="map-toggle magnetic">Fit route</ToggleButton>
           <ToggleButton id="india" className="map-toggle">All India</ToggleButton>
         </ToggleButtonGroup>
         {loading && <span className="text-xs text-ink-muted">Loading places…</span>}
@@ -117,6 +117,8 @@ export function RouteMap({ originId, destinationId, legs, markers = [], classNam
               <path d={d} fill="none" className="rm-glow" strokeWidth={10 * scale} filter={`url(#${uid}-glow)`} strokeLinecap="round" />
               <path d={d} fill="none" stroke={s.stroke} strokeWidth={s.width * scale} strokeDasharray={s.dash?.split(" ").map((n) => Number(n) * scale).join(" ")} strokeLinecap="round" />
               <path d={d} fill="none" className="rm-core" pathLength={1} strokeWidth={1.1 * scale} strokeLinecap="round" style={{ animationDelay: `${l.i * 220}ms` }} />
+              {/* D-039: a slow light travelling along this leg's own drawn path (Cinematic only, still under reduced motion). */}
+              <circle r={2.6 * scale} className="rm-runner" style={{ offsetPath: `path("${d}")`, animationDelay: `${l.i * 1.6}s` }} />
             </g>
           );
         })}

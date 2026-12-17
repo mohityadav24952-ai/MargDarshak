@@ -86,8 +86,8 @@ function Stepper({ label, value, min, onChange }: { label: string; value: number
   );
 }
 
-/** `prefill` sets the destination from outside (a destination card); a new `key` applies it again. */
-export type PlannerPrefill = { to: LocationSuggestion; key: number };
+/** `prefill` sets the destination (and, from a quick route, the origin) from outside; a new `key` applies it again. */
+export type PlannerPrefill = { to: LocationSuggestion; from?: LocationSuggestion; key: number };
 
 export function SearchForm({ onRouteChange, prefill = null, submitLabel = "Plan journey" }: {
   onRouteChange?: (r: PlannerRoute) => void; prefill?: PlannerPrefill | null; submitLabel?: string;
@@ -121,6 +121,7 @@ export function SearchForm({ onRouteChange, prefill = null, submitLabel = "Plan 
   useEffect(() => {
     if (!prefill) return;
     setTo(prefill.to);
+    if (prefill.from) setFrom(prefill.from);
     setSwapKey((k) => k + 1); // remount the comboboxes so the field shows the new value
   }, [prefill]);
 

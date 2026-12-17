@@ -1,8 +1,54 @@
+<div align="center">
+
+<img src="frontend/public/scenery/hero-journey.webp" alt="Illustration of a train and a plane crossing India" width="100%" />
+
 # MargDarshak
 
-An agentic multimodal travel planner for India: bus, train, flight and hotel. It does route planning across modes, per-leg booking orchestration with Saga-based failure recovery, a RAG policy assistant, a read-only MCP server, and the mascot **Rahii**. Every price, time and booking carries a provenance label (LIVE, CACHED, STATIC, ESTIMATED, SIMULATED, HANDOFF, UNAVAILABLE). Simulated inventory exists only in Demo Mode.
+**India is waiting. Find your way.**<br/>
+An agentic multimodal travel planner for India: train, flight, bus and hotel stays planned as one journey,
+with honest data labels on every price and time.
 
-> **Status (December 2026):** code complete through Phase 8 and the cinematic UI. It runs locally against Supabase (Postgres + pgvector); the DB-backed test suite passes on a Supabase test project, and Groq, Cloudflare Workers AI and Gemini have been checked live. **It is not deployed yet** (Render + Vercel are configured in `render.yaml` but not set up), and CI has not run because the repository has just been published.
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20pgvector-3FCF8E?logo=supabase&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-agents-1C3C3C)
+![Licence](https://img.shields.io/badge/licence-MIT-D4A359)
+
+[Highlights](#highlights) · [Screenshots](#screenshots) · [Architecture](#architecture-in-five-minutes) · [Run locally](#run-locally) · [Tests](#tests) · [Demo vs Live](#demo-vs-live) · [MCP](#connecting-the-mcp-server-claude-desktop--claude-code)
+
+</div>
+
+---
+
+> **Status (December 2026):** runs locally against Supabase (Postgres + pgvector). Live flight search (Ignav, SerpApi
+> fallback) and live hotel prices (SerpApi Google Hotels) have been checked with real calls. **It is not deployed yet**
+> (Render + Vercel are configured in `render.yaml` but not set up), so there is no public demo link.
+
+## Highlights
+
+| | |
+|---|---|
+| **One journey, many modes** | Deterministic route engine combines trains, flights, buses and road legs with connection buffers, feasibility checks and Pareto ranking. |
+| **Provenance on everything** | Every price, time and booking is labelled LIVE, CACHED, STATIC, ESTIMATED, SIMULATED, HANDOFF or UNAVAILABLE, all the way to the calendar file. |
+| **Reliable booking** | Per-leg Saga with steps persisted before execution, idempotency keys on every write, compensation, and approval (payload hash) before cancelling a confirmed booking. |
+| **Stays along the way** | Add hotel stays at the destination or any stop, with nights, guests and rooms; live hotel prices on request and labelled provider handoffs. |
+| **Trip tools** | Trip progress by schedule, live aircraft position where available, device location kept on the device, Google Calendar links and `.ics` itineraries for confirmed tickets. |
+| **Policy assistant** | RAG over MargDarshak's own policy summaries: pgvector + full-text search fused with reciprocal-rank fusion, with citations. |
+| **Two looks** | *Minimalist* (an Indian travel journal) and *Cinematic* (espresso and warm brass), switchable on any page without losing state. |
+| **Demo Mode** | Clearly marked simulated inventory to show booking, failures and recovery end to end; never shown in Live Mode. |
+
+## Screenshots
+
+Taken from the app running with the mocked API used by the Playwright tests: the journeys shown are test fixtures, not real bookings.
+
+| Home | Journey |
+|---|---|
+| ![Home page in the Cinematic look](docs/screenshots/home-cinematic.png) | ![Journey page with destination photo, bookings and trip progress](docs/screenshots/journey-cinematic.png) |
+| **Calendar card** | **My Journeys** |
+| ![Calendar card with reminders, Google Calendar and .ics actions](docs/screenshots/calendar-cinematic.png) | ![My Journeys with upcoming, in-progress and completed tabs](docs/screenshots/journeys-cinematic.png) |
 
 ## What is implemented and tested
 | Area | What it does | Evidence |
@@ -12,12 +58,14 @@ An agentic multimodal travel planner for India: bus, train, flight and hotel. It
 | Agents | LangGraph planner (8 nodes, conditional routing) and recovery-wording graph; bounded read-only tool loop (4 tools) with a grounding check | `backend/app/agents/` |
 | LLM router | Groq → Cloudflare → Gemini/OpenRouter fallback chains, circuit breaker, daily call and token caps, Pydantic-validated JSON, user text never sent to Gemini | `backend/app/agents/llm/router.py` |
 | Policy RAG | pgvector (HNSW) + Postgres full-text search fused with reciprocal-rank fusion, citations, time-band guard | `backend/app/rag/` |
+| Hotels and stays | OpenStreetMap properties, SerpApi Google Hotels prices, stays saved as journey legs, provider handoff links | `backend/app/services/hotel_service.py`, `frontend/components/hotels/` |
 | MCP | Read-only stdio MCP server, 6 tools | `backend/app/mcp_server/` |
-| Frontend | Next.js 15 / React 19: planner, search progress, results, route detail, journeys and booking, recovery, Demo centre, About | `frontend/app/`, Playwright tests (mocked API) |
+| Frontend | Next.js 15 / React 19: planner, results, route detail, journeys and booking, tracking, calendar, recovery, destinations, Demo centre, About | `frontend/app/`, Playwright tests (mocked API) |
 
-Numbers: 43 API endpoints, 31 Postgres tables (RLS on all), about 290 backend unit tests and 32 DB-backed tests, Playwright browser tests.
+Last local runs (18 Dec 2026): frontend unit tests 78 passed; Playwright suites for home, smoke, showcase, tracking, workspace
+and Rahii: 28 passed, 9 skipped (the Rahii mascot is switched off by a feature flag, D-039). Backend unit tests: 409 passed on the last backend run (D-036).
 
-Known limits: the train timetable is a 2016 open-data snapshot and train booking is an IRCTC handoff; bus and hotel-room inventory is simulated (Demo Mode only) or a handoff; flight adapters are tested against documented response shapes; OpenRouter is off until a free model is configured; the policy corpus is small (3 documents).
+Known limits: the train timetable is a 2016 open-data snapshot and train booking is an IRCTC handoff; bus inventory is simulated (Demo Mode only) or a handoff; hotel rooms are booked on the provider's site; OpenRouter is off until a free model is configured; the policy corpus is small (3 documents); SerpApi's free quota (shared by flights and hotels) is small.
 
 ## Tech stack
 - **Backend:** Python 3.12, FastAPI, SQLAlchemy 2 (async) + psycopg 3, Alembic, Pydantic v2, LangGraph, langchain-text-splitters, MCP Python SDK, httpx, structlog, PyJWT; pytest + respx, ruff, uv.
@@ -28,7 +76,7 @@ Known limits: the train timetable is a 2016 open-data snapshot and train booking
 ```
 Next.js (Vercel)  ──HTTPS + Idempotency-Key──▶  FastAPI (Render, 1 worker)  ──▶  Supabase Postgres (+pgvector, pg_trgm, Auth)
   TanStack Query, React Aria,                     routes → services → engines/repositories → adapters
-  ProvenanceBadge, Rahii                          │
+  ProvenanceBadge, two looks                      │
                                                   ├─ route_engine/   deterministic: templates T0/T1/T2, buffers, beam join,
                                                   │                  feasibility, scoring, Pareto ranking, anchored search, last-mile
                                                   ├─ providers/      Ignav → SerpApi flights (cache-first, quota-capped), Datameet
@@ -79,7 +127,7 @@ pnpm dev
 cd backend && uv run pytest -q              # unit tests; DB/API tests run when TEST_DATABASE_URL is set
 cd backend && uv run ruff check . && uv run ruff format --check .
 cd frontend && pnpm lint && pnpm typecheck && pnpm build
-cd frontend && pnpm test:unit                                  # content selector + Rahii engine
+cd frontend && pnpm test:unit                                  # content, mood/countdown, Rahii engine
 cd frontend && pnpm exec playwright test                       # uses installed Chrome; API mocked
 ```
 

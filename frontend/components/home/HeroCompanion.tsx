@@ -3,6 +3,8 @@
  * a soft glow and one travel line from the existing quote collection) and a "Meet Rahii" button. Summoning stores
  * the choice, removes the invitation and lets Rahii arrive in the same spot. The page reads complete either way. */
 import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { RAHII_ENABLED } from "@/lib/features";
+
 import { Rahii } from "@/components/rahii/Rahii";
 import { rahiiStore, SERVER_SNAPSHOT, useRahiiSnapshot } from "@/components/rahii/runtime";
 import { useTravelQuote } from "@/lib/content/useContent";
@@ -17,6 +19,10 @@ export function summonRahii() {
 }
 
 export function HeroCompanion(props: RahiiProps) {
+  return RAHII_ENABLED ? <HeroCompanionOn {...props} /> : null;
+}
+
+function HeroCompanionOn(props: RahiiProps) {
   const live = useRahiiSnapshot();
   const [mounted, setMounted] = useState(false);
   const [arrived, setArrived] = useState(false);
@@ -66,6 +72,10 @@ function RahiiInvite() {
 
 /** One gentle hint, the first time the visitor scrolls past the hero while Rahii is still hidden. */
 export function RahiiScrollHint() {
+  return RAHII_ENABLED ? <RahiiScrollHintOn /> : null;
+}
+
+function RahiiScrollHintOn() {
   const live = useRahiiSnapshot();
   const [mounted, setMounted] = useState(false);
   const [show, setShow] = useState(false);

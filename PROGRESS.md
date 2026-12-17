@@ -207,3 +207,28 @@ No GitHub remote; not deployed.
   cards and calendar (they use the look tokens and surfaces today); quotes in more empty states; full DB-backed
   backend suite not rerun (no backend change in this session).
 - Held for the user: nothing.
+
+## Session 9h (2026-12-18): Final polish (D-039)
+- Journey photos: `lib/journeyPhoto.ts`, `lib/cityPhotos.json` (from `scripts/build_city_photos.py`), `components/ui/JourneyImage.tsx`;
+  My Journeys cards and the journey header always have a picture (catalogue photo, labelled heritage photo, or the illustration).
+- Rahii switched off by `lib/features.ts` (set `NEXT_PUBLIC_RAHII=on` to bring it back); all Rahii code kept.
+- Calendar card redesigned (`CalendarPanel.tsx`), same endpoints.
+- Cinematic = Midnight Espresso & Warm Brass (`looks.css`); mood (`lib/mood.ts`), `Countdown.tsx`, `JourneyStickyBar.tsx`,
+  boarding-pass perforation + live dot + copy reference (`LegBookingCard.tsx`), route light and stop ripple (`RouteMap.tsx`),
+  history glow, magnetic CTAs (`Ambient.tsx`).
+- Verified: typecheck clean, lint clean, unit 78/78, production build OK; e2e home, smoke, showcase, tracking, workspace, rahii:
+  28 passed, 9 skipped (Rahii tests skip while the flag is off), 0 failed. Screenshots of home, journey page, calendar card and
+  My Journeys reviewed in both looks; the photo fallback (illustration) was seen working. Copy-button placement was moved after
+  the reference text after that run (typecheck and lint rerun only).
+- Photo URLs: Wikimedia rate-limited this machine (HTTP 429) during the bulk check, so not all 57 heritage thumbnails were
+  re-verified one by one; single checks returned 200, and any failure shows the labelled illustration instead.
+- README rewritten at the top (hero, badges, highlights, screenshots in docs/screenshots/ taken with test fixtures).
+- Not committed (the user asked for no commit). Next: commit when the user approves; optionally re-check photo URLs later.
+
+## Session 9i (2026-12-18): Cinematic home on the reference artwork (D-040)
+- `frontend/scripts/build_hero_golden.py` makes `public/scenery/hero-golden-routes(.webp, -960.webp)` from the user's
+  "Discover India's Golden Routes" design with all baked-in UI erased; the Cinematic home uses it as the background.
+- Real quick routes (fill From/To, focus Date, no auto search), arrow to /destinations, gold swash, planner as one frosted
+  card with tabs in its heading row; positions scaled from the 1505 px reference. Minimalist unchanged (screenshot).
+- Screenshots reviewed at 1505, 1280 and 390 px (and Minimalist 1440): no horizontal overflow, no doubled text.
+- Not committed. Next: commit when the user approves.

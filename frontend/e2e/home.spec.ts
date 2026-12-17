@@ -16,6 +16,9 @@ async function mockApi(page: Page) {
   });
 }
 
+// D-039: Rahii is switched off by default (lib/features.ts). Rahii checks run only in a build with NEXT_PUBLIC_RAHII=on.
+const RAHII = process.env.NEXT_PUBLIC_RAHII === "on";
+
 const noOverflow = async (page: Page) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   // html clips overflow-x, so also look for anything drawn past the right edge (the photo layer is meant to bleed)
@@ -35,10 +38,10 @@ for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile
     await expect(page.getByRole("heading", { level: 1 })).toContainText("India is waiting.");
     await expect(page.getByRole("heading", { name: "Plan your journey" })).toBeVisible();
     await expect(page.getByRole("button", { name: /Explore Journeys/ })).toBeVisible();
-    // one primary (speaking) Rahii, one quiet signature drawing, nothing else
-    await expect(page.locator('[data-rahii="primary"]')).toHaveCount(1);
-    await expect(page.locator('[data-rahii="signature"]')).toHaveCount(1);
-    await expect(page.locator("[data-companion]")).toHaveCount(2);
+    // one primary (speaking) Rahii and one quiet signature drawing when Rahii is on; none at all when off
+    await expect(page.locator('[data-rahii="primary"]')).toHaveCount(RAHII ? 1 : 0);
+    await expect(page.locator('[data-rahii="signature"]')).toHaveCount(RAHII ? 1 : 0);
+    await expect(page.locator("[data-companion]")).toHaveCount(RAHII ? 2 : 0);
     await expect(page.locator(".explore .dest-card")).toHaveCount(8);
     await noOverflow(page);
     await page.waitForTimeout(1200);
@@ -100,9 +103,10 @@ test("destinations: all 20, working filters, a card opens the planner with the p
   await expect(page.getByRole("combobox", { name: "To" })).toHaveValue("Goa");
 });
 
-// ---------- Rahii summon (D-038) ----------
+// ---------- Rahii summon (D-038), only when Rahii is switched on ----------
 for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile", width: 390, height: 844 }]) {
   test(`Rahii is hidden on a first visit; the invitation summons Rahii into the hero (${vp.name})`, async ({ page }) => {
+    test.skip(!RAHII, "Rahii is switched off (D-039)");
     await page.setViewportSize(vp);
     await mockApi(page);
     await page.goto("/");
@@ -129,6 +133,7 @@ for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile
 }
 
 test("the scroll hint appears once, points back to the invitation, and never again", async ({ page }) => {
+  test.skip(!RAHII, "Rahii is switched off (D-039)");
   await page.setViewportSize({ width: 1440, height: 900 });
   await mockApi(page);
   await page.goto("/");
@@ -147,6 +152,7 @@ test("the scroll hint appears once, points back to the invitation, and never aga
 });
 
 test("outfit setting: a manual outfit sticks after refresh; Automatic returns to the page outfit", async ({ page }) => {
+  test.skip(!RAHII, "Rahii is switched off (D-039)");
   await mockApi(page);
   await page.addInitScript(() => { if (!localStorage.getItem("rahii:v1")) localStorage.setItem("rahii:v1", JSON.stringify({ hidden: false, hintSeen: true })); });
   await page.goto("/");
@@ -158,4 +164,21 @@ test("outfit setting: a manual outfit sticks after refresh; Automatic returns to
   await expect(page.locator('[data-rahii="primary"]')).toHaveAttribute("data-rh-outfit", "mountain");
   await page.getByRole("group", { name: /Rahii/ }).getByLabel("Outfit").selectOption("auto");
   await expect(page.locator('[data-rahii="primary"]')).toHaveAttribute("data-rh-outfit", "explorer");
+});
+
+test("Rahii switched off: no character, invitation, hint, bubble, settings or empty slot anywhere", async ({ page }) => {
+  test.skip(RAHII, "only for the default build where Rahii is off");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await mockApi(page);
+  for (const url of ["/", "/about", "/journeys"]) {
+    await page.goto(url);
+    await expect(page.locator("main, #main, body").first()).toBeVisible();
+    await page.mouse.wheel(0, 900);
+    await page.waitForTimeout(500);
+    for (const sel of ["[data-rahii]", "[data-companion]", "[data-rahii-hidden]", ".rahii-invite", ".rahii-hint", ".rahii-bubble", ".companion-card", ".landing-rahii", ".rahii-settings"])
+      await expect(page.locator(sel), `${sel} on ${url}`).toHaveCount(0);
+    await expect(page.getByText(/Meet Rahii|travel companion is waiting/i)).toHaveCount(0);
+  }
+  await page.goto("/");
+  await noOverflow(page);
 });

@@ -87,7 +87,7 @@ for (const vp of [{ name: "desktop", width: 1440, height: 900 }, { name: "mobile
     await mockApi(page, "completed");
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/India is waiting/i);
-    await expect(page.locator("[data-companion]").first()).toBeVisible();
+    if (process.env.NEXT_PUBLIC_RAHII === "on") await expect(page.locator("[data-companion]").first()).toBeVisible(); // D-039
     await expect(page.getByRole("heading", { name: "Explore India" })).toBeVisible();
     await shot(page, `01-home-${vp.name}`);
 

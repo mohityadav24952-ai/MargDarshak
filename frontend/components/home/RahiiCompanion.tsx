@@ -3,6 +3,8 @@
  * It speaks no bubble, owns no announcement and takes no clicks, so the hero keeps the one primary Rahii slot
  * (D-024). It follows the Show and Movement settings: hidden with Rahii, still when movement is reduced. */
 import { useEffect, useState } from "react";
+import { RAHII_ENABLED } from "@/lib/features";
+
 import { Ledge } from "@/components/heritage/Ledge";
 import { RahiiSvg } from "@/components/rahii/character/RahiiSvg";
 import { SERVER_SNAPSHOT, useRahiiSnapshot } from "@/components/rahii/runtime";
@@ -10,6 +12,10 @@ import { outfitOf } from "@/components/rahii/useOutfit";
 import { summonRahii } from "@/components/home/HeroCompanion";
 
 export function RahiiCompanion() {
+  return RAHII_ENABLED ? <RahiiCompanionOn /> : null;
+}
+
+function RahiiCompanionOn() {
   const live = useRahiiSnapshot();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);

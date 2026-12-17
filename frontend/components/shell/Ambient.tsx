@@ -19,10 +19,20 @@ export function Ambient() {
       return;
     }
     let x = 0, y = 0, target: Element | null = null, frame = 0;
+    let lastMag: HTMLElement | null = null;
     const paint = () => {
       frame = 0;
       root.style.setProperty("--orb-x", `${x}px`);
       root.style.setProperty("--orb-y", `${y}px`);
+      // D-039 magnetic CTAs: at most 3 px toward the pointer, mouse only (this handler ignores touch and pen).
+      const mag = target?.closest(".magnetic") as HTMLElement | null;
+      if (mag !== lastMag) { lastMag?.style.removeProperty("--mag-x"); lastMag?.style.removeProperty("--mag-y"); lastMag = mag; }
+      if (mag) {
+        const r = mag.getBoundingClientRect();
+        const dx = (x - (r.left + r.width / 2)) / (r.width / 2), dy = (y - (r.top + r.height / 2)) / (r.height / 2);
+        mag.style.setProperty("--mag-x", `${Math.max(-1, Math.min(1, dx)) * 3}px`);
+        mag.style.setProperty("--mag-y", `${Math.max(-1, Math.min(1, dy)) * 2}px`);
+      }
       const card = target?.closest(CARDS) as HTMLElement | null;
       if (card) {
         const r = card.getBoundingClientRect();
