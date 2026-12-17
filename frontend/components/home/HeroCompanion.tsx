@@ -3,7 +3,6 @@
  * a soft glow and one travel line from the existing quote collection) and a "Meet Rahii" button. Summoning stores
  * the choice, removes the invitation and lets Rahii arrive in the same spot. The page reads complete either way. */
 import { useEffect, useRef, useState, type ComponentProps } from "react";
-import { Ledge } from "@/components/heritage/Ledge";
 import { Rahii } from "@/components/rahii/Rahii";
 import { rahiiStore, SERVER_SNAPSHOT, useRahiiSnapshot } from "@/components/rahii/runtime";
 import { useTravelQuote } from "@/lib/content/useContent";
@@ -34,9 +33,8 @@ export function HeroCompanion(props: RahiiProps) {
 
   if (hidden) return <RahiiInvite />;
   return (
-    <div className={`hero-companion${arrived ? " is-arriving" : ""}`} data-testid="hero-rahii">
+    <div className={`hero-rahii${arrived ? " is-arriving" : ""}`} data-testid="hero-rahii">
       <Rahii {...props} />
-      <Ledge className="landing-ledge" />
     </div>
   );
 }

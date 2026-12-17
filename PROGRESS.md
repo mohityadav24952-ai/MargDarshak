@@ -196,10 +196,14 @@ No GitHub remote; not deployed.
   engine/chatter.ts (7×20 lines), store prefs {hidden: true default, outfit, hintSeen}, temp outfit, chatter timer,
   HeroCompanion.tsx (invitation, summon, scroll hint), RahiiCompanion hidden state, outfit select in RahiiSettings,
   journey outfit hint, data-rahii-quiet during a running booking, lab Wardrobe panel (/rahii-preview).
-- Verified so far: frontend typecheck clean, lint clean (0 errors), Rahii unit tests 21/21 (outfit + store).
-- Not yet verified: production build, e2e (home/rahii/smoke/showcase/tracking/workspace), screenshots of both
-  looks. The machine had ~400 MB free with the user's dev server running; a build was stopped to free memory.
-- Next steps: 1) `NEXT_DIST_DIR=.next-verify pnpm -s build`; 2) e2e: home, rahii, smoke, showcase, tracking,
-  workspace; 3) screenshots of both looks (home on/off Rahii, about, destinations, goa, journey map) and fix
-  contrast in the Journal look; 4) full `pnpm -s run test:unit`.
+- Verified (2026-12-17): typecheck clean; lint 0 errors; frontend unit 76/76; production build OK; e2e home,
+  rahii, smoke, showcase, tracking, workspace all pass (29 + 16 in two runs, 0 failed), including the new hidden
+  default, summon, scroll hint and outfit tests. Screenshots of both looks reviewed (home Rahii off/on desktop and
+  mobile, about, destinations, goa, journey, map). Fixed from review: the aurora bled past the viewport (now drifts
+  by background position), the cinematic header slid under the notice strip, the hero Rahii reused an old
+  `.hero-companion` class (renamed `.hero-rahii`, floating ledge removed), invitation text needed a scrim,
+  journal brand word and primary buttons lacked contrast, contours were too strong.
+- Still open (no approval needed): deeper per-screen Journal/Afterglow compositions for results cards, booking
+  cards and calendar (they use the look tokens and surfaces today); quotes in more empty states; full DB-backed
+  backend suite not rerun (no backend change in this session).
 - Held for the user: nothing.
