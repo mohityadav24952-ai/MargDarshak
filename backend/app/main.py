@@ -148,7 +148,7 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=s.cors_origin_list,
         allow_origin_regex=s.cors_origin_regex,
-        allow_methods=["GET", "POST", "PUT", "PATCH"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],  # DELETE: remove a stay (D-035)
         allow_headers=["Content-Type", "X-Session-Token", "Idempotency-Key", "Authorization", "X-Request-ID"],
         expose_headers=["X-Request-ID", "Retry-After", "Idempotent-Replayed"],
         allow_credentials=False,
