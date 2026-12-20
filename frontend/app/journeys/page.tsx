@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import { ArrowRight, Compass } from "@phosphor-icons/react";
-import { useJourneys } from "@/lib/api/hooks/journeys";
+import { usePrefetchJourney, useJourneys } from "@/lib/api/hooks/journeys";
 import type { JourneySummary } from "@/lib/api/types";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -17,9 +17,10 @@ import { JourneyImage } from "@/components/ui/JourneyImage";
 
 function JourneyCard({ j }: { j: JourneySummary }) {
   const photo = photoForJourneyTitle(j.title);
+  const prefetch = usePrefetchJourney();
   return (
     <li>
-      <Link href={`/journeys/${j.id}`} className="journey-card">
+      <Link href={`/journeys/${j.id}`} className="journey-card" onPointerEnter={() => void prefetch(j.id)} onFocus={() => void prefetch(j.id)}>
         <span className="journey-card-media" aria-hidden>
           <JourneyImage photo={photo} />
         </span>

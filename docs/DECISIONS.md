@@ -744,3 +744,13 @@ not simulated) is upserted from code by `sync_providers_mirror` at startup.
   heading row. A gold swash sits under "Find your way.".
 - Cinematic only: the reference image, quick routes and swash are `display: none` in Minimalist (checked by screenshot).
 - The prompt referred to `prompt/UI3/f1`, which does not exist; the image named in the same message was used.
+
+## D-041 (2026-12-18): Latency work before the Singapore deploy
+- Checked, no change needed: the DB URL already uses the Supabase pooler in session mode (right for one long-lived
+  server); `pool_pre_ping` is off with an idle-only ping and 300 s recycle (D-025); city names are served from the
+  reference cache; window-focus refetch is already off.
+- Journey read path (about 14 round trips, many in `process_due`) left as is: the reads depend on each other or sit in
+  the booking-state core, and after moving the backend next to Supabase each costs about 2–5 ms. Not worth the risk.
+- Added: GZip for responses over 1 KB (no endpoint streams); `Cache-Control: public` on session-independent reference
+  data (location search 1 h, location detail and heritage backdrops 1 day); TanStack Query default `staleTime` 15 s;
+  journey data prefetched on hover or focus of its My Journeys card. Test: tests/unit/test_http_perf.py.

@@ -232,3 +232,25 @@ No GitHub remote; not deployed.
   card with tabs in its heading row; positions scaled from the 1505 px reference. Minimalist unchanged (screenshot).
 - Screenshots reviewed at 1505, 1280 and 390 px (and Minimalist 1440): no horizontal overflow, no doubled text.
 - Not committed. Next: commit when the user approves.
+
+## Session 9j (2026-12-18): Latency work (D-041)
+- Done: GZip (backend), Cache-Control on locations and heritage backdrops, test_http_perf.py; frontend default staleTime
+  15 s and journey prefetch on card hover/focus. Already fine, unchanged: pooler session mode, idle-only ping, cached
+  city names, no refetch on focus. Journey query merging skipped on purpose (see D-041).
+- Verified (2026-12-20): backend unit 411/411, ruff clean; frontend lint, typecheck and production build pass.
+- User plans to deploy the backend to Render Singapore (same region as Supabase); `render.yaml` region still to set.
+
+## Backlog (future steps, not started)
+- **Demo Centre scenarios fail** (logged 2026-12-18, do not fix yet): starting any scenario on `/demo` shows "No option
+  on this corridor matches the scenario today; try another scenario." (request ID `37d7ee24053c4b76`). Investigate why
+  the scenario runner finds no matching itinerary on its corridors (Dehradun → Bengaluru, Delhi → Mumbai,
+  Bengaluru → Goa) for today's date: is simulated inventory missing for the current date, or are the matching filters
+  too strict? Then add a fallback or date-independent fixture so Demo scenarios work on any day.
+- **Plan page loading state** (logged 2026-12-20): replace the empty dark box on `/plan/...` with a skeleton matching
+  the page layout, a subtle loader and rotating travel status lines; reduced motion; error, timeout and empty states.
+- **Next.js dev indicator** (2026-12-20): hide the floating "N" badge through `next.config` (`devIndicators`), not CSS.
+- **Backend connection indicator** (2026-12-20): dot next to the notification bell (Connected / Checking /
+  Unavailable + Retry) using the existing health endpoint; light polling, one failed request is not "disconnected".
+- **"How to use Demo Centre" panel** (2026-12-20): collapsible six-step guide on `/demo` just above "Delete scenarios",
+  open by default for first visits, with the simulated-data disclaimer. Minimalist unchanged; Cinematic restrained.
+- Order asked by the user: Demo Centre fix first, then plan loading, dev indicator, connection indicator, guide.

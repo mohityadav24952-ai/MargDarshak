@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db, ip_rate_limit
@@ -21,6 +21,7 @@ LOC_ID = r"^[a-z]+:[A-Za-z0-9_.\-/]+$"
 
 @router.get("/backdrops", response_model=HeritageBackdropResponse)
 async def backdrops(
+    response: Response,
     destination_id: Annotated[str, Query(max_length=80, pattern=LOC_ID)],
     origin_id: Annotated[str | None, Query(max_length=80, pattern=LOC_ID)] = None,
     via: Annotated[list[str] | None, Query(max_length=6)] = None,
@@ -31,6 +32,7 @@ async def backdrops(
     db: AsyncSession = Depends(get_db),
 ) -> HeritageBackdropResponse:
     """Journey-related heritage photos (STATIC, Wikimedia Commons, with attribution). Empty = none related."""
+    response.headers["Cache-Control"] = "public, max-age=86400"  # D-041: static seed data
     return await heritage_service.backdrops(
         db,
         destination_id,

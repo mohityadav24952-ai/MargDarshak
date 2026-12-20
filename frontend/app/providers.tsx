@@ -13,6 +13,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
           queries: {
             retry: (n, e) => !(e instanceof ApiError && e.status < 500) && n < 2,
             refetchOnWindowFocus: false,
+            // D-041: data younger than 15 s is reused when a page mounts again; polling and invalidation still refetch.
+            staleTime: 15_000,
           },
         },
       }),

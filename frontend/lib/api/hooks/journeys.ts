@@ -12,6 +12,16 @@ export function useJourneys() {
   return useQuery({ queryKey: ["journeys"], queryFn: () => unwrap(api.GET("/api/v1/journeys")) });
 }
 
+/** D-041: warm the journey query (e.g. on hover of its card) so the page opens with data. */
+export function usePrefetchJourney() {
+  const qc = useQueryClient();
+  return (id: string) => qc.prefetchQuery({
+    queryKey: jKey(id),
+    queryFn: () => unwrap(api.GET("/api/v1/journeys/{journey_id}", { params: { path: { journey_id: id } } })),
+    staleTime: 15_000,
+  });
+}
+
 export function useJourney(id: string) {
   return useQuery({
     queryKey: jKey(id),

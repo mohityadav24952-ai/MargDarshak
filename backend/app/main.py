@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 import structlog
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from app.config import get_settings
 from app.db import dispose_engine, get_engine, init_engine, start_query_timer
@@ -141,6 +142,8 @@ def create_app() -> FastAPI:
         structlog.contextvars.clear_contextvars()
         return response
 
+    # Compress JSON over ~1 KB (results, journeys, OpenAPI). No endpoint streams, so buffering is safe (D-041).
+    app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=5)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=s.cors_origin_list,
