@@ -16,16 +16,21 @@ with honest data labels on every price and time.
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20pgvector-3FCF8E?logo=supabase&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-agents-1C3C3C)
 ![Licence](https://img.shields.io/badge/licence-MIT-D4A359)
+![Tests](https://img.shields.io/badge/backend%20tests-415%20unit%20%2B%2058%20DB-2E7D32)
+![MCP](https://img.shields.io/badge/MCP-read--only%20server-8A6D3B)
 
-[Highlights](#highlights) · [Screenshots](#screenshots) · [Architecture](#architecture-in-five-minutes) · [Run locally](#run-locally) · [Tests](#tests) · [Demo vs Live](#demo-vs-live) · [MCP](#connecting-the-mcp-server-claude-desktop--claude-code)
+**🔗 Live demo:** _coming soon (link will be added after deployment)_
+
+[Highlights](#highlights) · [Screenshots](#screenshots) · [What's implemented](#what-is-implemented-and-tested) · [Architecture](#architecture-in-five-minutes) · [Run locally](#run-locally) · [Tests](#tests) · [Demo vs Live](#demo-vs-live) · [MCP](#connecting-the-mcp-server-claude-desktop--claude-code)
 
 </div>
 
 ---
 
 > **Status (December 2026):** runs locally against Supabase (Postgres + pgvector). Live flight search (Ignav, SerpApi
-> fallback) and live hotel prices (SerpApi Google Hotels) have been checked with real calls. **It is not deployed yet**
-> (Render + Vercel are configured in `render.yaml` but not set up), so there is no public demo link.
+> fallback) and live hotel prices (SerpApi Google Hotels) have been checked with real calls. **Not deployed yet.** The
+> planned setup is the frontend on Vercel, the backend on Render (Singapore, `render.yaml`) and Supabase Postgres
+> (Singapore), so there is no public demo link for now.
 
 ## Highlights
 
@@ -38,17 +43,23 @@ with honest data labels on every price and time.
 | **Trip tools** | Trip progress by schedule, live aircraft position where available, device location kept on the device, Google Calendar links and `.ics` itineraries for confirmed tickets. |
 | **Policy assistant** | RAG over MargDarshak's own policy summaries: pgvector + full-text search fused with reciprocal-rank fusion, with citations. |
 | **Two looks** | *Minimalist* (an Indian travel journal) and *Cinematic* (espresso and warm brass), switchable on any page without losing state. |
-| **Demo Mode** | Clearly marked simulated inventory to show booking, failures and recovery end to end; never shown in Live Mode. |
+| **Demo Mode** | Clearly marked simulated inventory to show booking, failures and recovery end to end; never shown in Live Mode. A guided Demo Centre runs four scripted failure scenarios (sold-out bus, operator cancellation, lost confirmation, price jump). |
+| **Honest status** | A server-connection indicator next to the bell reports whether the backend answers, and the plan page shows real search progress while it works. |
 
 ## Screenshots
 
-Taken from the app running with the mocked API used by the Playwright tests: the journeys shown are test fixtures, not real bookings.
-
-| Home | Journey |
+| 🏔️ Home (Cinematic look) | 📔 Home (Minimalist look) |
 |---|---|
-| ![Home page in the Cinematic look](docs/screenshots/home-cinematic.png) | ![Journey page with destination photo, bookings and trip progress](docs/screenshots/journey-cinematic.png) |
-| **Calendar card** | **My Journeys** |
-| ![Calendar card with reminders, Google Calendar and .ics actions](docs/screenshots/calendar-cinematic.png) | ![My Journeys with upcoming, in-progress and completed tabs](docs/screenshots/journeys-cinematic.png) |
+| ![Home page in the Cinematic look](docs/screenshots/home-cinematic.png) | ![Home page in the Minimalist look](docs/screenshots/home-minimalist.png) |
+| **🧭 Ranked routes with provenance labels** | **⏳ Plan page while the search runs** |
+| ![Dehradun to Bengaluru results: recommended and fastest routes, cached prices, route map](docs/screenshots/route-cards-cinematic.png) | ![Plan page loading state with search progress and skeletons](docs/screenshots/plan-loading-cinematic.png) |
+| **🧪 Demo Centre scenarios and guide** | **🎫 Journey page** |
+| ![Demo Centre with four failure scenarios and the how-to guide](docs/screenshots/demo-guide-cinematic.png) | ![Journey page with destination photo, bookings and trip progress](docs/screenshots/journey-cinematic.png) |
+
+The home, Minimalist, routes, loading and Demo Centre screenshots come from the app running locally against its real
+backend and database in Demo Mode (20 Dec 2026). The prices on the route cards are labelled **Cached**: real flight
+prices stored from an earlier provider call. The journey screenshot comes from the mocked API used by the Playwright
+tests, so the journey it shows is a test fixture, not a real booking.
 
 ## What is implemented and tested
 | Area | What it does | Evidence |
@@ -62,8 +73,10 @@ Taken from the app running with the mocked API used by the Playwright tests: the
 | MCP | Read-only stdio MCP server, 6 tools | `backend/app/mcp_server/` |
 | Frontend | Next.js 15 / React 19: planner, results, route detail, journeys and booking, tracking, calendar, recovery, destinations, Demo centre, About | `frontend/app/`, Playwright tests (mocked API) |
 
-Last local runs (18 Dec 2026): frontend unit tests 78 passed; Playwright suites for home, smoke, showcase, tracking, workspace
-and Rahii: 28 passed, 9 skipped (the Rahii mascot is switched off by a feature flag, D-039). Backend unit tests: 409 passed on the last backend run (D-036).
+Last local runs (20 Dec 2026):
+- Backend: 415 unit tests passed and 58 DB-backed integration/API tests passed against a Supabase test project; ruff clean.
+- Frontend: lint, typecheck and production build pass; 78 unit tests passed.
+- Playwright (mocked API): 25 passed and 13 skipped on the full run. The Rahii mascot is switched off by a feature flag (D-039), so its tests are skipped. Three tests timed out while a build ran in parallel; they passed when re-run on an idle machine.
 
 Known limits: the train timetable is a 2016 open-data snapshot and train booking is an IRCTC handoff; bus inventory is simulated (Demo Mode only) or a handoff; hotel rooms are booked on the provider's site; OpenRouter is off until a free model is configured; the policy corpus is small (3 documents); SerpApi's free quota (shared by flights and hotels) is small.
 
