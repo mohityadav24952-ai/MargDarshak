@@ -42,3 +42,7 @@ prompts/
 frontend/public/mascots/candidates/
 frontend/public/mascots/source/
 *.log
+
+# future presentation material (private)
+Future_Resources/
+*.pdf

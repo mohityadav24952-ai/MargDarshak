@@ -23,6 +23,8 @@ const config: NextConfig = {
   // Local verification builds use NEXT_DIST_DIR=.next-verify so they never overwrite a running dev server's .next.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
+  // Next 15: `false` hides the floating "N" dev-tools badge (development only; build errors still show an overlay).
+  devIndicators: false,
   // Content JSON lives in ../resources/content (D-017), shared with docs and tests.
   experimental: { externalDir: true },
   async headers() {

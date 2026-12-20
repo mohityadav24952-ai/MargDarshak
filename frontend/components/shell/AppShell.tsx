@@ -7,6 +7,7 @@ import { DemoBanner } from "./DemoBanner";
 import { WakeGate } from "./WakeGate";
 import { BusyNotice } from "./BusyNotice";
 import { NotificationBell } from "./NotificationBell";
+import { ConnectionStatus } from "./ConnectionStatus";
 import { RahiiRuntime } from "@/components/rahii/runtime";
 import { RahiiSettings } from "@/components/rahii/RahiiSettings";
 import { PolicyAssistantDrawer } from "@/components/chat/PolicyAssistantDrawer";
@@ -48,7 +49,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ))}
           <PolicyAssistantDrawer />
         </nav>
-        <div className="site-tools"><NotificationBell /></div>
+        <div className="site-tools"><ConnectionStatus /><NotificationBell /></div>
       </header>
       <Ambient />
       <DemoBanner />

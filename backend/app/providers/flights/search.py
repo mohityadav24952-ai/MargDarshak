@@ -19,6 +19,8 @@ MAX_AIRPORT_PAIRS = 4
 
 
 class FlightSearch:
+    allow_live = True  # False: cached prices only (demo scenario searches, D-042)
+
     def __init__(
         self,
         ign: ignav.IgnavAdapter,
@@ -66,6 +68,9 @@ class FlightSearch:
                 oldest = cached[1] if oldest is None else min(oldest, cached[1])
                 continue
             got = None
+            if not self.allow_live:
+                notes.append("demo scenario: cached prices only")
+                continue
             for adapter in (self.ignav, self.serp):
                 if not adapter.configured():
                     continue

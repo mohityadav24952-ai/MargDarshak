@@ -1273,3 +1273,52 @@ html[data-motion="still"] .jimg:not([data-loaded]) { animation: none; }
 
 /* D-040: Cinematic home pieces that exist only in that look */
 .landing-golden, .quick-routes, .landing-swash { display: none; }
+
+/* Plan page loading state (D-043): placeholders in the page's own layout and one status line. New classes only. */
+.plan-loading-hero { margin-inline: calc(50% - 50vw); margin-top: -24px; min-height: 250px; background: var(--surface); border-bottom: 1px solid var(--line); }
+html[data-look="minimal"] .plan-loading-hero { --surface: #17302a; --surface-2: #24473d; border-bottom-color: transparent; } /* same cover tokens as .plan-hero */
+.plan-loading-status {
+  display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md);
+}
+.plan-loading-line { font-weight: 600; color: var(--ink); line-height: 1.4; }
+.plan-loading-slow { margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--ink-muted); }
+.plan-loading-card {
+  display: grid; gap: 14px; padding: 18px 20px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md);
+}
+@keyframes plan-line-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="still"]) .plan-loading-line { animation: plan-line-in var(--dur-med) var(--ease-out); }
+}
+
+/* Backend connection indicator next to the bell (D-044). Shares .icon-btn's surface in every look. */
+.conn-btn { width: auto; min-width: 44px; gap: 8px; padding: 0 15px; font-size: 13px; font-weight: 600; }
+.conn-dot { width: 9px; height: 9px; border-radius: 999px; flex: none; background: var(--ink-muted); }
+:is(.conn-btn, .conn-title)[data-state="connected"] .conn-dot { background: var(--success); }
+:is(.conn-btn, .conn-title)[data-state="reconnecting"] .conn-dot, :is(.conn-btn, .conn-title)[data-state="offline"] .conn-dot { background: var(--warning); }
+:is(.conn-btn, .conn-title)[data-state="unavailable"] .conn-dot { background: var(--danger); }
+.conn-btn[data-state="unavailable"] { border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+.conn-label { white-space: nowrap; }
+.conn-title { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
+@keyframes conn-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="still"]) :is(.conn-btn, .conn-title):is([data-state="checking"], [data-state="reconnecting"]) .conn-dot { animation: conn-pulse 1.4s ease-in-out infinite; }
+}
+@media (max-width: 639px) { .conn-btn { padding: 0; } .conn-btn .conn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+
+/* Demo Centre guide (D-045): one quiet panel above "Start over"; collapsible. */
+.demo-guide { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); }
+html[data-look="cinematic"] .demo-guide { background: rgb(255 255 255 / 0.035); border-color: rgb(212 163 89 / 0.18); backdrop-filter: blur(10px); }
+.demo-guide-head { margin: 0; }
+.demo-guide-toggle { display: flex; width: 100%; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 18px 20px; text-align: left; border-radius: var(--radius-md); }
+.demo-guide-sub { display: block; margin-top: 4px; font-size: 14px; line-height: 1.45; font-weight: 400; color: var(--ink-muted); max-width: 68ch; }
+.demo-guide-caret { flex: none; margin-top: 6px; color: var(--ink-muted); transition: transform var(--dur-med) var(--ease-out); }
+.demo-guide-toggle[aria-expanded="true"] .demo-guide-caret { transform: rotate(180deg); }
+.demo-guide-body { display: grid; gap: 16px; padding: 0 20px 20px; }
+.demo-guide-steps { display: grid; gap: 14px 28px; }
+@media (min-width: 768px) { .demo-guide-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.demo-guide-steps > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
+.demo-guide-title { font-weight: 600; color: var(--ink); line-height: 28px; }
+.demo-guide-note { display: flex; gap: 10px; align-items: flex-start; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
+.demo-guide-note > svg { flex: none; margin-top: 1px; color: var(--sim); }

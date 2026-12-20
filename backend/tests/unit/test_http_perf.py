@@ -18,3 +18,14 @@ def test_large_json_is_gzipped() -> None:
 def test_reference_routes_set_cache_control() -> None:
     for fn in (locations.search, locations.detail, heritage.backdrops):
         assert 'response.headers["Cache-Control"] = "public, max-age=' in inspect.getsource(fn), fn.__name__
+
+
+def test_httpx_request_urls_are_not_logged():
+    """SerpApi takes its key as a query parameter; httpx logs request URLs at INFO (D-046)."""
+    import logging
+
+    from app.logging import configure_logging
+
+    configure_logging()
+    assert logging.getLogger("httpx").getEffectiveLevel() >= logging.WARNING
+    assert logging.getLogger("httpcore").getEffectiveLevel() >= logging.WARNING

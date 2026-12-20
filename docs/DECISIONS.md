@@ -754,3 +754,61 @@ not simulated) is upserted from code by `sync_providers_mirror` at startup.
 - Added: GZip for responses over 1 KB (no endpoint streams); `Cache-Control: public` on session-independent reference
   data (location search 1 h, location detail and heritage backdrops 1 day); TanStack Query default `staleTime` 15 s;
   journey data prefetched on hover or focus of its My Journeys card. Test: tests/unit/test_http_perf.py.
+
+## D-042 (2026-12-20): Demo Centre scenarios start on every corridor
+- **Root cause 1 (date):** `nearest_warmed_date` took the earliest cached flight date of *any* route in
+  `provider_cache` (ordinary searches fill it too), not the scenario's corridor. On that day the corridor's own
+  flights were usually not cached, so no option matched (`NO_MATCHING_OPTION`). Checked on the main DB on
+  2026-12-20: the old rule picked 2026-12-24, on which no Dehradun → Bengaluru bus + flight fits; 2026-12-25 does.
+- **Root cause 2 (ranking):** ranking keeps one card per route shape, so the simulated bus a scenario needs often lost
+  its card to the road estimate on the same shape (raising the card limit did not help).
+- **Fix:** `corridor_flight_dates` returns the dates on which every flight segment of the corridor has cached prices
+  a search would still serve (same airport pairs and 7-day age rule as `FlightSearch`); up to two such dates are
+  tried. `pick_option` takes a fitting card, else the earliest fitting itinerary the engine built (new
+  `EngineResult.candidates`, not stored by normal searches), appended after the normal cards as "alternative".
+- **Fallback (no fake data):** each flight scenario has a `fallback_option` with the same number of legs, on a
+  timetabled train (STATIC timetable, booked through the simulator like every demo leg). It runs only when no cached
+  flight fits, and the start event says so (`payload.reason`, shown in the journey history). No simulated flight
+  provider was added (D-031/D-032 stand). Rejected: a simulated flight adapter (provider change the user declined);
+  bypassing the matcher.
+- **Determinism:** scenario searches serve cached flight prices only (`FlightSearch.allow_live = False` on a copy of
+  the registry), so starting a scenario never spends live quota and gives the same result for the same cache.
+- Tests: `tests/api/test_demo_scenarios.py` (every scenario with and without cached flights, plus each workflow:
+  reconciliation to exactly one booking, sold-out recovery, disruption, price-change approval; and the date rule),
+  `tests/unit/test_demo_scenario_pick.py`.
+- The scenario list on `/demo` reads `demo_scenarios` (seeded by `scripts/seed_demo.py`); the updated descriptions
+  appear there after the seed script is run again.
+
+## D-043 (2026-12-20): Plan page loading state
+- Root cause: while the trip (search session) loaded, the page rendered one full-width `Skeleton h-40`, a plain dark
+  block; requests wait in `whenApiReady` while the backend wakes, so the block could stay for a long time. A running
+  search with no progress yet showed another bare `Skeleton h-32`.
+- `components/results/PlanLoading.tsx`: placeholders in the page's own layout (route header band, route cards, map)
+  plus one status line with the existing route glyph (`.busy-glyph`) and five travel lines rotating every 3.5 s. Screen
+  readers hear one steady message (the rotating line is `aria-hidden`); after 15 s a plain "still working" note.
+  Pulse and marker stop under reduced motion. Error and not-found keep the existing `ErrorState` with request ID.
+- Minimalist: the header band uses the same dark cover tokens as `.plan-hero` in that look; nothing existing changed.
+
+## D-044 (2026-12-20): Backend connection indicator
+- Reuses `/api/v1/healthz` (no DB, not rate limited). States: checking (initial, the page loading proves nothing),
+  connected, reconnecting (one failed check), unavailable (two in a row), offline (`navigator.onLine` false; the backend
+  cannot be judged). A failed API request (client sets `backendAwake=false`) only triggers an immediate check.
+- Traffic: one check per 90 s while the tab is visible and connected; 5/10/20/30 s backoff while failing; paused in
+  background tabs; re-checked on tab return and on `online`. Timers and listeners are removed on unmount.
+- Trade-off: while a tab stays open and visible, the 90 s check keeps a free Render instance from sleeping. Accepted
+  (one tiny request; only while someone is looking at the page). Alternative rejected: piggy-backing on API traffic
+  only (no status when idle).
+- Copy says what was detected (timeout, unreachable, HTTP error, device offline); it never blames the user's internet.
+
+## D-045 (2026-12-20): "How to use Demo Centre" guide; Next dev indicator off
+- Collapsible six-step panel above "Start over" on `/demo`, open by default; a collapse is remembered in localStorage
+  (`md-demo-guide-closed`, no personal data). Includes the simulated-data disclaimer. Cinematic gets a restrained
+  translucent panel; Minimalist uses its own surface tokens.
+- `next.config.ts`: `devIndicators: false` (Next 15.5 option; the deprecated object form is not used). Development
+  only; build-error overlays still appear.
+
+## D-046 (2026-12-20): httpx request logs off; Future_Resources not published
+- httpx/httpcore log every request URL at INFO; SerpApi takes its key as a query parameter, so the key reached
+  stdout (and would reach Render's log store). Both loggers are set to WARNING in `configure_logging`; unit test
+  added. Alternative (a log filter that rewrites URLs) rejected as more code for the same result.
+- `Future_Resources/` and `*.pdf` are gitignored: private presentation material, not part of the app.

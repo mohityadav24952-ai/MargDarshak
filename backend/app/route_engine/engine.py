@@ -167,6 +167,9 @@ class EngineResult:
     segments: dict[tuple[Mode, str, str, date], SegmentResult]
     stats: Counter
     templates: list[str]
+    # Every scored itinerary before ranking trims to the cards (Demo scenarios look here for their scripted
+    # option when it did not make the cards, D-042). Not stored or shown by a normal search.
+    candidates: list[Itinerary] = field(default_factory=list)
 
 
 def segment_progress(r: SegmentResult) -> dict:
@@ -327,4 +330,6 @@ async def search(
         it.metrics = scoring.compute(it, pax, now, ref.egress)
     stats.update(ctx.stats)
     ranked = ranking.rank(its, req, profile)
-    return EngineResult(itineraries=ranked, segments=results, stats=stats, templates=[t.name for t in tpls])
+    return EngineResult(
+        itineraries=ranked, segments=results, stats=stats, templates=[t.name for t in tpls], candidates=its
+    )

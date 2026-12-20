@@ -17,7 +17,7 @@ import { MissingModeNotice } from "@/components/results/MissingModeNotice";
 import { ReturnDateForm } from "@/components/search/ReturnDateForm";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { PlanLoading, PlanResultsLoading } from "@/components/results/PlanLoading";
 import { ModeTag } from "@/components/ui/ModeTag";
 import { HeritageBackdrop } from "@/components/heritage/HeritageBackdrop";
 import { TravelQuote } from "@/components/content/TravelQuote";
@@ -89,7 +89,7 @@ export default function PlanPage({ params }: { params: Promise<{ searchId: strin
     since: Number.isFinite(startedAt) ? startedAt : undefined,
   } : null;
   useBusyNotice(`plan-${runId ?? searchId}`, planning);
-  if (ss.isLoading) return <Skeleton className="h-40" />;
+  if (ss.isLoading) return <PlanLoading />;
   if (ss.isError) return <ErrorState error={ss.error} onRetry={() => ss.refetch()} />;
   const s = ss.data!;
   const req = s.state.requirements;
@@ -131,7 +131,7 @@ export default function PlanPage({ params }: { params: Promise<{ searchId: strin
       <div className="plan-grid">
         <div className="grid min-w-0 gap-4">
           {run.data && <SearchActivity run={run.data} />}
-          {running && !run.data?.progress.length && <Skeleton className="h-32" />}
+          {running && !run.data?.progress.length && <PlanResultsLoading />}
 
           {(run.data?.status === "failed" || run.data?.status === "stale") && (
             <InterruptedRun

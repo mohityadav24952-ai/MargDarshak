@@ -1,24 +1,28 @@
 # §11.5 packaged scenarios. Started by POST /demo/scenarios/{id}/start (demo_service), which picks the
-# nearest warmed flight date for the corridor. Faults: §11.4 fault types; leg = 1-based seq in the option.
+# nearest date with cached flight prices for the scenario's own corridor. Faults: §11.4 fault types; leg = 1-based
+# seq in the option. fallback_option (D-042): used when no cached flight fits; same leg count and fault legs, on a
+# timetabled train (STATIC) booked through the simulator like every demo leg. Nothing is invented.
 scenarios:
   - id: bus-sold-out
     title: Bus sells out after the flight is booked
     description: >-
       Dehradun → Delhi bus → Bengaluru flight + hotel. The flight and hotel are booked first, then the
-      bus booking is rejected (sold out), opening a recovery case (§6.9 Scenario A).
+      bus booking is rejected (sold out), opening a recovery case (§6.9 Scenario A). Without cached
+      flight prices, a timetabled Delhi → Bengaluru train takes the flight's place.
     sort_order: 1
     setup: {corridor: ddn-blr, option: {modes: [BUS, FLIGHT], first_leg_simulated: true}, hotel: true,
-            prebook_legs: [2, 3]}
+            fallback_option: {modes: [BUS, TRAIN], first_leg_simulated: true}, prebook_legs: [2, 3]}
     faults:
       - {leg: 1, operation: book, fault_type: REJECT}
   - id: bus-cancelled-after-confirmation
     title: Operator cancels a confirmed bus
     description: >-
       Same journey; the confirmed bus is cancelled by the operator, the flight is now at risk, and the
-      first cancellation attempt of the flight fails twice (§6.9 Scenario B).
+      first cancellation attempt of the flight fails twice (§6.9 Scenario B). Without cached flight
+      prices, a timetabled train takes the flight's place.
     sort_order: 2
     setup: {corridor: ddn-blr, option: {modes: [BUS, FLIGHT], first_leg_simulated: true}, hotel: true,
-            prebook_legs: [1, 2, 3]}
+            fallback_option: {modes: [BUS, TRAIN], first_leg_simulated: true}, prebook_legs: [1, 2, 3]}
     faults:
       - {leg: 1, operation: disrupt, fault_type: DISRUPT_AFTER_CONFIRM}
       - {leg: 2, operation: cancel, fault_type: CANCEL_FAIL, remaining_uses: 2}
@@ -26,9 +30,11 @@ scenarios:
     title: Lost confirmation, then reconciliation
     description: >-
       Delhi → Mumbai flight + hotel. The booking call times out after the supplier recorded a
-      confirmation; reconciliation finds it, so exactly one booking exists.
+      confirmation; reconciliation finds it, so exactly one booking exists. Without cached flight
+      prices, a timetabled Delhi → Mumbai train is used.
     sort_order: 3
-    setup: {corridor: del-bom, option: {modes: [FLIGHT]}, hotel: true, prebook_legs: []}
+    setup: {corridor: del-bom, option: {modes: [FLIGHT]}, fallback_option: {modes: [TRAIN]}, hotel: true,
+            prebook_legs: []}
     faults:
       - {leg: 1, operation: book, fault_type: TIMEOUT_THEN_CONFIRM}
   - id: price-jump

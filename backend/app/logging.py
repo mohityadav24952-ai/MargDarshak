@@ -38,6 +38,10 @@ def redaction_processor(_logger, _name, event_dict):
 
 def configure_logging(json_logs: bool = True) -> None:
     logging.basicConfig(format="%(message)s", stream=sys.stdout, level=logging.INFO)
+    # httpx/httpcore log every request URL at INFO, and some providers take the API key as a query parameter
+    # (SerpApi): keep them at WARNING so no key reaches stdout or the host's log store (D-046).
+    for noisy in ("httpx", "httpcore"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     structlog.configure(
         processors=[
             structlog.contextvars.merge_contextvars,

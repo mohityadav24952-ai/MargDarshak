@@ -241,7 +241,7 @@ No GitHub remote; not deployed.
 - User plans to deploy the backend to Render Singapore (same region as Supabase); `render.yaml` region still to set.
 
 ## Backlog (future steps, not started)
-- **Demo Centre scenarios fail** (logged 2026-12-18, do not fix yet): starting any scenario on `/demo` shows "No option
+- **Demo Centre scenarios fail**: FIXED in session 10 (D-042), see below. Original note (logged 2026-12-18): starting any scenario on `/demo` shows "No option
   on this corridor matches the scenario today; try another scenario." (request ID `37d7ee24053c4b76`). Investigate why
   the scenario runner finds no matching itinerary on its corridors (Dehradun → Bengaluru, Delhi → Mumbai,
   Bengaluru → Goa) for today's date: is simulated inventory missing for the current date, or are the matching filters
@@ -254,3 +254,20 @@ No GitHub remote; not deployed.
 - **"How to use Demo Centre" panel** (2026-12-20): collapsible six-step guide on `/demo` just above "Delete scenarios",
   open by default for first visits, with the simulated-data disclaimer. Minimalist unchanged; Cinematic restrained.
 - Order asked by the user: Demo Centre fix first, then plan loading, dev indicator, connection indicator, guide.
+
+## Session 10 (2026-12-20)
+- Phase 1: D-041 verified (frontend lint, typecheck, build; backend 411 unit) and committed locally (457a4ed).
+- D-042 Demo Centre: done. Per-corridor cached flight dates, scenario option found beyond the cards, train fallback
+  when no flight is cached, cache-only scenario searches. Verified: new DB tests 17/17, unit 414/414, ruff clean;
+  dry run on the main DB (no writes): all four scenarios find their scripted option.
+- D-043 plan loading state, D-044 connection indicator, D-045 Demo Centre guide + dev indicator off: done and checked
+  in the browser (Cinematic and Minimalist; indicator taken through unavailable and back by stopping the backend).
+- Manual end-to-end on the main DB: "Lost confirmation" (Delhi → Mumbai) started on a cached IndiGo flight (24 Dec),
+  book → "outcome unknown" → reconciled to exactly one confirmation; no live flight call during the start.
+- Noticed, not changed (out of scope): scenarios with `hotel: true` add no stay (stays are now handoff-only, D-03x).
+- D-046: httpx request-URL logging silenced (SerpApi key was printed in local logs); Future_Resources gitignored.
+- Final verification (2026-12-20): backend unit 415/415, ruff clean; DB-backed suite (integration + api) 58/58;
+  frontend lint, typecheck, unit 78/78, production build pass; Playwright mocked e2e 25 passed / 13 skipped on the
+  full run, the 3 timeouts there (machine under load during a parallel build) re-run green on a quiet machine.
+- To do by the user: re-run `scripts/seed_demo.py` so the DB shows the updated scenario descriptions; Render deploy
+  (Singapore) still pending; Rahii 3D on hold.

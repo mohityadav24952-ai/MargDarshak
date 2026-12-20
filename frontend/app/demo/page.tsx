@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { ProvenanceBadge } from "@/components/provenance/ProvenanceBadge";
 import { ModeSwitchDialog } from "@/components/shell/ModeSwitchDialog";
 import { placeName } from "@/lib/format";
+import { DemoGuide } from "@/components/demo/DemoGuide";
 
 export default function DemoPage() {
   const demo = useAppStore((s) => s.demoMode);
@@ -65,6 +66,7 @@ export default function DemoPage() {
           ))}
         </ul>
       )}
+      <DemoGuide />
       <section aria-labelledby="reset-h" className="step">
         <h2 id="reset-h" className="step-h">Start over</h2>
         <p className="text-sm text-ink-muted">Deletes every demo journey in this browser session. Real journeys are never touched.</p>
