@@ -7,15 +7,12 @@ from difflib import SequenceMatcher
 import pytest
 
 from app.services.location_service import Candidate, rank
-from tests.helpers import reference_rows
+from tests.helpers import all_reference_rows, reference_rows
 
 
 @pytest.fixture(scope="module")
 def all_rows():
-    import load_locations
-
-    rows, _ = load_locations.build_rows()
-    return rows
+    return all_reference_rows()
 
 
 def _db_like_candidates(rows, q: str) -> list[Candidate]:

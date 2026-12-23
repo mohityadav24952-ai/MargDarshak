@@ -19,7 +19,7 @@ with honest data labels on every price and time.
 ![Tests](https://img.shields.io/badge/backend%20tests-415%20unit%20%2B%2058%20DB-2E7D32)
 ![MCP](https://img.shields.io/badge/MCP-read--only%20server-8A6D3B)
 
-**🔗 Live demo:** _coming soon (link will be added after deployment)_
+**🔗 Live demo:** [marg-darshak-gamma.vercel.app](https://marg-darshak-gamma.vercel.app)
 
 [Highlights](#highlights) · [Screenshots](#screenshots) · [What's implemented](#what-is-implemented-and-tested) · [Architecture](#architecture-in-five-minutes) · [Run locally](#run-locally) · [Tests](#tests) · [Demo vs Live](#demo-vs-live) · [MCP](#connecting-the-mcp-server-claude-desktop--claude-code)
 
@@ -27,10 +27,10 @@ with honest data labels on every price and time.
 
 ---
 
-> **Status (December 2026):** runs locally against Supabase (Postgres + pgvector). Live flight search (Ignav, SerpApi
-> fallback) and live hotel prices (SerpApi Google Hotels) have been checked with real calls. **Not deployed yet.** The
-> planned setup is the frontend on Vercel, the backend on Render (Singapore, `render.yaml`) and Supabase Postgres
-> (Singapore), so there is no public demo link for now.
+> **Status (December 2026):** live at [marg-darshak-gamma.vercel.app](https://marg-darshak-gamma.vercel.app): frontend on
+> Vercel, backend on Render (`render.yaml`), data in Supabase (Postgres + pgvector). The backend uses Render's free plan,
+> which sleeps when idle, so the first request after a quiet period can be slow. Live flight search (Ignav, SerpApi
+> fallback) and live hotel prices (SerpApi Google Hotels) have been checked with real calls.
 
 ## Highlights
 

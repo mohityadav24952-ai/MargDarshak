@@ -812,3 +812,12 @@ not simulated) is upserted from code by `sync_providers_mirror` at startup.
   stdout (and would reach Render's log store). Both loggers are set to WARNING in `configure_logging`; unit test
   added. Alternative (a log filter that rewrites URLs) rejected as more code for the same result.
 - `Future_Resources/` and `*.pdf` are gitignored: private presentation material, not part of the app.
+
+## D-047 (2026-12-22): Tests read a committed reference extract, not `data/raw/`
+- CI's backend unit step failed (24 errors, 3 failures) because `tests/helpers.py` built stations and airports from the
+  gitignored `backend/data/raw/`; the suite passed only on a machine that had the downloads.
+- `scripts/build_test_reference.py` writes `tests/fixtures/reference/`: every usable Datameet station (CC0) and Indian
+  scheduled airport (OurAirports, public domain), only the fields `load_locations` reads (about 1 MB). `build_rows()`
+  takes the folder as a parameter; its default is still `data/raw/`.
+- Alternatives rejected: a small station sample (the ranking tests would face fewer competing names), committing the raw
+  files (15 MB for these two), downloading in CI (network-dependent tests), skipping when the files are missing.

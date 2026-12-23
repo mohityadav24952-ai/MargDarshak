@@ -8,6 +8,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+# data/raw/ is gitignored, so tests read the committed extract (scripts/build_test_reference.py), never the raw
+# downloads: a fresh clone and CI then see the same rows as a developer machine (D-047).
+REFERENCE_DIR = ROOT / "tests" / "fixtures" / "reference"
+
 KEEP_STATIONS = {
     "DDN",
     "HW",
@@ -36,13 +40,17 @@ KEEP_STATIONS = {
 }
 
 
-def reference_rows() -> list[dict]:
+def all_reference_rows() -> list[dict]:
     import load_locations
 
-    rows, _ = load_locations.build_rows()
+    rows, _ = load_locations.build_rows(REFERENCE_DIR)
+    return rows
+
+
+def reference_rows() -> list[dict]:
     return [
         r
-        for r in rows
+        for r in all_reference_rows()
         if r["kind"] in ("city", "bus_point", "airport")
         or (r["kind"] == "rail_station" and (r["code"] in KEEP_STATIONS or r["code"].startswith("DE")))
     ]

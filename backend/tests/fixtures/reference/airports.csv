@@ -1,0 +1,117 @@
+type,name,latitude_deg,longitude_deg,iso_country,municipality,scheduled_service,iata_code
+medium_airport,Maharshi Valmiki International Airport,26.747736,82.163664,IN,Faizabad,yes,AYJ
+medium_airport,Amravati  Airport,20.814608,77.717765,IN,Amravati,yes,AVR
+medium_airport,Sindhudurg Airport,16.002552,73.529846,IN,Chipi,yes,SDW
+large_airport,Navi Mumbai International Airport,18.984597,73.065253,IN,Navi Mumbai,yes,NMI
+medium_airport,Itanagar Donyi Polo Hollongi Airport,26.96683,93.638792,IN,Hollongi,yes,HGI
+large_airport,Noida International Airport,28.179868,77.611843,IN,Gautam Buddha Nagar,yes,DXN
+medium_airport,Maa Mahamaya Airport,22.98753,83.19612,IN,Ambikapur,yes,AHA
+small_airport,Jagdalpur Airport,19.074301,82.036797,IN,Jagdalpur,yes,JGB
+medium_airport,"Rewa Airport, Chorhata, REWA",24.503401,81.220299,IN,Rewa,yes,REW
+small_airport,Diu Airport,20.714185,70.921855,IN,Diu,yes,DIU
+medium_airport,Gondia Airport,21.526817,80.290347,IN,Gondia,yes,GDB
+large_airport,Sardar Vallabh Patel International Airport,23.0772,72.634697,IN,Ahmedabad,yes,AMD
+medium_airport,Aurangabad Airport,19.862875,75.396312,IN,Aurangabad,yes,IXU
+large_airport,Chhatrapati Shivaji Maharaj International Airport,19.088699,72.867897,IN,Mumbai,yes,BOM
+medium_airport,Bhuj Airport,23.2877998352,69.6701965332,IN,Bhuj,yes,BHJ
+medium_airport,Belagavi Airport,15.8593,74.618301,IN,Belgaum,yes,IXG
+large_airport,Vadodara International Airport,22.336201,73.226303,IN,Vadodara,yes,BDQ
+large_airport,Raja Bhoj International Airport,23.2875,77.337402,IN,Bhopal,yes,BHO
+medium_airport,Bhavnagar Airport,21.752199173,72.1852035522,IN,Bhavnagar,yes,BHU
+medium_airport,Hubballi Airport,15.361084,75.082096,IN,Hubballi,yes,HBX
+large_airport,Rajkot International Airport,22.378824,71.039391,IN,Rajkot,yes,HSR
+large_airport,Devi Ahilya Bai Holkar International Airport,22.721404,75.80051,IN,Indore,yes,IDR
+medium_airport,Jabalpur Airport,23.177799,80.052002,IN,Jabalpur,yes,JLR
+small_airport,Jalgaon Airport,20.962678,75.627492,IN,Jalgaon,yes,JLG
+medium_airport,Jamnagar Airport,22.465499877929688,70.01260375976562,IN,Jamnagar,yes,JGA
+medium_airport,Kandla Airport,23.1127,70.100304,IN,Kandla,yes,IXY
+medium_airport,Khajuraho Airport,24.8172,79.918602,IN,Khajuraho,yes,HJR
+medium_airport,Kolhapur Airport,16.6647,74.289398,IN,Kolhapur,yes,KLH
+medium_airport,Keshod Airport,21.317101,70.270401,IN,Keshod,yes,IXK
+medium_airport,Murod Kond Airport,18.411501,76.464699,IN,Latur,yes,LTU
+medium_airport,Nanded Airport,19.1833,77.316704,IN,Nanded,yes,NDC
+large_airport,Dr. Babasaheb Ambedkar International Airport,21.092199,79.047203,IN,Nagpur,yes,NAG
+large_airport,Nashik International Airport,20.119101,73.912903,IN,Nashik,yes,ISK
+large_airport,Pune International Airport,18.5821,73.919701,IN,Pune,yes,PNQ
+medium_airport,Porbandar Airport,21.649524,69.656405,IN,Porbandar,yes,PBD
+medium_airport,Swami Vivekananda Airport,21.180401,81.7388,IN,Raipur,yes,RPR
+large_airport,Shirdi International Airport,19.689211,74.373655,IN,Kakadi,yes,SAG
+large_airport,Surat International Airport,21.115531,72.743251,IN,Surat,yes,STV
+medium_airport,Maharana Pratap Airport,24.617700576799997,73.89610290530001,IN,Udaipur,yes,UDR
+medium_airport,Agartala - Maharaja Bir Bikram Airport,23.886999,91.240402,IN,Agartala,yes,IXA
+large_airport,Bagdogra Airport,26.6812,88.328598,IN,Siliguri,yes,IXB
+medium_airport,Shillong Airport,25.70359992980957,91.97869873046875,IN,Shillong,yes,SHL
+large_airport,Lal Bahadur Shastri International Airport,25.452171,82.862549,IN,Varanasi,yes,VNS
+large_airport,Biju Patnaik International Airport,20.251021,85.814747,IN,Bhubaneswar,yes,BBI
+medium_airport,Bilaspur Airport,21.9884,82.111,IN,Bilaspur,yes,PAB
+large_airport,Netaji Subhash Chandra Bose International Airport,22.654012,88.44765,IN,Kolkata,yes,CCU
+medium_airport,Kazi Nazrul Islam Airport,23.6225,87.243,IN,Durgapur,yes,RDP
+medium_airport,Darbhanga Airport,26.192801,85.916901,IN,Darbhanga,yes,DBR
+small_airport,Deoghar Airport,24.446842,86.704955,IN,Deoghar,yes,DGH
+medium_airport,Gorakhpur Airport,26.739700317399997,83.4496994019,IN,Gorakhpur,yes,GOP
+large_airport,Lokpriya Gopinath Bordoloi International Airport,26.106654,91.585226,IN,Guwahati,yes,GAU
+medium_airport,Gaya Airport,24.744301,84.951202,IN,Gaya,yes,GAY
+large_airport,Bir Tikendrajit International Airport,24.76,93.896698,IN,Imphal,yes,IMF
+small_airport,Jharsuguda Airport,21.9135,84.0504,IN,,yes,JRG
+medium_airport,Jorhat Airport,26.730456,94.175416,IN,Jorhat,yes,JRH
+medium_airport,Silchar Airport,24.9129009247,92.97869873050001,IN,Silchar,yes,IXS
+medium_airport,Lengpui Airport,23.840599,92.619698,IN,Aizawl (Lengpui),yes,AJL
+medium_airport,Lilabari North Lakhimpur Airport,27.295682,94.097266,IN,Lilabari,yes,IXI
+medium_airport,Dibrugarh Airport,27.4839000702,95.0168991089,IN,Dibrugarh,yes,DIB
+medium_airport,Dimapur Airport,25.883899688699998,93.77110290530001,IN,Dimapur,yes,DMU
+medium_airport,Jay Prakash Narayan Airport,25.591299,85.087997,IN,Patna,yes,PAT
+medium_airport,Birsa Munda Airport,23.314300537100003,85.3217010498,IN,Ranchi,yes,IXR
+medium_airport,Tezpur Airport,26.7091007232666,92.78469848632812,IN,,yes,TEZ
+medium_airport,Utkela Airport,20.097778,83.183333,IN,Bhawanipatna,yes,UKE
+medium_airport,Agra Airport / Agra Air Force Station,27.157975,77.961025,IN,Agra,yes,AGR
+medium_airport,Prayagraj Airport,25.4401,81.733902,IN,Allahabad,yes,IXD
+large_airport,Sri Guru Ram Das Ji International Airport,31.7096,74.797302,IN,Amritsar,yes,ATQ
+small_airport,Adampur Airport,31.4338,75.758797,IN,Adampur,yes,AIP
+medium_airport,Kullu Manali Airport,31.876699,77.154404,IN,Bhuntar,yes,KUU
+medium_airport,Bareilly Air Force Station,28.4221,79.450798,IN,Bareilly,yes,BEK
+large_airport,Shaheed Bhagat Singh International Airport,30.6735,76.788498,IN,Chandigarh,yes,IXC
+medium_airport,Kanpur Airport,26.404301,80.410103,IN,Kanpur,yes,KNU
+medium_airport,Dehradun Jolly Grant Airport,30.189243,78.176651,IN,Dehradun (Jauligrant),yes,DED
+large_airport,Indira Gandhi International Airport,28.55563,77.09519,IN,New Delhi,yes,DEL
+small_airport,Hindon Airport / Hindon Air Force Station,28.707701,77.358902,IN,Ghaziabad,yes,HDO
+medium_airport,Kangra Airport,32.164902,76.263018,IN,Kangra,yes,DHM
+medium_airport,Gwalior Airport,26.29330062866211,78.22779846191406,IN,Gwalior,yes,GWL
+large_airport,Maharaja Agrasen International Airport,29.186065,75.74142,IN,Hisar,yes,HSS
+large_airport,Halwara International Airport,30.748501,75.629799,IN,Halwara,yes,HWR
+medium_airport,Jodhpur Airport,26.251100540161133,73.04889678955078,IN,Jodhpur,yes,JDH
+large_airport,Jaipur International Airport,26.8242,75.812202,IN,Jaipur,yes,JAI
+medium_airport,Jaisalmer Airport,26.8887,70.864998,IN,,yes,JSA
+medium_airport,Jammu Airport,32.688849,74.838152,IN,Jammu,yes,IXJ
+medium_airport,Kishangarh Airport Ajmer,26.591007,74.812956,IN,Ajmer (Kishangarh),yes,KQH
+medium_airport,Leh Kushok Bakula Rimpochee Airport,34.135899,77.546501,IN,Leh,yes,IXL
+large_airport,Chaudhary Charan Singh International Airport,26.760599,80.889297,IN,Lucknow,yes,LKO
+medium_airport,Moradabad Airport,28.81746,78.92187,IN,Moradabad,yes,MZS
+medium_airport,Pathankot Airport,32.233611,75.634444,IN,Pathankot,yes,IXP
+medium_airport,Pantnagar Airport,29.0334,79.473701,IN,Pantnagar,yes,PGH
+large_airport,Srinagar International Airport,33.987099,74.7742,IN,Srinagar,yes,SXR
+small_airport,Shravasti Airport,27.499732,82.032927,IN,Shravasti,yes,VSV
+medium_airport,Agatti Airport,10.8237,72.176003,IN,Agatti,yes,AGX
+large_airport,Kempegowda International Airport Bengaluru,13.1979,77.706299,IN,Bengaluru,yes,BLR
+large_airport,Vijayawada International Airport,16.530011,80.804888,IN,Vijayawada,yes,VGA
+large_airport,Coimbatore International Airport,11.03,77.043404,IN,Coimbatore,yes,CJB
+large_airport,Cochin International Airport,10.151047,76.400838,IN,Kochi,yes,COK
+large_airport,Calicut International Airport,11.135996,75.955152,IN,Calicut,yes,CCJ
+medium_airport,Kadapa Airport,14.513154,78.769183,IN,Kadapa,yes,CDP
+large_airport,Manohar International Airport,15.744257,73.860625,IN,Mopa,yes,GOX
+small_airport,Kalaburagi Airport,17.308154,76.965246,IN,Kalaburagi,yes,GBI
+large_airport,Goa Dabolim International Airport,15.380062,73.833328,IN,Vasco da Gama,yes,GOI
+large_airport,Rajiv Gandhi International Airport,17.231318,78.429855,IN,Hyderabad,yes,HYD
+large_airport,Kannur International Airport,11.916343,75.544979,IN,Kannur,yes,CNN
+medium_airport,Kurnool Airport,15.716288,78.16923,IN,Orvakal,yes,KJB
+medium_airport,Madurai Airport,9.83450984955,78.09339904790001,IN,Madurai,yes,IXM
+large_airport,Mangaluru International Airport,12.95471,74.886812,IN,Mangaluru,yes,IXE
+large_airport,Chennai International Airport,12.990005,80.169296,IN,Chennai,yes,MAA
+medium_airport,Mysore Airport,12.229751,76.653683,IN,Mysore,yes,MYQ
+large_airport,Veer Savarkar International Airport / INS Utkrosh,11.640194,92.72902,IN,Port Blair,yes,IXZ
+medium_airport,Pondicherry Airport,11.968,79.812,IN,Puducherry (Pondicherry),yes,PNY
+medium_airport,Rajahmundry Airport,17.105799,81.813204,IN,Madhurapudi,yes,RJA
+small_airport,Tuticorin Airport,8.724241,78.025803,IN,Vagaikulam,yes,TCR
+large_airport,Tirupati International Airport,13.631988,79.539869,IN,Tirupati,yes,TIR
+large_airport,Tiruchirappalli International Airport,10.762915,78.717741,IN,Tiruchirappalli,yes,TRZ
+large_airport,Thiruvananthapuram International Airport,8.481889,76.920029,IN,Thiruvananthapuram,yes,TRV
+large_airport,Alluri Sitarama Raju International Airport (Vizag),17.971512,83.503617,IN,Visakhapatnam,yes,VTZ

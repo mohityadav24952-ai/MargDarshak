@@ -42,7 +42,7 @@ def read_cities() -> list[dict]:
         return list(csv.DictReader(f))
 
 
-def build_rows() -> tuple[list[dict], dict]:
+def build_rows(raw: Path = RAW) -> tuple[list[dict], dict]:
     cities = read_cities()
     rows: list[dict] = []
     report = {"missing_stations": [], "missing_airports": []}
@@ -55,7 +55,7 @@ def build_rows() -> tuple[list[dict], dict]:
         for code in filter(None, c["airports"].split("|")):
             seeded_airport[code] = c["id"]
 
-    stations = json.loads((RAW / "stations.json").read_text(encoding="utf-8"))["features"]
+    stations = json.loads((raw / "stations.json").read_text(encoding="utf-8"))["features"]
     st_by_code = {}
     for f in stations:
         p = f["properties"]
@@ -63,7 +63,7 @@ def build_rows() -> tuple[list[dict], dict]:
             st_by_code[p["code"]] = (p, f["geometry"]["coordinates"])
 
     airports = []
-    with open(RAW / "airports.csv", encoding="utf-8") as f:
+    with open(raw / "airports.csv", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             if (
                 r["iso_country"] == "IN"
